@@ -1,0 +1,20 @@
+# Microcosm
+
+A living architectural world and general-purpose distributed computing laboratory, powered by independent emulated WDC 65C02 computers.
+
+## Current baseline: M0.9.5a — Living water
+
+- Habitat: autonomous inhabitants, learned preferences, spatial navigation, recreational walking and resumable intentions.
+- Observatory: general-purpose processor, memory, instruction and communication telemetry.
+- Execution: native-derived WebAssembly with private guest RAM and deterministic checkpoints.
+- Presentation: lightweight Canvas 2D, clear water, atmospheric effects and original ambient sound.
+
+The standalone browser release is in `docs/index.html`. For local use, open the HTML in a desktop browser, or serve the `docs` directory with `python3 -m http.server 8080 --directory docs`.
+
+GitHub Pages: configure **Settings → Pages → Deploy from a branch → main → /docs** if the repository plan supports Pages. The expected URL is https://spangler69.github.io/Microcosm/ (not active until deployed). Pages can expose the published app publicly even when this repository is private.
+
+## Development
+
+The first repository import publishes the existing verified browser release; full native and JavaScript sources, regression tests and historical verification records are the next import. No open-source license has been selected for Microcosm itself. The bundled vrEmu6502 dependency is MIT licensed; retain its copyright and license notice.
+
+Mobile touch and installation support are pending validation. No server-side simulation is required.
