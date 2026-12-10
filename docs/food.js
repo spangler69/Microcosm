@@ -34,6 +34,25 @@ function create(building,count){
  const describe=id=>['No food entitlement','Portion reserved · travel to greenhouse','Portion collected · awaiting acknowledgement','Eating a collected portion'][states[id]];
  return {input,action,flush,summary,snapshot,restore,describe,check};
 }
-function render(panel,food,building){const status=panel.querySelector('[data-food-status]'),events=panel.querySelector('[data-food-events]');if(!food){status.textContent=building?'Production only · legacy activities':'Food economy off';events.textContent='—';return;}const s=food.summary();status.textContent=`${building.summary().openingStock} opening portions · ${s.available} available · ${s.reserved} reserved · ${s.collected} collected · ${s.meals} meals completed · ${s.denied} deferred · ${s.expired} expired`;events.textContent=s.events.length?s.events.slice().reverse().map(e=>`Tick ${e.tick} · CPU ${e.id} · ${e.kind}`).join('\n'):'No food exchanges yet.';}
-g.MicroFood={create,render,COURT,LEASE};if(typeof module!=='undefined')module.exports=g.MicroFood;
+function ledger(food,building,app){
+ const b=building.summary(),s=food.summary(),supplied=b.openingStock+b.harvested;
+ const agents=app?.engine?.agents??[];
+ const seeking=agents.filter(a=>a.ram[0x24]===0&&food.input(a.id)===0).length;
+ const urgent=agents.filter(a=>a.ram[0x20]>=224).length;
+ return {opening:b.openingStock,harvested:b.harvested,supplied,stock:b.stock,available:s.available,reserved:s.reserved,requests:s.requests,grants:s.grants,denied:s.denied,expired:s.expired,collected:s.collected,transit:s.inTransit,received:s.received,eating:s.eating,meals:s.meals,seeking,urgent,population:agents.length,balanced:supplied===b.stock+s.collected&&b.stock===s.available+s.reserved&&s.requests===s.grants+s.denied&&s.grants===s.expired+s.reserved+s.collected&&s.collected===s.inTransit+s.received&&s.received===s.eating+s.meals};
+}
+function dashboard(v){
+ const n=x=>Number(x).toLocaleString('en-US'),row=(label,key)=>`<div class="buildingRow"><span>${label}</span><strong data-food-value="${key}">${n(v[key])}</strong></div>`;
+ const group=(title,rows)=>`<section><h3>${title}</h3>${rows.map(([label,key])=>row(label,key)).join('')}</section>`;
+ return `<div class="foodLedger">${group('Supply · portions',[['Opening pantry','opening'],['Newly harvested','harvested'],['Total supplied','supplied'],['Currently stored','stock'],['Available now','available'],['Currently reserved','reserved']])}${group('Demand · request attempts',[['Requests submitted','requests'],['Reservations granted','grants'],['Deferred requests','denied'],['Expired reservations','expired']])}${group('Meal pipeline · portions',[['Collected (total)','collected'],['Awaiting acknowledgement','transit'],['Acknowledged (total)','received'],['Currently eating','eating'],['Meals completed','meals']])}</div><div class="foodNow"><strong>Population now</strong> · <span data-food-value="seeking">${n(v.seeking)}</span> seeking food without entitlement · <span data-food-value="urgent">${n(v.urgent)}</span> of ${n(v.population)} with urgent hunger</div><p class="foodBalance" data-food-balance="${v.balanced?'ok':'error'}">${v.balanced?'Balanced':'ACCOUNTING MISMATCH'} · ${n(v.opening)} opening + ${n(v.harvested)} harvested = ${n(v.stock)} stored + ${n(v.collected)} collected.<br>Stored = available + reserved. Collected = awaiting acknowledgement + eating + completed.</p><small>Requests are attempts, not unique people. Deferred attempts are not a count of missed meals. Opening pantry is initialized at reset, not a harvest. All cumulative totals are since reset or restored snapshot.</small>`;
+}
+function render(panel,food,building,app){
+ const status=panel.querySelector('[data-food-status]'),events=panel.querySelector('[data-food-events]'),card=status.closest('.foodLedgerCard');
+ if(!food){if(card)card.hidden=true;status.textContent=building?'Production only · legacy activities':'Food economy off';delete status.dataset.ledger;events.textContent='—';return;}
+ if(card)card.hidden=false;
+ const v=ledger(food,building,app),key=JSON.stringify(v);
+ if(status.dataset.ledger!==key){status.innerHTML=dashboard(v);status.dataset.ledger=key;}
+ const s=food.summary();events.textContent=s.events.length?s.events.slice().reverse().map(e=>`Tick ${e.tick} · CPU ${e.id} · ${e.kind}`).join('\n'):'No food exchanges yet.';
+}
+g.MicroFood={create,render,ledger,dashboard,COURT,LEASE};if(typeof module!=='undefined')module.exports=g.MicroFood;
 })(globalThis);

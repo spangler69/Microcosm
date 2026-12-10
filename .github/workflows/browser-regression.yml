@@ -18,6 +18,7 @@ jobs:
       - run: node tests/environment.cjs
       - run: node tests/buildings.cjs
       - run: node tests/food.cjs
+      - run: node tests/food-dashboard.cjs
       - run: python -m pip install playwright==1.57.0
       - run: python -m playwright install --with-deps chromium
       - run: python tests/browser-mobile.py
