@@ -2,7 +2,7 @@
 
 A living architectural world and general-purpose distributed computing laboratory, powered by independent emulated WDC 65C02 computers.
 
-## Current baseline: M0.10a — Computational buildings
+## Current baseline: M0.10b — A finite food economy
 
 - Habitat: autonomous inhabitants, learned preferences, spatial navigation, recreational walking and resumable intentions.
 - Observatory: general-purpose processor, memory, instruction and communication telemetry.
@@ -18,6 +18,8 @@ Landscape memory: completed off-path steps produce subtle wear; unused traces re
 Trail-aware and trail-blind modes use the same new firmware. See `release-notes/M0.9.5c.md` for the memory interface, controls and regression evidence.
 
 The greenhouse now has an independent 65C02 controller, bounded food inventory and guest-owned cultivation cycles. Inspect its live state below Habitat. Inhabitant collection and consumption remain separate until M0.10b. See `release-notes/M0.10a.md`.
+
+Food economy: inhabitants request reservations, physically collect portions from the independent greenhouse controller, and acknowledge receipt before hunger relief. Inventory, lease expiration and conservation are observable. See `release-notes/M0.10b.md`. Residential service is next.
 
 ## Development
 
