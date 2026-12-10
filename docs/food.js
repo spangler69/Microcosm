@@ -37,7 +37,7 @@ function create(building,count){
 function ledger(food,building,app){
  const b=building.summary(),s=food.summary(),supplied=b.openingStock+b.harvested;
  const agents=app?.engine?.agents??[];
- const seeking=agents.filter(a=>a.ram[0x24]===0&&food.input(a.id)===0).length;
+ const seeking=agents.filter(a=>a.instructions>0&&a.ram[0x24]===0&&food.input(a.id)===0).length;
  const urgent=agents.filter(a=>a.ram[0x20]>=224).length;
  return {opening:b.openingStock,harvested:b.harvested,supplied,stock:b.stock,available:s.available,reserved:s.reserved,requests:s.requests,grants:s.grants,denied:s.denied,expired:s.expired,collected:s.collected,transit:s.inTransit,received:s.received,eating:s.eating,meals:s.meals,seeking,urgent,population:agents.length,balanced:supplied===b.stock+s.collected&&b.stock===s.available+s.reserved&&s.requests===s.grants+s.denied&&s.grants===s.expired+s.reserved+s.collected&&s.collected===s.inTransit+s.received&&s.received===s.eating+s.meals};
 }
