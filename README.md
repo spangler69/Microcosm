@@ -2,7 +2,7 @@
 
 A living architectural world and general-purpose distributed computing laboratory, powered by independent emulated WDC 65C02 computers.
 
-## Current baseline: M0.9.5b — A landscape that remembers
+## Current baseline: M0.9.5c — Environmental intelligence
 
 - Habitat: autonomous inhabitants, learned preferences, spatial navigation, recreational walking and resumable intentions.
 - Observatory: general-purpose processor, memory, instruction and communication telemetry.
@@ -13,7 +13,9 @@ The standalone browser release is in `docs/index.html`. For local use, open the 
 
 GitHub Pages: configure **Settings → Pages → Deploy from a branch → main → /docs** if the repository plan supports Pages. The expected URL is https://spangler69.github.io/Microcosm/ (not active until deployed). Pages can expose the published app publicly even when this repository is private.
 
-Landscape memory: completed off-path steps produce subtle wear; unused traces regrow in simulation time. Guest routing remains independent. See `release-notes/M0.9.5b.md`.
+Landscape memory: completed off-path steps produce subtle wear; unused traces regrow in simulation time. A local four-bit trail sensor allows guest-owned route costs and excursion scores to respond to wear. See `release-notes/M0.9.5b.md`.
+
+Trail-aware and trail-blind modes use the same new firmware. See `release-notes/M0.9.5c.md` for the memory interface, controls and regression evidence.
 
 ## Development
 

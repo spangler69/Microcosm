@@ -10,13 +10,13 @@ function create(H,terrain,traffic){
   for(let j=0;j<=STEPS;j++){const t=j/STEPS,offset=.045*Math.sin(Math.PI*t)*Math.sin(a*1.71),p=[u+(x-u)*t+(d===2?offset:0),v+(y-v)*t+(d===1?offset:0)];if(dry(...p))seg.push(p);else{if(seg.length>1)segments.push(seg);seg=[];}}if(seg.length>1)segments.push(seg);if(!segments.length)continue;
   edges.push({a,b,d,segments});}
  const count=e=>traffic[e.a*4+e.d]+traffic[e.b*4+((e.d+2)&3)];
- const values=new Float64Array(edges.length),prior=edges.map(count),levels=new Uint8Array(edges.length);let revision=0;
- function quantize(){let changed=false;for(let i=0;i<values.length;i++){const q=Math.min(20,Math.floor(values[i]*20+1e-9));if(q!==levels[i]){levels[i]=q;changed=true;}}if(changed)revision++;}
+ const values=new Float64Array(edges.length),prior=edges.map(count),levels=new Uint8Array(edges.length);let revision=0;const masks=new Uint8Array(256);
+ function quantize(){let changed=false;for(let i=0;i<values.length;i++){const q=Math.min(20,Math.floor(values[i]*20+1e-9));if(q!==levels[i]){levels[i]=q;changed=true;}}if(changed){masks.fill(0);for(let i=0;i<edges.length;i++)if(levels[i]>=10){const e=edges[i];masks[e.a]|=1<<e.d;masks[e.b]|=1<<((e.d+2)&3);}revision++;}}
  function step(days){if(!Number.isFinite(days)||days<0)throw Error('invalid landscape time');const decay=2**(-days/HALF_LIFE);for(let i=0;i<edges.length;i++){const n=count(edges[i]),delta=n-prior[i];if(delta<0)throw Error('restore landscape with traffic');prior[i]=n;values[i]=1-(1-values[i]*decay)*(1-PASS)**delta;}quantize();}
  function snapshot(){return {version:1,wear:Array.from(values),counts:prior.slice()};}
  function restore(s){if(s?.version!==1||s.wear?.length!==edges.length||s.counts?.length!==edges.length||s.wear.some(v=>!Number.isFinite(v)||v<0||v>1)||s.counts.some((v,i)=>v!==count(edges[i])))throw Error('invalid landscape checkpoint');values.set(s.wear);for(let i=0;i<prior.length;i++)prior[i]=s.counts[i];quantize();revision++;}
  function summary(){return {faint:levels.filter(x=>x>=2&&x<10).length,established:levels.filter(x=>x>=10).length,eligible:edges.length};}
- return {edges,levels,step,snapshot,restore,summary,get revision(){return revision;}};
+ return {edges,levels,step,snapshot,restore,summary,sense:k=>masks[k]&15,get revision(){return revision;}};
 }
 function paint(ctx,model,P,height,light){
  // World-space ribbons, clipped during construction to dry, unpaved ground.

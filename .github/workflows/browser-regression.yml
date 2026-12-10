@@ -15,6 +15,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: node tests/landscape.cjs
+      - run: node tests/environment.cjs
       - run: python -m pip install playwright==1.57.0
       - run: python -m playwright install --with-deps chromium
       - run: python tests/browser-mobile.py
