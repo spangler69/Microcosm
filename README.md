@@ -2,20 +2,22 @@
 
 A living architectural world and general-purpose distributed computing laboratory, powered by independent emulated WDC 65C02 computers.
 
-## Current baseline: M0.9.5c — Environmental intelligence
+## Current baseline: M0.10a — Computational buildings
 
 - Habitat: autonomous inhabitants, learned preferences, spatial navigation, recreational walking and resumable intentions.
 - Observatory: general-purpose processor, memory, instruction and communication telemetry.
 - Execution: native-derived WebAssembly with private guest RAM and deterministic checkpoints.
 - Presentation: lightweight Canvas 2D, clear water, atmospheric effects and original ambient sound.
 
-The standalone browser release is in `docs/index.html`. For local use, open the HTML in a desktop browser, or serve the `docs` directory with `python3 -m http.server 8080 --directory docs`.
+The browser release is in `docs/`. For local use, serve that directory with `python3 -m http.server 8080 --directory docs`.
 
 GitHub Pages: configure **Settings → Pages → Deploy from a branch → main → /docs** if the repository plan supports Pages. The expected URL is https://spangler69.github.io/Microcosm/ (not active until deployed). Pages can expose the published app publicly even when this repository is private.
 
 Landscape memory: completed off-path steps produce subtle wear; unused traces regrow in simulation time. A local four-bit trail sensor allows guest-owned route costs and excursion scores to respond to wear. See `release-notes/M0.9.5b.md`.
 
 Trail-aware and trail-blind modes use the same new firmware. See `release-notes/M0.9.5c.md` for the memory interface, controls and regression evidence.
+
+The greenhouse now has an independent 65C02 controller, bounded food inventory and guest-owned cultivation cycles. Inspect its live state below Habitat. Inhabitant collection and consumption remain separate until M0.10b. See `release-notes/M0.10a.md`.
 
 ## Development
 
