@@ -2,7 +2,7 @@
 
 A living architectural world and general-purpose distributed computing laboratory, powered by independent emulated WDC 65C02 computers.
 
-## Current baseline: M0.10c — A place to call home
+## Current baseline: M0.10d — Energy economy
 
 - Habitat: autonomous inhabitants, learned preferences, spatial navigation, recreational walking and resumable intentions.
 - Observatory: general-purpose processor, memory, instruction and communication telemetry.
@@ -28,3 +28,5 @@ Residential service adds persistent home associations, finite reusable beds and 
 The first repository import publishes the existing verified browser release; full native and JavaScript sources, regression tests and historical verification records are the next import. No open-source license has been selected for Microcosm itself. The bundled vrEmu6502 dependency is MIT licensed; retain its copyright and license notice.
 
 The mobile browser release adds touch gestures, responsive controls, graphics quality and PWA installation. Open https://spangler69.github.io/Microcosm/ in Chrome. Offline access requires a successful online load; persistent settlement saves are not yet supported. See `release-notes/M0.9.5a-mobile.1.md`. No server-side simulation is required.
+
+Energy: independently executing hourly solar/battery controller, finite allocations to greenhouse and residences; see `release-notes/M0.10d.md`.
