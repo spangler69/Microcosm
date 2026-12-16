@@ -34,3 +34,5 @@ Energy: independently executing hourly solar/battery controller, finite allocati
 M0.10e: see [Scientific intelligence](release-notes/M0.10e.md) for the weather, independent guest forecasting and solar coupling experiment.
 
 M0.10e.1 adds a read-only integrated settlement overview and corrects greenhouse cultivation sensor reporting across service exchanges. The consolidation runner (`node tests/consolidation.cjs`) performs observational long-horizon tests; no resource or guest policy is changed.
+
+See the [M0.10e.1 consolidation assessment](release-notes/M0.10e.1.md) and [reproducible 7/30/90-day evidence](results/M0.10e.1/README.md). Architecture passes; 32-inhabitant settlement sustainability requires time-model and capacity calibration.
