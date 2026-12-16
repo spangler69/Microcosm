@@ -2,7 +2,7 @@
 
 A living architectural world and general-purpose distributed computing laboratory, powered by independent emulated WDC 65C02 computers.
 
-## Current baseline: M0.10d — Energy economy
+## Current baseline: M0.10e — Scientific intelligence
 
 - Habitat: autonomous inhabitants, learned preferences, spatial navigation, recreational walking and resumable intentions.
 - Observatory: general-purpose processor, memory, instruction and communication telemetry.
@@ -30,3 +30,5 @@ The first repository import publishes the existing verified browser release; ful
 The mobile browser release adds touch gestures, responsive controls, graphics quality and PWA installation. Open https://spangler69.github.io/Microcosm/ in Chrome. Offline access requires a successful online load; persistent settlement saves are not yet supported. See `release-notes/M0.9.5a-mobile.1.md`. No server-side simulation is required.
 
 Energy: independently executing hourly solar/battery controller, finite allocations to greenhouse and residences; see `release-notes/M0.10d.md`.
+
+M0.10e: see [Scientific intelligence](release-notes/M0.10e.md) for the weather, independent guest forecasting and solar coupling experiment.
