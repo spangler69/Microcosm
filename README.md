@@ -2,7 +2,7 @@
 
 A living architectural world and general-purpose distributed computing laboratory, powered by independent emulated WDC 65C02 computers.
 
-## Current baseline: M0.10e.2 — Settlement cleanup
+## Current baseline: M0.11a — Shared world foundation
 
 - Habitat: autonomous inhabitants, learned preferences, spatial navigation, recreational walking and resumable intentions.
 - Observatory: general-purpose processor, memory, instruction and communication telemetry.
@@ -38,3 +38,5 @@ M0.10e.1 adds a read-only integrated settlement overview and corrects greenhouse
 See the [M0.10e.1 consolidation assessment](release-notes/M0.10e.1.md) and [reproducible 7/30/90-day evidence](results/M0.10e.1/README.md). Architecture passes; 32-inhabitant settlement sustainability requires time-model and capacity calibration.
 
 M0.10e.2 fixes the logical day at 12,000 ticks. The 10/30/60/120-minute selector changes playback rate, not metabolism, service cadence or lease duration. The 10-minute default preserves the former 20 Hz presentation speed; walking pace remains a separate logical movement control. Guest ROM now produces larger finite greenhouse batches and applies bounded private food retry backoff; the energy guest retains finite battery accounting and fixed allocation priority with calibrated solar input. See [M0.10e.2 cleanup assessment](release-notes/M0.10e.2.md) and [validation evidence](results/M0.10e.2/README.md).
+
+M0.11a separates world definitions from the legacy guest ABI, supports two genuine inhabited 16 × 16 layouts, and validates 32 × 32 geometry and a separate guest-owned navigation workload. [World plan viewer](https://spangler69.github.io/Microcosm/world-plans.html) exports definitions for design review. Full 32 × 32 inhabitant integration remains the next M0.11 pass. See [release notes](release-notes/M0.11a.md), [evidence](results/M0.11a/README.md), and [Studio collaboration guide](studio/README.md).

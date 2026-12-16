@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'../docs/index.html'),'utf8');
 const context=vm.createContext({console,Uint8Array,Uint16Array,Uint32Array,Int32Array,Float64Array,ArrayBuffer,DataView,WebAssembly,TextDecoder,TextEncoder});
+context.MicroWorld=require("../docs/world.js");
 const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(x=>x[1]);
 for(const script of scripts){if(script.includes('const M=Microcore,A=Microapps,O=Microobserve'))break;if(script.trim())vm.runInContext(script,context);}
 const H=context.Microhabitat,M=context.Microcore,L=require('../docs/landscape.js');

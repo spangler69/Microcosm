@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'../docs/index.html'),'utf8');
 const context=vm.createContext({console,Uint8Array,Uint16Array,Uint32Array,Int32Array,Float64Array,ArrayBuffer,DataView,WebAssembly,TextDecoder,TextEncoder});
+context.MicroWorld=require("../docs/world.js");
 for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)){if(m[1].includes('const M=Microcore,A=Microapps,O=Microobserve'))break;if(m[1].trim())vm.runInContext(m[1],context);}
 const H=context.Microhabitat,M=context.Microcore,S=context.Microspatial,L=require('../docs/landscape.js');
 const CPU=context.Microwasm.makeWasmAgent(Buffer.from(html.match(/wasmBytes=Uint8Array.from\(atob\('([^']+)'/)[1],'base64'));

@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'../docs/index.html'),'utf8'),context=vm.createContext({console,Uint8Array,Uint16Array,Uint32Array,Int32Array,Float64Array,ArrayBuffer,DataView,WebAssembly,TextDecoder,TextEncoder});
+context.MicroWorld=require("../docs/world.js");
 for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)){if(m[1].includes('const M=Microcore,A=Microapps,O=Microobserve'))break;if(m[1].trim())vm.runInContext(m[1],context);}
 const M=context.Microcore,H=context.Microhabitat,L=require('../docs/landscape.js'),B=require('../docs/buildings.js'),F=require('../docs/food.js'),R=require('../docs/residence.js'),E=require('../docs/energy.js'),wasm=Buffer.from(html.match(/wasmBytes=Uint8Array.from\(atob\('([^']+)'/)[1],'base64');const cpu=()=>context.Microwasm.makeWasmAgent(wasm);
 const sum=a=>a.reduce((s,v)=>s+v,0);
