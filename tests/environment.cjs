@@ -6,7 +6,7 @@ for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)){if(m[
 const H=context.Microhabitat,M=context.Microcore,S=context.Microspatial,L=require('../docs/landscape.js');
 const CPU=context.Microwasm.makeWasmAgent(Buffer.from(html.match(/wasmBytes=Uint8Array.from\(atob\('([^']+)'/)[1],'base64'));
 const opts={timed:true,life:true,rhythm:true,preferences:true,routing:true,walks:true,intentions:true,dayMinutes:10};
-function make(n=32,aware=true,env=true,backend=CPU){let land;const a=H.makeHabitat(n,8192,100000,backend,{...opts,environmental:env,trailAware:aware,trailSensor:k=>land.sense(k)});land=L.create(H,a.terrain,a.footTraffic);return {a,land,step(){a.step();land.step(H.DT/(a.clock().dayMinutes*60));},snap(){return JSON.stringify([a.snapshot(),land.snapshot()]);},restore(s){const [as,ls]=JSON.parse(s);a.restore(as);land.restore(ls);}};}
+function make(n=32,aware=true,env=true,backend=CPU){let land;const a=H.makeHabitat(n,8192,100000,backend,{...opts,environmental:env,trailAware:aware,trailSensor:k=>land.sense(k)});land=L.create(H,a.terrain,a.footTraffic);return {a,land,step(){a.step();land.step(H.DAY_FRACTION_PER_TICK);},snap(){return JSON.stringify([a.snapshot(),land.snapshot()]);},restore(s){const [as,ls]=JSON.parse(s);a.restore(as);land.restore(ls);}};}
 const run=(x,n)=>{for(let i=0;i<n;i++)x.step();};
 const seed=(x,e)=>{x.a.footTraffic[e.a*4+e.d]+=20;x.land.step(0);};
 let x=make(1),e=x.land.edges[0];assert.equal(x.land.sense(e.a),0);seed(x,e);assert(x.land.sense(e.a)&1<<e.d);assert(x.land.sense(e.b)&1<<((e.d+2)&3));x.land.step(8);assert.equal(x.land.sense(e.a),0);console.log('PASS local reciprocal threshold and regrowth');

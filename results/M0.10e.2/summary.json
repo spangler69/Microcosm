@@ -1,0 +1,3758 @@
+{
+  "release": "M0.10e.2",
+  "predecessorCommit": "87fab7ef0b8c1f52bf437e15d3f1cf664ef0c168",
+  "calibration": {
+    "yield": 16,
+    "capacity": 192,
+    "openingStock": 16,
+    "battery": 128,
+    "openingCharge": 32,
+    "solarBright": 60,
+    "solarLow": 20
+  },
+  "acceptanceThresholds": {
+    "normal32UrgentPctBelow": 5,
+    "normal32EnergyUnservedPctBelow": 10,
+    "normal32MinMealsAbove": 0,
+    "allRunsFaultsBlockedDropped": 0,
+    "allReplayExact": true
+  },
+  "totalsExcludingSweep": {
+    "simulatedDays": 441,
+    "logicalTicks": 5292000,
+    "cycles": 12219981269,
+    "instructions": 4068842001,
+    "peerMessages": 801615,
+    "dropped": 0,
+    "faults": 0,
+    "blockedMoves": 0,
+    "replaysPassed": 9
+  },
+  "runs": {
+    "16-10-30-1831565813": {
+      "config": {
+        "type": "config",
+        "population": 16,
+        "dayMinutes": 10,
+        "days": 30,
+        "seed": 1831565813,
+        "learning": true,
+        "ticksPerDay": 12000,
+        "guestCount": 21,
+        "guestRAMBytes": 172032,
+        "node": "v24.24.0",
+        "milestone": "M0.10e.2"
+      },
+      "logSha256": "75b3c36db75deff425188d648537b245e368a8ecacebb653ab28762a4c69df81",
+      "replay": {
+        "type": "replay",
+        "ticks": 600,
+        "hash": "44c9d6c417355d400ea2203ad58c077a39f2c6c6e33d8f1e20d4778fb40c427f",
+        "checkpointBytes": 649572,
+        "passed": true
+      },
+      "milestones": [
+        {
+          "day": 7,
+          "ticks": 84000,
+          "harvested": 320,
+          "meals": 148,
+          "urgentPct": 0.6696428571428571,
+          "emptyStockPct": 0.0,
+          "energyUnservedPct": 0.0,
+          "denied": 0,
+          "restCompleted": 162,
+          "stock": 184,
+          "cycles": 93781008,
+          "instructions": 30434059,
+          "messages": {
+            "delivered": 7429,
+            "dropped": 0
+          },
+          "walks": 119,
+          "faults": 0,
+          "blockedMoves": 0,
+          "fairness": {
+            "mealMin": 8,
+            "mealMax": 11,
+            "mealMean": 9.25,
+            "worstUrgentHours": 7,
+            "longestUrgentHours": 7,
+            "worstCompletedWaitTicks": 7280,
+            "maxOpenWaitTicks": 998
+          },
+          "guestRAMBytes": 172032
+        },
+        {
+          "day": 30,
+          "ticks": 360000,
+          "harvested": 912,
+          "meals": 735,
+          "urgentPct": 0.15625,
+          "emptyStockPct": 0.0,
+          "energyUnservedPct": 0.11252210255585919,
+          "denied": 0,
+          "restCompleted": 781,
+          "stock": 190,
+          "cycles": 370062790,
+          "instructions": 121080544,
+          "messages": {
+            "delivered": 26428,
+            "dropped": 0
+          },
+          "walks": 583,
+          "faults": 0,
+          "blockedMoves": 0,
+          "fairness": {
+            "mealMin": 39,
+            "mealMax": 54,
+            "mealMean": 45.9375,
+            "worstUrgentHours": 7,
+            "longestUrgentHours": 7,
+            "worstCompletedWaitTicks": 7280,
+            "maxOpenWaitTicks": 998
+          },
+          "guestRAMBytes": 172032
+        }
+      ],
+      "finalPerGuest": [
+        {
+          "id": 0,
+          "meals": 42,
+          "requests": 42,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 69854,
+          "maxCompletedWaitTicks": 2219,
+          "openWaitTicks": null
+        },
+        {
+          "id": 1,
+          "meals": 45,
+          "requests": 46,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 65456,
+          "maxCompletedWaitTicks": 3360,
+          "openWaitTicks": null
+        },
+        {
+          "id": 2,
+          "meals": 43,
+          "requests": 45,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 54573,
+          "maxCompletedWaitTicks": 4740,
+          "openWaitTicks": 998
+        },
+        {
+          "id": 3,
+          "meals": 46,
+          "requests": 48,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 70995,
+          "maxCompletedWaitTicks": 5140,
+          "openWaitTicks": 998
+        },
+        {
+          "id": 4,
+          "meals": 39,
+          "requests": 39,
+          "urgentHours": 2,
+          "saturatedHours": 0,
+          "longestUrgentHours": 2,
+          "completedWaitTicks": 57467,
+          "maxCompletedWaitTicks": 2083,
+          "openWaitTicks": null
+        },
+        {
+          "id": 5,
+          "meals": 44,
+          "requests": 45,
+          "urgentHours": 6,
+          "saturatedHours": 0,
+          "longestUrgentHours": 6,
+          "completedWaitTicks": 67930,
+          "maxCompletedWaitTicks": 5679,
+          "openWaitTicks": null
+        },
+        {
+          "id": 6,
+          "meals": 46,
+          "requests": 47,
+          "urgentHours": 7,
+          "saturatedHours": 2,
+          "longestUrgentHours": 7,
+          "completedWaitTicks": 62815,
+          "maxCompletedWaitTicks": 5520,
+          "openWaitTicks": null
+        },
+        {
+          "id": 7,
+          "meals": 50,
+          "requests": 52,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 66536,
+          "maxCompletedWaitTicks": 5640,
+          "openWaitTicks": 498
+        },
+        {
+          "id": 8,
+          "meals": 41,
+          "requests": 42,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 65852,
+          "maxCompletedWaitTicks": 2120,
+          "openWaitTicks": 498
+        },
+        {
+          "id": 9,
+          "meals": 51,
+          "requests": 52,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 64430,
+          "maxCompletedWaitTicks": 3020,
+          "openWaitTicks": 498
+        },
+        {
+          "id": 10,
+          "meals": 53,
+          "requests": 54,
+          "urgentHours": 3,
+          "saturatedHours": 0,
+          "longestUrgentHours": 3,
+          "completedWaitTicks": 78796,
+          "maxCompletedWaitTicks": 6479,
+          "openWaitTicks": null
+        },
+        {
+          "id": 11,
+          "meals": 51,
+          "requests": 52,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 67701,
+          "maxCompletedWaitTicks": 3839,
+          "openWaitTicks": null
+        },
+        {
+          "id": 12,
+          "meals": 48,
+          "requests": 48,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 63647,
+          "maxCompletedWaitTicks": 1725,
+          "openWaitTicks": null
+        },
+        {
+          "id": 13,
+          "meals": 43,
+          "requests": 43,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 57594,
+          "maxCompletedWaitTicks": 2500,
+          "openWaitTicks": null
+        },
+        {
+          "id": 14,
+          "meals": 54,
+          "requests": 55,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 71355,
+          "maxCompletedWaitTicks": 5799,
+          "openWaitTicks": null
+        },
+        {
+          "id": 15,
+          "meals": 39,
+          "requests": 41,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 59140,
+          "maxCompletedWaitTicks": 7280,
+          "openWaitTicks": 998
+        }
+      ]
+    },
+    "32-10-7-off": {
+      "config": {
+        "type": "config",
+        "population": 32,
+        "dayMinutes": 10,
+        "days": 7,
+        "seed": 1831565813,
+        "learning": true,
+        "solar": "off",
+        "calibration": {
+          "greenhouseCapacity": 192,
+          "greenhouseYield": 16,
+          "openingStock": 16,
+          "battery": 128,
+          "openingCharge": 32,
+          "solarPeak": 60
+        },
+        "ticksPerDay": 12000,
+        "guestCount": 37,
+        "guestRAMBytes": 303104,
+        "node": "v24.24.0",
+        "milestone": "M0.10e.2"
+      },
+      "logSha256": "6e569815573e7b2444da3ae4d2194bfa9d2ef2f217d5e028fda2e4b38c903c25",
+      "replay": {
+        "type": "replay",
+        "ticks": 600,
+        "hash": "7846da6ffe024c59594c067eaac00dc510e7e286c3adbdb1dc09ba3653bab9ca",
+        "checkpointBytes": 1100680,
+        "passed": true
+      },
+      "milestones": [
+        {
+          "day": 7,
+          "ticks": 84000,
+          "harvested": 0,
+          "meals": 16,
+          "urgentPct": 79.91071428571429,
+          "emptyStockPct": 88.69047619047619,
+          "energyUnservedPct": 97.54035357417371,
+          "denied": 1674,
+          "restCompleted": 133,
+          "stock": 0,
+          "cycles": 411331459,
+          "instructions": 145944870,
+          "messages": {
+            "delivered": 6908,
+            "dropped": 0
+          },
+          "walks": 17,
+          "faults": 0,
+          "blockedMoves": 0,
+          "fairness": {
+            "mealMin": 0,
+            "mealMax": 1,
+            "mealMean": 0.5,
+            "worstUrgentHours": 146,
+            "longestUrgentHours": 146,
+            "worstCompletedWaitTicks": 7360,
+            "maxOpenWaitTicks": 83999
+          },
+          "guestRAMBytes": 303104
+        }
+      ],
+      "finalPerGuest": [
+        {
+          "id": 0,
+          "meals": 1,
+          "requests": 55,
+          "urgentHours": 125,
+          "saturatedHours": 120,
+          "longestUrgentHours": 125,
+          "completedWaitTicks": 2239,
+          "maxCompletedWaitTicks": 2239,
+          "openWaitTicks": 70998
+        },
+        {
+          "id": 1,
+          "meals": 1,
+          "requests": 58,
+          "urgentHours": 126,
+          "saturatedHours": 121,
+          "longestUrgentHours": 126,
+          "completedWaitTicks": 3360,
+          "maxCompletedWaitTicks": 3360,
+          "openWaitTicks": 70755
+        },
+        {
+          "id": 2,
+          "meals": 1,
+          "requests": 59,
+          "urgentHours": 123,
+          "saturatedHours": 118,
+          "longestUrgentHours": 123,
+          "completedWaitTicks": 4740,
+          "maxCompletedWaitTicks": 4740,
+          "openWaitTicks": 71118
+        },
+        {
+          "id": 3,
+          "meals": 1,
+          "requests": 57,
+          "urgentHours": 122,
+          "saturatedHours": 117,
+          "longestUrgentHours": 122,
+          "completedWaitTicks": 5140,
+          "maxCompletedWaitTicks": 5140,
+          "openWaitTicks": 68122
+        },
+        {
+          "id": 4,
+          "meals": 0,
+          "requests": 57,
+          "urgentHours": 146,
+          "saturatedHours": 141,
+          "longestUrgentHours": 146,
+          "completedWaitTicks": 0,
+          "maxCompletedWaitTicks": 0,
+          "openWaitTicks": 72680
+        },
+        {
+          "id": 5,
+          "meals": 0,
+          "requests": 44,
+          "urgentHours": 146,
+          "saturatedHours": 141,
+          "longestUrgentHours": 146,
+          "completedWaitTicks": 0,
+          "maxCompletedWaitTicks": 0,
+          "openWaitTicks": 75138
+        },
+        {
+          "id": 6,
+          "meals": 1,
+          "requests": 49,
+          "urgentHours": 122,
+          "saturatedHours": 117,
+          "longestUrgentHours": 122,
+          "completedWaitTicks": 5520,
+          "maxCompletedWaitTicks": 5520,
+          "openWaitTicks": 57778
+        },
+        {
+          "id": 7,
+          "meals": 1,
+          "requests": 57,
+          "urgentHours": 118,
+          "saturatedHours": 113,
+          "longestUrgentHours": 118,
+          "completedWaitTicks": 7360,
+          "maxCompletedWaitTicks": 7360,
+          "openWaitTicks": 65058
+        },
+        {
+          "id": 8,
+          "meals": 1,
+          "requests": 54,
+          "urgentHours": 128,
+          "saturatedHours": 124,
+          "longestUrgentHours": 128,
+          "completedWaitTicks": 2120,
+          "maxCompletedWaitTicks": 2120,
+          "openWaitTicks": 68518
+        },
+        {
+          "id": 9,
+          "meals": 1,
+          "requests": 54,
+          "urgentHours": 127,
+          "saturatedHours": 122,
+          "longestUrgentHours": 127,
+          "completedWaitTicks": 3020,
+          "maxCompletedWaitTicks": 3020,
+          "openWaitTicks": 65678
+        },
+        {
+          "id": 10,
+          "meals": 0,
+          "requests": 47,
+          "urgentHours": 145,
+          "saturatedHours": 140,
+          "longestUrgentHours": 145,
+          "completedWaitTicks": 0,
+          "maxCompletedWaitTicks": 0,
+          "openWaitTicks": 76698
+        },
+        {
+          "id": 11,
+          "meals": 0,
+          "requests": 54,
+          "urgentHours": 145,
+          "saturatedHours": 140,
+          "longestUrgentHours": 145,
+          "completedWaitTicks": 0,
+          "maxCompletedWaitTicks": 0,
+          "openWaitTicks": 82058
+        },
+        {
+          "id": 12,
+          "meals": 1,
+          "requests": 56,
+          "urgentHours": 130,
+          "saturatedHours": 125,
+          "longestUrgentHours": 130,
+          "completedWaitTicks": 1120,
+          "maxCompletedWaitTicks": 1120,
+          "openWaitTicks": 69098
+        },
+        {
+          "id": 13,
+          "meals": 1,
+          "requests": 51,
+          "urgentHours": 128,
+          "saturatedHours": 123,
+          "longestUrgentHours": 128,
+          "completedWaitTicks": 2500,
+          "maxCompletedWaitTicks": 2500,
+          "openWaitTicks": 67158
+        },
+        {
+          "id": 14,
+          "meals": 1,
+          "requests": 56,
+          "urgentHours": 112,
+          "saturatedHours": 107,
+          "longestUrgentHours": 112,
+          "completedWaitTicks": 6059,
+          "maxCompletedWaitTicks": 6059,
+          "openWaitTicks": 67194
+        },
+        {
+          "id": 15,
+          "meals": 0,
+          "requests": 50,
+          "urgentHours": 144,
+          "saturatedHours": 140,
+          "longestUrgentHours": 144,
+          "completedWaitTicks": 0,
+          "maxCompletedWaitTicks": 0,
+          "openWaitTicks": 83999
+        },
+        {
+          "id": 16,
+          "meals": 0,
+          "requests": 56,
+          "urgentHours": 144,
+          "saturatedHours": 139,
+          "longestUrgentHours": 144,
+          "completedWaitTicks": 0,
+          "maxCompletedWaitTicks": 0,
+          "openWaitTicks": 78398
+        },
+        {
+          "id": 17,
+          "meals": 1,
+          "requests": 50,
+          "urgentHours": 128,
+          "saturatedHours": 123,
+          "longestUrgentHours": 128,
+          "completedWaitTicks": 2180,
+          "maxCompletedWaitTicks": 2180,
+          "openWaitTicks": 65658
+        },
+        {
+          "id": 18,
+          "meals": 0,
+          "requests": 50,
+          "urgentHours": 144,
+          "saturatedHours": 139,
+          "longestUrgentHours": 144,
+          "completedWaitTicks": 0,
+          "maxCompletedWaitTicks": 0,
+          "openWaitTicks": 75258
+        },
+        {
+          "id": 19,
+          "meals": 0,
+          "requests": 49,
+          "urgentHours": 144,
+          "saturatedHours": 139,
+          "longestUrgentHours": 144,
+          "completedWaitTicks": 0,
+          "maxCompletedWaitTicks": 0,
+          "openWaitTicks": 74438
+        },
+        {
+          "id": 20,
+          "meals": 1,
+          "requests": 54,
+          "urgentHours": 128,
+          "saturatedHours": 124,
+          "longestUrgentHours": 128,
+          "completedWaitTicks": 2140,
+          "maxCompletedWaitTicks": 2140,
+          "openWaitTicks": 69158
+        },
+        {
+          "id": 21,
+          "meals": 1,
+          "requests": 55,
+          "urgentHours": 131,
+          "saturatedHours": 126,
+          "longestUrgentHours": 131,
+          "completedWaitTicks": 780,
+          "maxCompletedWaitTicks": 780,
+          "openWaitTicks": 72572
+        },
+        {
+          "id": 22,
+          "meals": 0,
+          "requests": 50,
+          "urgentHours": 144,
+          "saturatedHours": 139,
+          "longestUrgentHours": 144,
+          "completedWaitTicks": 0,
+          "maxCompletedWaitTicks": 0,
+          "openWaitTicks": 82718
+        },
+        {
+          "id": 23,
+          "meals": 0,
+          "requests": 51,
+          "urgentHours": 143,
+          "saturatedHours": 138,
+          "longestUrgentHours": 143,
+          "completedWaitTicks": 0,
+          "maxCompletedWaitTicks": 0,
+          "openWaitTicks": 83999
+        },
+        {
+          "id": 24,
+          "meals": 1,
+          "requests": 58,
+          "urgentHours": 124,
+          "saturatedHours": 119,
+          "longestUrgentHours": 124,
+          "completedWaitTicks": 3641,
+          "maxCompletedWaitTicks": 3641,
+          "openWaitTicks": 71506
+        },
+        {
+          "id": 25,
+          "meals": 0,
+          "requests": 55,
+          "urgentHours": 142,
+          "saturatedHours": 137,
+          "longestUrgentHours": 142,
+          "completedWaitTicks": 0,
+          "maxCompletedWaitTicks": 0,
+          "openWaitTicks": 74930
+        },
+        {
+          "id": 26,
+          "meals": 1,
+          "requests": 59,
+          "urgentHours": 126,
+          "saturatedHours": 121,
+          "longestUrgentHours": 126,
+          "completedWaitTicks": 3560,
+          "maxCompletedWaitTicks": 3560,
+          "openWaitTicks": 72006
+        },
+        {
+          "id": 27,
+          "meals": 0,
+          "requests": 45,
+          "urgentHours": 143,
+          "saturatedHours": 138,
+          "longestUrgentHours": 143,
+          "completedWaitTicks": 0,
+          "maxCompletedWaitTicks": 0,
+          "openWaitTicks": 79138
+        },
+        {
+          "id": 28,
+          "meals": 0,
+          "requests": 51,
+          "urgentHours": 142,
+          "saturatedHours": 137,
+          "longestUrgentHours": 142,
+          "completedWaitTicks": 0,
+          "maxCompletedWaitTicks": 0,
+          "openWaitTicks": 75478
+        },
+        {
+          "id": 29,
+          "meals": 0,
+          "requests": 54,
+          "urgentHours": 142,
+          "saturatedHours": 137,
+          "longestUrgentHours": 142,
+          "completedWaitTicks": 0,
+          "maxCompletedWaitTicks": 0,
+          "openWaitTicks": 72418
+        },
+        {
+          "id": 30,
+          "meals": 0,
+          "requests": 54,
+          "urgentHours": 142,
+          "saturatedHours": 137,
+          "longestUrgentHours": 142,
+          "completedWaitTicks": 0,
+          "maxCompletedWaitTicks": 0,
+          "openWaitTicks": 83999
+        },
+        {
+          "id": 31,
+          "meals": 0,
+          "requests": 53,
+          "urgentHours": 142,
+          "saturatedHours": 137,
+          "longestUrgentHours": 142,
+          "completedWaitTicks": 0,
+          "maxCompletedWaitTicks": 0,
+          "openWaitTicks": 83999
+        }
+      ]
+    },
+    "32-10-7-reduced": {
+      "config": {
+        "type": "config",
+        "population": 32,
+        "dayMinutes": 10,
+        "days": 7,
+        "seed": 1831565813,
+        "learning": true,
+        "solar": "reduced",
+        "calibration": {
+          "greenhouseCapacity": 192,
+          "greenhouseYield": 16,
+          "openingStock": 16,
+          "battery": 128,
+          "openingCharge": 32,
+          "solarPeak": 60
+        },
+        "ticksPerDay": 12000,
+        "guestCount": 37,
+        "guestRAMBytes": 303104,
+        "node": "v24.24.0",
+        "milestone": "M0.10e.2"
+      },
+      "logSha256": "705d7890f1cff25a2aeeba41062e0ff1cdafd8a3444bad9acd78f8e5a7996aba",
+      "replay": {
+        "type": "replay",
+        "ticks": 600,
+        "hash": "f3e49138279e5fe07a2cd51538171991755def1ef97e06394750638cd91ddfa9",
+        "checkpointBytes": 1102434,
+        "passed": true
+      },
+      "milestones": [
+        {
+          "day": 7,
+          "ticks": 84000,
+          "harvested": 384,
+          "meals": 276,
+          "urgentPct": 0.4650297619047619,
+          "emptyStockPct": 0.0,
+          "energyUnservedPct": 26.037735849056602,
+          "denied": 5,
+          "restCompleted": 284,
+          "stock": 118,
+          "cycles": 204839870,
+          "instructions": 66866116,
+          "messages": {
+            "delivered": 18813,
+            "dropped": 0
+          },
+          "walks": 227,
+          "faults": 0,
+          "blockedMoves": 0,
+          "fairness": {
+            "mealMin": 6,
+            "mealMax": 11,
+            "mealMean": 8.625,
+            "worstUrgentHours": 7,
+            "longestUrgentHours": 7,
+            "worstCompletedWaitTicks": 7739,
+            "maxOpenWaitTicks": 1118
+          },
+          "guestRAMBytes": 303104
+        }
+      ],
+      "finalPerGuest": [
+        {
+          "id": 0,
+          "meals": 9,
+          "requests": 10,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 15745,
+          "maxCompletedWaitTicks": 2239,
+          "openWaitTicks": null
+        },
+        {
+          "id": 1,
+          "meals": 9,
+          "requests": 10,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 14302,
+          "maxCompletedWaitTicks": 3360,
+          "openWaitTicks": null
+        },
+        {
+          "id": 2,
+          "meals": 10,
+          "requests": 11,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 15651,
+          "maxCompletedWaitTicks": 4740,
+          "openWaitTicks": null
+        },
+        {
+          "id": 3,
+          "meals": 9,
+          "requests": 10,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 18070,
+          "maxCompletedWaitTicks": 5140,
+          "openWaitTicks": null
+        },
+        {
+          "id": 4,
+          "meals": 9,
+          "requests": 9,
+          "urgentHours": 2,
+          "saturatedHours": 0,
+          "longestUrgentHours": 2,
+          "completedWaitTicks": 12155,
+          "maxCompletedWaitTicks": 1541,
+          "openWaitTicks": null
+        },
+        {
+          "id": 5,
+          "meals": 8,
+          "requests": 9,
+          "urgentHours": 6,
+          "saturatedHours": 0,
+          "longestUrgentHours": 6,
+          "completedWaitTicks": 15672,
+          "maxCompletedWaitTicks": 5679,
+          "openWaitTicks": null
+        },
+        {
+          "id": 6,
+          "meals": 8,
+          "requests": 10,
+          "urgentHours": 7,
+          "saturatedHours": 2,
+          "longestUrgentHours": 7,
+          "completedWaitTicks": 14693,
+          "maxCompletedWaitTicks": 5520,
+          "openWaitTicks": 498
+        },
+        {
+          "id": 7,
+          "meals": 9,
+          "requests": 10,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 15432,
+          "maxCompletedWaitTicks": 5640,
+          "openWaitTicks": null
+        },
+        {
+          "id": 8,
+          "meals": 8,
+          "requests": 9,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 12599,
+          "maxCompletedWaitTicks": 2120,
+          "openWaitTicks": 498
+        },
+        {
+          "id": 9,
+          "meals": 10,
+          "requests": 10,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 13611,
+          "maxCompletedWaitTicks": 3020,
+          "openWaitTicks": null
+        },
+        {
+          "id": 10,
+          "meals": 6,
+          "requests": 7,
+          "urgentHours": 4,
+          "saturatedHours": 0,
+          "longestUrgentHours": 3,
+          "completedWaitTicks": 13492,
+          "maxCompletedWaitTicks": 6479,
+          "openWaitTicks": null
+        },
+        {
+          "id": 11,
+          "meals": 10,
+          "requests": 11,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 15536,
+          "maxCompletedWaitTicks": 3839,
+          "openWaitTicks": null
+        },
+        {
+          "id": 12,
+          "meals": 11,
+          "requests": 11,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 14324,
+          "maxCompletedWaitTicks": 1499,
+          "openWaitTicks": null
+        },
+        {
+          "id": 13,
+          "meals": 9,
+          "requests": 9,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 12110,
+          "maxCompletedWaitTicks": 2500,
+          "openWaitTicks": null
+        },
+        {
+          "id": 14,
+          "meals": 9,
+          "requests": 11,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 15380,
+          "maxCompletedWaitTicks": 5799,
+          "openWaitTicks": 998
+        },
+        {
+          "id": 15,
+          "meals": 6,
+          "requests": 8,
+          "urgentHours": 1,
+          "saturatedHours": 0,
+          "longestUrgentHours": 1,
+          "completedWaitTicks": 15221,
+          "maxCompletedWaitTicks": 7280,
+          "openWaitTicks": 998
+        },
+        {
+          "id": 16,
+          "meals": 9,
+          "requests": 10,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 12191,
+          "maxCompletedWaitTicks": 2079,
+          "openWaitTicks": 498
+        },
+        {
+          "id": 17,
+          "meals": 8,
+          "requests": 8,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 12893,
+          "maxCompletedWaitTicks": 2180,
+          "openWaitTicks": null
+        },
+        {
+          "id": 18,
+          "meals": 9,
+          "requests": 10,
+          "urgentHours": 1,
+          "saturatedHours": 0,
+          "longestUrgentHours": 1,
+          "completedWaitTicks": 15967,
+          "maxCompletedWaitTicks": 4659,
+          "openWaitTicks": null
+        },
+        {
+          "id": 19,
+          "meals": 9,
+          "requests": 10,
+          "urgentHours": 3,
+          "saturatedHours": 0,
+          "longestUrgentHours": 3,
+          "completedWaitTicks": 14527,
+          "maxCompletedWaitTicks": 4499,
+          "openWaitTicks": null
+        },
+        {
+          "id": 20,
+          "meals": 8,
+          "requests": 9,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 12130,
+          "maxCompletedWaitTicks": 2140,
+          "openWaitTicks": 998
+        },
+        {
+          "id": 21,
+          "meals": 9,
+          "requests": 9,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 12440,
+          "maxCompletedWaitTicks": 1681,
+          "openWaitTicks": null
+        },
+        {
+          "id": 22,
+          "meals": 8,
+          "requests": 9,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 16850,
+          "maxCompletedWaitTicks": 6439,
+          "openWaitTicks": null
+        },
+        {
+          "id": 23,
+          "meals": 9,
+          "requests": 11,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 17532,
+          "maxCompletedWaitTicks": 6700,
+          "openWaitTicks": 998
+        },
+        {
+          "id": 24,
+          "meals": 11,
+          "requests": 12,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 18565,
+          "maxCompletedWaitTicks": 3641,
+          "openWaitTicks": null
+        },
+        {
+          "id": 25,
+          "meals": 8,
+          "requests": 8,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 11504,
+          "maxCompletedWaitTicks": 1911,
+          "openWaitTicks": null
+        },
+        {
+          "id": 26,
+          "meals": 10,
+          "requests": 12,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 15641,
+          "maxCompletedWaitTicks": 3560,
+          "openWaitTicks": 998
+        },
+        {
+          "id": 27,
+          "meals": 6,
+          "requests": 7,
+          "urgentHours": 1,
+          "saturatedHours": 0,
+          "longestUrgentHours": 1,
+          "completedWaitTicks": 14567,
+          "maxCompletedWaitTicks": 7739,
+          "openWaitTicks": null
+        },
+        {
+          "id": 28,
+          "meals": 9,
+          "requests": 9,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 13271,
+          "maxCompletedWaitTicks": 2119,
+          "openWaitTicks": null
+        },
+        {
+          "id": 29,
+          "meals": 6,
+          "requests": 6,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 8931,
+          "maxCompletedWaitTicks": 1699,
+          "openWaitTicks": null
+        },
+        {
+          "id": 30,
+          "meals": 8,
+          "requests": 10,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 16380,
+          "maxCompletedWaitTicks": 5720,
+          "openWaitTicks": 1118
+        },
+        {
+          "id": 31,
+          "meals": 9,
+          "requests": 11,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 15806,
+          "maxCompletedWaitTicks": 5960,
+          "openWaitTicks": 146
+        }
+      ]
+    },
+    "32-10-90-1": {
+      "config": {
+        "type": "config",
+        "population": 32,
+        "dayMinutes": 10,
+        "days": 90,
+        "seed": 1,
+        "learning": true,
+        "ticksPerDay": 12000,
+        "guestCount": 37,
+        "guestRAMBytes": 303104,
+        "node": "v24.24.0",
+        "milestone": "M0.10e.2"
+      },
+      "logSha256": "ca3fbfa9881578364871ae42bab89cb863de7f4e710386c78dfbe47c452d9cdd",
+      "replay": {
+        "type": "replay",
+        "ticks": 600,
+        "hash": "5e236c827f5974503362b6854137c2c4b222e2b6c49240a60ccb168873a85f8f",
+        "checkpointBytes": 1126615,
+        "passed": true
+      },
+      "milestones": [
+        {
+          "day": 7,
+          "ticks": 84000,
+          "harvested": 400,
+          "meals": 281,
+          "urgentPct": 0.5022321428571429,
+          "emptyStockPct": 0.0,
+          "energyUnservedPct": 2.816020025031289,
+          "denied": 5,
+          "restCompleted": 290,
+          "stock": 131,
+          "cycles": 204213315,
+          "instructions": 66626054,
+          "messages": {
+            "delivered": 18913,
+            "dropped": 0
+          },
+          "walks": 229,
+          "faults": 0,
+          "blockedMoves": 0,
+          "fairness": {
+            "mealMin": 6,
+            "mealMax": 11,
+            "mealMean": 8.78125,
+            "worstUrgentHours": 7,
+            "longestUrgentHours": 7,
+            "worstCompletedWaitTicks": 7739,
+            "maxOpenWaitTicks": 998
+          },
+          "guestRAMBytes": 303104
+        },
+        {
+          "day": 30,
+          "ticks": 360000,
+          "harvested": 1536,
+          "meals": 1367,
+          "urgentPct": 0.1171875,
+          "emptyStockPct": 0.0,
+          "energyUnservedPct": 4.950071326676177,
+          "denied": 5,
+          "restCompleted": 1406,
+          "stock": 182,
+          "cycles": 893518194,
+          "instructions": 296241610,
+          "messages": {
+            "delivered": 63648,
+            "dropped": 0
+          },
+          "walks": 1026,
+          "faults": 0,
+          "blockedMoves": 0,
+          "fairness": {
+            "mealMin": 30,
+            "mealMax": 55,
+            "mealMean": 42.71875,
+            "worstUrgentHours": 7,
+            "longestUrgentHours": 7,
+            "worstCompletedWaitTicks": 7739,
+            "maxOpenWaitTicks": 998
+          },
+          "guestRAMBytes": 303104
+        },
+        {
+          "day": 90,
+          "ticks": 1080000,
+          "harvested": 4304,
+          "meals": 4125,
+          "urgentPct": 0.04195601851851852,
+          "emptyStockPct": 0.0,
+          "energyUnservedPct": 1.9609700644183403,
+          "denied": 5,
+          "restCompleted": 4261,
+          "stock": 190,
+          "cycles": 2710484168,
+          "instructions": 901665285,
+          "messages": {
+            "delivered": 180565,
+            "dropped": 0
+          },
+          "walks": 3223,
+          "faults": 0,
+          "blockedMoves": 0,
+          "fairness": {
+            "mealMin": 100,
+            "mealMax": 163,
+            "mealMean": 128.90625,
+            "worstUrgentHours": 7,
+            "longestUrgentHours": 7,
+            "worstCompletedWaitTicks": 7739,
+            "maxOpenWaitTicks": 998
+          },
+          "guestRAMBytes": 303104
+        }
+      ],
+      "finalPerGuest": [
+        {
+          "id": 0,
+          "meals": 129,
+          "requests": 130,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 204527,
+          "maxCompletedWaitTicks": 2239,
+          "openWaitTicks": null
+        },
+        {
+          "id": 1,
+          "meals": 122,
+          "requests": 123,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 174257,
+          "maxCompletedWaitTicks": 3360,
+          "openWaitTicks": null
+        },
+        {
+          "id": 2,
+          "meals": 134,
+          "requests": 135,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 171326,
+          "maxCompletedWaitTicks": 4740,
+          "openWaitTicks": null
+        },
+        {
+          "id": 3,
+          "meals": 119,
+          "requests": 120,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 186078,
+          "maxCompletedWaitTicks": 5140,
+          "openWaitTicks": null
+        },
+        {
+          "id": 4,
+          "meals": 122,
+          "requests": 122,
+          "urgentHours": 2,
+          "saturatedHours": 0,
+          "longestUrgentHours": 2,
+          "completedWaitTicks": 168742,
+          "maxCompletedWaitTicks": 1817,
+          "openWaitTicks": null
+        },
+        {
+          "id": 5,
+          "meals": 114,
+          "requests": 115,
+          "urgentHours": 6,
+          "saturatedHours": 0,
+          "longestUrgentHours": 6,
+          "completedWaitTicks": 179590,
+          "maxCompletedWaitTicks": 5679,
+          "openWaitTicks": null
+        },
+        {
+          "id": 6,
+          "meals": 124,
+          "requests": 125,
+          "urgentHours": 7,
+          "saturatedHours": 2,
+          "longestUrgentHours": 7,
+          "completedWaitTicks": 170413,
+          "maxCompletedWaitTicks": 5520,
+          "openWaitTicks": null
+        },
+        {
+          "id": 7,
+          "meals": 124,
+          "requests": 126,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 153527,
+          "maxCompletedWaitTicks": 5640,
+          "openWaitTicks": 498
+        },
+        {
+          "id": 8,
+          "meals": 125,
+          "requests": 126,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 189304,
+          "maxCompletedWaitTicks": 2120,
+          "openWaitTicks": 498
+        },
+        {
+          "id": 9,
+          "meals": 141,
+          "requests": 141,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 181060,
+          "maxCompletedWaitTicks": 3020,
+          "openWaitTicks": null
+        },
+        {
+          "id": 10,
+          "meals": 129,
+          "requests": 130,
+          "urgentHours": 6,
+          "saturatedHours": 0,
+          "longestUrgentHours": 3,
+          "completedWaitTicks": 197667,
+          "maxCompletedWaitTicks": 6479,
+          "openWaitTicks": null
+        },
+        {
+          "id": 11,
+          "meals": 134,
+          "requests": 135,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 184800,
+          "maxCompletedWaitTicks": 3839,
+          "openWaitTicks": null
+        },
+        {
+          "id": 12,
+          "meals": 151,
+          "requests": 151,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 194516,
+          "maxCompletedWaitTicks": 1877,
+          "openWaitTicks": null
+        },
+        {
+          "id": 13,
+          "meals": 117,
+          "requests": 118,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 154918,
+          "maxCompletedWaitTicks": 2500,
+          "openWaitTicks": 998
+        },
+        {
+          "id": 14,
+          "meals": 162,
+          "requests": 164,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 208058,
+          "maxCompletedWaitTicks": 5799,
+          "openWaitTicks": 537
+        },
+        {
+          "id": 15,
+          "meals": 106,
+          "requests": 108,
+          "urgentHours": 1,
+          "saturatedHours": 0,
+          "longestUrgentHours": 1,
+          "completedWaitTicks": 154990,
+          "maxCompletedWaitTicks": 7280,
+          "openWaitTicks": 998
+        },
+        {
+          "id": 16,
+          "meals": 142,
+          "requests": 142,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 187388,
+          "maxCompletedWaitTicks": 2079,
+          "openWaitTicks": null
+        },
+        {
+          "id": 17,
+          "meals": 119,
+          "requests": 119,
+          "urgentHours": 2,
+          "saturatedHours": 0,
+          "longestUrgentHours": 2,
+          "completedWaitTicks": 181708,
+          "maxCompletedWaitTicks": 2180,
+          "openWaitTicks": null
+        },
+        {
+          "id": 18,
+          "meals": 141,
+          "requests": 142,
+          "urgentHours": 1,
+          "saturatedHours": 0,
+          "longestUrgentHours": 1,
+          "completedWaitTicks": 198785,
+          "maxCompletedWaitTicks": 4659,
+          "openWaitTicks": null
+        },
+        {
+          "id": 19,
+          "meals": 142,
+          "requests": 143,
+          "urgentHours": 3,
+          "saturatedHours": 0,
+          "longestUrgentHours": 3,
+          "completedWaitTicks": 184376,
+          "maxCompletedWaitTicks": 4499,
+          "openWaitTicks": null
+        },
+        {
+          "id": 20,
+          "meals": 125,
+          "requests": 126,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 181993,
+          "maxCompletedWaitTicks": 2140,
+          "openWaitTicks": 998
+        },
+        {
+          "id": 21,
+          "meals": 152,
+          "requests": 153,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 196607,
+          "maxCompletedWaitTicks": 1681,
+          "openWaitTicks": 998
+        },
+        {
+          "id": 22,
+          "meals": 100,
+          "requests": 101,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 155642,
+          "maxCompletedWaitTicks": 6439,
+          "openWaitTicks": null
+        },
+        {
+          "id": 23,
+          "meals": 163,
+          "requests": 165,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 219269,
+          "maxCompletedWaitTicks": 6700,
+          "openWaitTicks": 998
+        },
+        {
+          "id": 24,
+          "meals": 144,
+          "requests": 145,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 196459,
+          "maxCompletedWaitTicks": 3641,
+          "openWaitTicks": null
+        },
+        {
+          "id": 25,
+          "meals": 111,
+          "requests": 111,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 156829,
+          "maxCompletedWaitTicks": 1911,
+          "openWaitTicks": null
+        },
+        {
+          "id": 26,
+          "meals": 157,
+          "requests": 158,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 194392,
+          "maxCompletedWaitTicks": 3560,
+          "openWaitTicks": null
+        },
+        {
+          "id": 27,
+          "meals": 104,
+          "requests": 106,
+          "urgentHours": 1,
+          "saturatedHours": 0,
+          "longestUrgentHours": 1,
+          "completedWaitTicks": 148349,
+          "maxCompletedWaitTicks": 7739,
+          "openWaitTicks": 998
+        },
+        {
+          "id": 28,
+          "meals": 125,
+          "requests": 125,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 171780,
+          "maxCompletedWaitTicks": 2119,
+          "openWaitTicks": null
+        },
+        {
+          "id": 29,
+          "meals": 106,
+          "requests": 106,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 164632,
+          "maxCompletedWaitTicks": 2189,
+          "openWaitTicks": null
+        },
+        {
+          "id": 30,
+          "meals": 118,
+          "requests": 119,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 169569,
+          "maxCompletedWaitTicks": 5720,
+          "openWaitTicks": null
+        },
+        {
+          "id": 31,
+          "meals": 123,
+          "requests": 124,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 154742,
+          "maxCompletedWaitTicks": 5960,
+          "openWaitTicks": null
+        }
+      ]
+    },
+    "32-10-90-1831565813": {
+      "config": {
+        "type": "config",
+        "population": 32,
+        "dayMinutes": 10,
+        "days": 90,
+        "seed": 1831565813,
+        "learning": true,
+        "ticksPerDay": 12000,
+        "guestCount": 37,
+        "guestRAMBytes": 303104,
+        "node": "v24.24.0",
+        "milestone": "M0.10e.2"
+      },
+      "logSha256": "b0a4c1f6be81adb758a1a6c541bd2d3ba410eae0d46be66efe8d9a50bfcd2add",
+      "replay": {
+        "type": "replay",
+        "ticks": 600,
+        "hash": "bb6f11ae9d788a9852cd6d9bff02446952fa4e5f66365c7b15bd1cd226c010e5",
+        "checkpointBytes": 1127068,
+        "passed": true
+      },
+      "milestones": [
+        {
+          "day": 7,
+          "ticks": 84000,
+          "harvested": 400,
+          "meals": 282,
+          "urgentPct": 0.5022321428571429,
+          "emptyStockPct": 0.0,
+          "energyUnservedPct": 0.0,
+          "denied": 5,
+          "restCompleted": 292,
+          "stock": 131,
+          "cycles": 203424643,
+          "instructions": 66337326,
+          "messages": {
+            "delivered": 18956,
+            "dropped": 0
+          },
+          "walks": 231,
+          "faults": 0,
+          "blockedMoves": 0,
+          "fairness": {
+            "mealMin": 6,
+            "mealMax": 11,
+            "mealMean": 8.8125,
+            "worstUrgentHours": 7,
+            "longestUrgentHours": 7,
+            "worstCompletedWaitTicks": 7739,
+            "maxOpenWaitTicks": 998
+          },
+          "guestRAMBytes": 303104
+        },
+        {
+          "day": 30,
+          "ticks": 360000,
+          "harvested": 1536,
+          "meals": 1360,
+          "urgentPct": 0.1171875,
+          "emptyStockPct": 0.0,
+          "energyUnservedPct": 0.8120814930901837,
+          "denied": 5,
+          "restCompleted": 1409,
+          "stock": 188,
+          "cycles": 891006315,
+          "instructions": 295348683,
+          "messages": {
+            "delivered": 64029,
+            "dropped": 0
+          },
+          "walks": 1043,
+          "faults": 0,
+          "blockedMoves": 0,
+          "fairness": {
+            "mealMin": 30,
+            "mealMax": 53,
+            "mealMean": 42.5,
+            "worstUrgentHours": 7,
+            "longestUrgentHours": 7,
+            "worstCompletedWaitTicks": 7739,
+            "maxOpenWaitTicks": 998
+          },
+          "guestRAMBytes": 303104
+        },
+        {
+          "day": 90,
+          "ticks": 1080000,
+          "harvested": 4288,
+          "meals": 4121,
+          "urgentPct": 0.0390625,
+          "emptyStockPct": 0.0,
+          "energyUnservedPct": 2.178124261752894,
+          "denied": 5,
+          "restCompleted": 4275,
+          "stock": 180,
+          "cycles": 2700833282,
+          "instructions": 898504400,
+          "messages": {
+            "delivered": 180341,
+            "dropped": 0
+          },
+          "walks": 3207,
+          "faults": 0,
+          "blockedMoves": 0,
+          "fairness": {
+            "mealMin": 101,
+            "mealMax": 162,
+            "mealMean": 128.78125,
+            "worstUrgentHours": 7,
+            "longestUrgentHours": 7,
+            "worstCompletedWaitTicks": 7739,
+            "maxOpenWaitTicks": 998
+          },
+          "guestRAMBytes": 303104
+        }
+      ],
+      "finalPerGuest": [
+        {
+          "id": 0,
+          "meals": 132,
+          "requests": 133,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 210514,
+          "maxCompletedWaitTicks": 2239,
+          "openWaitTicks": null
+        },
+        {
+          "id": 1,
+          "meals": 118,
+          "requests": 119,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 165015,
+          "maxCompletedWaitTicks": 3360,
+          "openWaitTicks": null
+        },
+        {
+          "id": 2,
+          "meals": 132,
+          "requests": 133,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 165070,
+          "maxCompletedWaitTicks": 4740,
+          "openWaitTicks": null
+        },
+        {
+          "id": 3,
+          "meals": 123,
+          "requests": 124,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 184428,
+          "maxCompletedWaitTicks": 5140,
+          "openWaitTicks": null
+        },
+        {
+          "id": 4,
+          "meals": 121,
+          "requests": 121,
+          "urgentHours": 2,
+          "saturatedHours": 0,
+          "longestUrgentHours": 2,
+          "completedWaitTicks": 169575,
+          "maxCompletedWaitTicks": 1875,
+          "openWaitTicks": null
+        },
+        {
+          "id": 5,
+          "meals": 110,
+          "requests": 111,
+          "urgentHours": 6,
+          "saturatedHours": 0,
+          "longestUrgentHours": 6,
+          "completedWaitTicks": 170088,
+          "maxCompletedWaitTicks": 5679,
+          "openWaitTicks": null
+        },
+        {
+          "id": 6,
+          "meals": 126,
+          "requests": 127,
+          "urgentHours": 7,
+          "saturatedHours": 2,
+          "longestUrgentHours": 7,
+          "completedWaitTicks": 171091,
+          "maxCompletedWaitTicks": 5520,
+          "openWaitTicks": null
+        },
+        {
+          "id": 7,
+          "meals": 122,
+          "requests": 124,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 153689,
+          "maxCompletedWaitTicks": 5640,
+          "openWaitTicks": 498
+        },
+        {
+          "id": 8,
+          "meals": 128,
+          "requests": 129,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 190027,
+          "maxCompletedWaitTicks": 2121,
+          "openWaitTicks": 498
+        },
+        {
+          "id": 9,
+          "meals": 136,
+          "requests": 137,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 171325,
+          "maxCompletedWaitTicks": 3020,
+          "openWaitTicks": 498
+        },
+        {
+          "id": 10,
+          "meals": 126,
+          "requests": 127,
+          "urgentHours": 6,
+          "saturatedHours": 0,
+          "longestUrgentHours": 3,
+          "completedWaitTicks": 195992,
+          "maxCompletedWaitTicks": 6479,
+          "openWaitTicks": null
+        },
+        {
+          "id": 11,
+          "meals": 127,
+          "requests": 128,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 176799,
+          "maxCompletedWaitTicks": 3839,
+          "openWaitTicks": null
+        },
+        {
+          "id": 12,
+          "meals": 154,
+          "requests": 155,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 202915,
+          "maxCompletedWaitTicks": 1733,
+          "openWaitTicks": 998
+        },
+        {
+          "id": 13,
+          "meals": 121,
+          "requests": 122,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 158916,
+          "maxCompletedWaitTicks": 2500,
+          "openWaitTicks": 998
+        },
+        {
+          "id": 14,
+          "meals": 160,
+          "requests": 161,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 204784,
+          "maxCompletedWaitTicks": 5799,
+          "openWaitTicks": null
+        },
+        {
+          "id": 15,
+          "meals": 101,
+          "requests": 103,
+          "urgentHours": 1,
+          "saturatedHours": 0,
+          "longestUrgentHours": 1,
+          "completedWaitTicks": 145292,
+          "maxCompletedWaitTicks": 7280,
+          "openWaitTicks": 998
+        },
+        {
+          "id": 16,
+          "meals": 150,
+          "requests": 150,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 201004,
+          "maxCompletedWaitTicks": 2079,
+          "openWaitTicks": null
+        },
+        {
+          "id": 17,
+          "meals": 116,
+          "requests": 116,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 176013,
+          "maxCompletedWaitTicks": 2180,
+          "openWaitTicks": null
+        },
+        {
+          "id": 18,
+          "meals": 134,
+          "requests": 135,
+          "urgentHours": 1,
+          "saturatedHours": 0,
+          "longestUrgentHours": 1,
+          "completedWaitTicks": 196502,
+          "maxCompletedWaitTicks": 4659,
+          "openWaitTicks": null
+        },
+        {
+          "id": 19,
+          "meals": 142,
+          "requests": 143,
+          "urgentHours": 3,
+          "saturatedHours": 0,
+          "longestUrgentHours": 3,
+          "completedWaitTicks": 185602,
+          "maxCompletedWaitTicks": 4499,
+          "openWaitTicks": null
+        },
+        {
+          "id": 20,
+          "meals": 125,
+          "requests": 126,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 185129,
+          "maxCompletedWaitTicks": 2140,
+          "openWaitTicks": 998
+        },
+        {
+          "id": 21,
+          "meals": 160,
+          "requests": 161,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 207355,
+          "maxCompletedWaitTicks": 1853,
+          "openWaitTicks": 307
+        },
+        {
+          "id": 22,
+          "meals": 104,
+          "requests": 105,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 163014,
+          "maxCompletedWaitTicks": 6439,
+          "openWaitTicks": null
+        },
+        {
+          "id": 23,
+          "meals": 162,
+          "requests": 164,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 214135,
+          "maxCompletedWaitTicks": 6700,
+          "openWaitTicks": 369
+        },
+        {
+          "id": 24,
+          "meals": 146,
+          "requests": 147,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 198883,
+          "maxCompletedWaitTicks": 3641,
+          "openWaitTicks": null
+        },
+        {
+          "id": 25,
+          "meals": 115,
+          "requests": 115,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 163981,
+          "maxCompletedWaitTicks": 1964,
+          "openWaitTicks": null
+        },
+        {
+          "id": 26,
+          "meals": 149,
+          "requests": 150,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 191588,
+          "maxCompletedWaitTicks": 3560,
+          "openWaitTicks": null
+        },
+        {
+          "id": 27,
+          "meals": 108,
+          "requests": 110,
+          "urgentHours": 1,
+          "saturatedHours": 0,
+          "longestUrgentHours": 1,
+          "completedWaitTicks": 154345,
+          "maxCompletedWaitTicks": 7739,
+          "openWaitTicks": 998
+        },
+        {
+          "id": 28,
+          "meals": 129,
+          "requests": 129,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 176495,
+          "maxCompletedWaitTicks": 2119,
+          "openWaitTicks": null
+        },
+        {
+          "id": 29,
+          "meals": 109,
+          "requests": 109,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 170079,
+          "maxCompletedWaitTicks": 1899,
+          "openWaitTicks": null
+        },
+        {
+          "id": 30,
+          "meals": 115,
+          "requests": 116,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 168950,
+          "maxCompletedWaitTicks": 5720,
+          "openWaitTicks": null
+        },
+        {
+          "id": 31,
+          "meals": 120,
+          "requests": 122,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 150423,
+          "maxCompletedWaitTicks": 5960,
+          "openWaitTicks": 498
+        }
+      ]
+    },
+    "32-10-90-20261215": {
+      "config": {
+        "type": "config",
+        "population": 32,
+        "dayMinutes": 10,
+        "days": 90,
+        "seed": 20261215,
+        "learning": true,
+        "ticksPerDay": 12000,
+        "guestCount": 37,
+        "guestRAMBytes": 303104,
+        "node": "v24.24.0",
+        "milestone": "M0.10e.2"
+      },
+      "logSha256": "b6af579f47961126d1a4b4db2c78e5c78989825d38a460a63ba46040911d8135",
+      "replay": {
+        "type": "replay",
+        "ticks": 600,
+        "hash": "1ddd2629b19971aa401ca910d889f9561e2b3bc64cc86f260fa81b955144d7fb",
+        "checkpointBytes": 1126935,
+        "passed": true
+      },
+      "milestones": [
+        {
+          "day": 7,
+          "ticks": 84000,
+          "harvested": 400,
+          "meals": 276,
+          "urgentPct": 0.5022321428571429,
+          "emptyStockPct": 0.0,
+          "energyUnservedPct": 1.1292346298619824,
+          "denied": 5,
+          "restCompleted": 285,
+          "stock": 136,
+          "cycles": 204762386,
+          "instructions": 66860835,
+          "messages": {
+            "delivered": 18744,
+            "dropped": 0
+          },
+          "walks": 233,
+          "faults": 0,
+          "blockedMoves": 0,
+          "fairness": {
+            "mealMin": 6,
+            "mealMax": 11,
+            "mealMean": 8.625,
+            "worstUrgentHours": 7,
+            "longestUrgentHours": 7,
+            "worstCompletedWaitTicks": 7739,
+            "maxOpenWaitTicks": 1118
+          },
+          "guestRAMBytes": 303104
+        },
+        {
+          "day": 30,
+          "ticks": 360000,
+          "harvested": 1520,
+          "meals": 1354,
+          "urgentPct": 0.1171875,
+          "emptyStockPct": 0.0,
+          "energyUnservedPct": 1.3819632426271549,
+          "denied": 5,
+          "restCompleted": 1406,
+          "stock": 179,
+          "cycles": 897585370,
+          "instructions": 297576651,
+          "messages": {
+            "delivered": 63695,
+            "dropped": 0
+          },
+          "walks": 1074,
+          "faults": 0,
+          "blockedMoves": 0,
+          "fairness": {
+            "mealMin": 33,
+            "mealMax": 54,
+            "mealMean": 42.3125,
+            "worstUrgentHours": 7,
+            "longestUrgentHours": 7,
+            "worstCompletedWaitTicks": 7739,
+            "maxOpenWaitTicks": 998
+          },
+          "guestRAMBytes": 303104
+        },
+        {
+          "day": 90,
+          "ticks": 1080000,
+          "harvested": 4288,
+          "meals": 4117,
+          "urgentPct": 0.0390625,
+          "emptyStockPct": 0.0,
+          "energyUnservedPct": 2.050070854983467,
+          "denied": 5,
+          "restCompleted": 4275,
+          "stock": 183,
+          "cycles": 2724973841,
+          "instructions": 906720114,
+          "messages": {
+            "delivered": 180401,
+            "dropped": 0
+          },
+          "walks": 3237,
+          "faults": 0,
+          "blockedMoves": 0,
+          "fairness": {
+            "mealMin": 103,
+            "mealMax": 167,
+            "mealMean": 128.65625,
+            "worstUrgentHours": 7,
+            "longestUrgentHours": 7,
+            "worstCompletedWaitTicks": 7739,
+            "maxOpenWaitTicks": 998
+          },
+          "guestRAMBytes": 303104
+        }
+      ],
+      "finalPerGuest": [
+        {
+          "id": 0,
+          "meals": 129,
+          "requests": 130,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 207045,
+          "maxCompletedWaitTicks": 2293,
+          "openWaitTicks": null
+        },
+        {
+          "id": 1,
+          "meals": 120,
+          "requests": 121,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 165947,
+          "maxCompletedWaitTicks": 3360,
+          "openWaitTicks": null
+        },
+        {
+          "id": 2,
+          "meals": 132,
+          "requests": 133,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 166974,
+          "maxCompletedWaitTicks": 4740,
+          "openWaitTicks": null
+        },
+        {
+          "id": 3,
+          "meals": 121,
+          "requests": 123,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 190228,
+          "maxCompletedWaitTicks": 5140,
+          "openWaitTicks": 998
+        },
+        {
+          "id": 4,
+          "meals": 128,
+          "requests": 128,
+          "urgentHours": 2,
+          "saturatedHours": 0,
+          "longestUrgentHours": 2,
+          "completedWaitTicks": 181806,
+          "maxCompletedWaitTicks": 1879,
+          "openWaitTicks": null
+        },
+        {
+          "id": 5,
+          "meals": 109,
+          "requests": 110,
+          "urgentHours": 6,
+          "saturatedHours": 0,
+          "longestUrgentHours": 6,
+          "completedWaitTicks": 173044,
+          "maxCompletedWaitTicks": 5679,
+          "openWaitTicks": null
+        },
+        {
+          "id": 6,
+          "meals": 123,
+          "requests": 125,
+          "urgentHours": 7,
+          "saturatedHours": 2,
+          "longestUrgentHours": 7,
+          "completedWaitTicks": 169568,
+          "maxCompletedWaitTicks": 5520,
+          "openWaitTicks": 498
+        },
+        {
+          "id": 7,
+          "meals": 121,
+          "requests": 122,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 150663,
+          "maxCompletedWaitTicks": 5640,
+          "openWaitTicks": null
+        },
+        {
+          "id": 8,
+          "meals": 126,
+          "requests": 127,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 184601,
+          "maxCompletedWaitTicks": 2120,
+          "openWaitTicks": 498
+        },
+        {
+          "id": 9,
+          "meals": 131,
+          "requests": 131,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 163470,
+          "maxCompletedWaitTicks": 3020,
+          "openWaitTicks": null
+        },
+        {
+          "id": 10,
+          "meals": 129,
+          "requests": 130,
+          "urgentHours": 6,
+          "saturatedHours": 0,
+          "longestUrgentHours": 3,
+          "completedWaitTicks": 199599,
+          "maxCompletedWaitTicks": 6479,
+          "openWaitTicks": null
+        },
+        {
+          "id": 11,
+          "meals": 129,
+          "requests": 130,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 174845,
+          "maxCompletedWaitTicks": 3839,
+          "openWaitTicks": null
+        },
+        {
+          "id": 12,
+          "meals": 154,
+          "requests": 154,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 203105,
+          "maxCompletedWaitTicks": 1741,
+          "openWaitTicks": null
+        },
+        {
+          "id": 13,
+          "meals": 117,
+          "requests": 118,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 157440,
+          "maxCompletedWaitTicks": 2500,
+          "openWaitTicks": 998
+        },
+        {
+          "id": 14,
+          "meals": 157,
+          "requests": 159,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 207206,
+          "maxCompletedWaitTicks": 5799,
+          "openWaitTicks": 998
+        },
+        {
+          "id": 15,
+          "meals": 112,
+          "requests": 113,
+          "urgentHours": 1,
+          "saturatedHours": 0,
+          "longestUrgentHours": 1,
+          "completedWaitTicks": 161001,
+          "maxCompletedWaitTicks": 7280,
+          "openWaitTicks": null
+        },
+        {
+          "id": 16,
+          "meals": 148,
+          "requests": 149,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 195154,
+          "maxCompletedWaitTicks": 2079,
+          "openWaitTicks": 498
+        },
+        {
+          "id": 17,
+          "meals": 111,
+          "requests": 112,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 167994,
+          "maxCompletedWaitTicks": 2180,
+          "openWaitTicks": 498
+        },
+        {
+          "id": 18,
+          "meals": 129,
+          "requests": 130,
+          "urgentHours": 1,
+          "saturatedHours": 0,
+          "longestUrgentHours": 1,
+          "completedWaitTicks": 191457,
+          "maxCompletedWaitTicks": 4659,
+          "openWaitTicks": null
+        },
+        {
+          "id": 19,
+          "meals": 146,
+          "requests": 147,
+          "urgentHours": 3,
+          "saturatedHours": 0,
+          "longestUrgentHours": 3,
+          "completedWaitTicks": 189880,
+          "maxCompletedWaitTicks": 4499,
+          "openWaitTicks": null
+        },
+        {
+          "id": 20,
+          "meals": 122,
+          "requests": 122,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 183210,
+          "maxCompletedWaitTicks": 2140,
+          "openWaitTicks": null
+        },
+        {
+          "id": 21,
+          "meals": 167,
+          "requests": 168,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 211594,
+          "maxCompletedWaitTicks": 1806,
+          "openWaitTicks": 998
+        },
+        {
+          "id": 22,
+          "meals": 103,
+          "requests": 104,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 161897,
+          "maxCompletedWaitTicks": 6439,
+          "openWaitTicks": null
+        },
+        {
+          "id": 23,
+          "meals": 156,
+          "requests": 157,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 214218,
+          "maxCompletedWaitTicks": 6700,
+          "openWaitTicks": null
+        },
+        {
+          "id": 24,
+          "meals": 153,
+          "requests": 154,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 209885,
+          "maxCompletedWaitTicks": 3641,
+          "openWaitTicks": null
+        },
+        {
+          "id": 25,
+          "meals": 109,
+          "requests": 109,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 155620,
+          "maxCompletedWaitTicks": 2089,
+          "openWaitTicks": null
+        },
+        {
+          "id": 26,
+          "meals": 154,
+          "requests": 156,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 190533,
+          "maxCompletedWaitTicks": 3560,
+          "openWaitTicks": 372
+        },
+        {
+          "id": 27,
+          "meals": 109,
+          "requests": 110,
+          "urgentHours": 1,
+          "saturatedHours": 0,
+          "longestUrgentHours": 1,
+          "completedWaitTicks": 149344,
+          "maxCompletedWaitTicks": 7739,
+          "openWaitTicks": null
+        },
+        {
+          "id": 28,
+          "meals": 129,
+          "requests": 129,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 175697,
+          "maxCompletedWaitTicks": 2119,
+          "openWaitTicks": null
+        },
+        {
+          "id": 29,
+          "meals": 105,
+          "requests": 105,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 162702,
+          "maxCompletedWaitTicks": 1899,
+          "openWaitTicks": null
+        },
+        {
+          "id": 30,
+          "meals": 111,
+          "requests": 112,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 162219,
+          "maxCompletedWaitTicks": 5720,
+          "openWaitTicks": null
+        },
+        {
+          "id": 31,
+          "meals": 127,
+          "requests": 129,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 162052,
+          "maxCompletedWaitTicks": 5960,
+          "openWaitTicks": 498
+        }
+      ]
+    },
+    "32-10-90-clear": {
+      "config": {
+        "type": "config",
+        "population": 32,
+        "dayMinutes": 10,
+        "days": 90,
+        "seed": null,
+        "learning": true,
+        "ticksPerDay": 12000,
+        "guestCount": 36,
+        "guestRAMBytes": 294912,
+        "node": "v24.24.0",
+        "milestone": "M0.10e.2"
+      },
+      "logSha256": "ab251098ecf1d570e29f6bd592178cba5428da9eb0a4e1d68a595c2b9e4d3da5",
+      "replay": {
+        "type": "replay",
+        "ticks": 600,
+        "hash": "e59024138eba4a76929cc3a22b1f51f56b8206413d1ff95fab03184d98aebdd1",
+        "checkpointBytes": 1049585,
+        "passed": true
+      },
+      "milestones": [
+        {
+          "day": 7,
+          "ticks": 84000,
+          "harvested": 400,
+          "meals": 282,
+          "urgentPct": 0.5022321428571429,
+          "emptyStockPct": 0.0,
+          "energyUnservedPct": 0.0,
+          "denied": 5,
+          "restCompleted": 292,
+          "stock": 131,
+          "cycles": 203395997,
+          "instructions": 66328236,
+          "messages": {
+            "delivered": 18956,
+            "dropped": 0
+          },
+          "walks": 231,
+          "faults": 0,
+          "blockedMoves": 0,
+          "fairness": {
+            "mealMin": 6,
+            "mealMax": 11,
+            "mealMean": 8.8125,
+            "worstUrgentHours": 7,
+            "longestUrgentHours": 7,
+            "worstCompletedWaitTicks": 7739,
+            "maxOpenWaitTicks": 998
+          },
+          "guestRAMBytes": 294912
+        },
+        {
+          "day": 30,
+          "ticks": 360000,
+          "harvested": 1536,
+          "meals": 1368,
+          "urgentPct": 0.1171875,
+          "emptyStockPct": 0.0,
+          "energyUnservedPct": 0.0,
+          "denied": 5,
+          "restCompleted": 1409,
+          "stock": 178,
+          "cycles": 888992499,
+          "instructions": 294610665,
+          "messages": {
+            "delivered": 63993,
+            "dropped": 0
+          },
+          "walks": 1077,
+          "faults": 0,
+          "blockedMoves": 0,
+          "fairness": {
+            "mealMin": 30,
+            "mealMax": 54,
+            "mealMean": 42.75,
+            "worstUrgentHours": 7,
+            "longestUrgentHours": 7,
+            "worstCompletedWaitTicks": 7739,
+            "maxOpenWaitTicks": 998
+          },
+          "guestRAMBytes": 294912
+        },
+        {
+          "day": 90,
+          "ticks": 1080000,
+          "harvested": 4320,
+          "meals": 4146,
+          "urgentPct": 0.0390625,
+          "emptyStockPct": 0.0,
+          "energyUnservedPct": 0.0,
+          "denied": 5,
+          "restCompleted": 4313,
+          "stock": 188,
+          "cycles": 2705514809,
+          "instructions": 900018411,
+          "messages": {
+            "delivered": 180233,
+            "dropped": 0
+          },
+          "walks": 3263,
+          "faults": 0,
+          "blockedMoves": 0,
+          "fairness": {
+            "mealMin": 101,
+            "mealMax": 162,
+            "mealMean": 129.5625,
+            "worstUrgentHours": 7,
+            "longestUrgentHours": 7,
+            "worstCompletedWaitTicks": 7739,
+            "maxOpenWaitTicks": 998
+          },
+          "guestRAMBytes": 294912
+        }
+      ],
+      "finalPerGuest": [
+        {
+          "id": 0,
+          "meals": 127,
+          "requests": 128,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 201775,
+          "maxCompletedWaitTicks": 2239,
+          "openWaitTicks": null
+        },
+        {
+          "id": 1,
+          "meals": 123,
+          "requests": 124,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 171045,
+          "maxCompletedWaitTicks": 3360,
+          "openWaitTicks": null
+        },
+        {
+          "id": 2,
+          "meals": 135,
+          "requests": 136,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 168351,
+          "maxCompletedWaitTicks": 4740,
+          "openWaitTicks": null
+        },
+        {
+          "id": 3,
+          "meals": 124,
+          "requests": 125,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 183041,
+          "maxCompletedWaitTicks": 5140,
+          "openWaitTicks": null
+        },
+        {
+          "id": 4,
+          "meals": 123,
+          "requests": 123,
+          "urgentHours": 2,
+          "saturatedHours": 0,
+          "longestUrgentHours": 2,
+          "completedWaitTicks": 176491,
+          "maxCompletedWaitTicks": 1879,
+          "openWaitTicks": null
+        },
+        {
+          "id": 5,
+          "meals": 115,
+          "requests": 116,
+          "urgentHours": 6,
+          "saturatedHours": 0,
+          "longestUrgentHours": 6,
+          "completedWaitTicks": 179867,
+          "maxCompletedWaitTicks": 5679,
+          "openWaitTicks": null
+        },
+        {
+          "id": 6,
+          "meals": 125,
+          "requests": 127,
+          "urgentHours": 7,
+          "saturatedHours": 2,
+          "longestUrgentHours": 7,
+          "completedWaitTicks": 172318,
+          "maxCompletedWaitTicks": 5520,
+          "openWaitTicks": 498
+        },
+        {
+          "id": 7,
+          "meals": 124,
+          "requests": 125,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 154946,
+          "maxCompletedWaitTicks": 5640,
+          "openWaitTicks": null
+        },
+        {
+          "id": 8,
+          "meals": 122,
+          "requests": 123,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 181737,
+          "maxCompletedWaitTicks": 2121,
+          "openWaitTicks": 498
+        },
+        {
+          "id": 9,
+          "meals": 134,
+          "requests": 134,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 171955,
+          "maxCompletedWaitTicks": 3020,
+          "openWaitTicks": null
+        },
+        {
+          "id": 10,
+          "meals": 122,
+          "requests": 123,
+          "urgentHours": 6,
+          "saturatedHours": 0,
+          "longestUrgentHours": 3,
+          "completedWaitTicks": 191898,
+          "maxCompletedWaitTicks": 6479,
+          "openWaitTicks": null
+        },
+        {
+          "id": 11,
+          "meals": 127,
+          "requests": 128,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 175757,
+          "maxCompletedWaitTicks": 3839,
+          "openWaitTicks": null
+        },
+        {
+          "id": 12,
+          "meals": 155,
+          "requests": 155,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 207426,
+          "maxCompletedWaitTicks": 1741,
+          "openWaitTicks": null
+        },
+        {
+          "id": 13,
+          "meals": 126,
+          "requests": 126,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 168589,
+          "maxCompletedWaitTicks": 2500,
+          "openWaitTicks": null
+        },
+        {
+          "id": 14,
+          "meals": 159,
+          "requests": 160,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 202625,
+          "maxCompletedWaitTicks": 5799,
+          "openWaitTicks": null
+        },
+        {
+          "id": 15,
+          "meals": 101,
+          "requests": 103,
+          "urgentHours": 1,
+          "saturatedHours": 0,
+          "longestUrgentHours": 1,
+          "completedWaitTicks": 146210,
+          "maxCompletedWaitTicks": 7280,
+          "openWaitTicks": 998
+        },
+        {
+          "id": 16,
+          "meals": 156,
+          "requests": 156,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 206826,
+          "maxCompletedWaitTicks": 2079,
+          "openWaitTicks": null
+        },
+        {
+          "id": 17,
+          "meals": 117,
+          "requests": 117,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 176582,
+          "maxCompletedWaitTicks": 2180,
+          "openWaitTicks": null
+        },
+        {
+          "id": 18,
+          "meals": 130,
+          "requests": 131,
+          "urgentHours": 1,
+          "saturatedHours": 0,
+          "longestUrgentHours": 1,
+          "completedWaitTicks": 187504,
+          "maxCompletedWaitTicks": 4659,
+          "openWaitTicks": null
+        },
+        {
+          "id": 19,
+          "meals": 143,
+          "requests": 144,
+          "urgentHours": 3,
+          "saturatedHours": 0,
+          "longestUrgentHours": 3,
+          "completedWaitTicks": 188703,
+          "maxCompletedWaitTicks": 4499,
+          "openWaitTicks": null
+        },
+        {
+          "id": 20,
+          "meals": 123,
+          "requests": 123,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 179811,
+          "maxCompletedWaitTicks": 2140,
+          "openWaitTicks": null
+        },
+        {
+          "id": 21,
+          "meals": 162,
+          "requests": 162,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 210875,
+          "maxCompletedWaitTicks": 1848,
+          "openWaitTicks": null
+        },
+        {
+          "id": 22,
+          "meals": 102,
+          "requests": 103,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 158678,
+          "maxCompletedWaitTicks": 6439,
+          "openWaitTicks": null
+        },
+        {
+          "id": 23,
+          "meals": 162,
+          "requests": 164,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 217491,
+          "maxCompletedWaitTicks": 6700,
+          "openWaitTicks": 998
+        },
+        {
+          "id": 24,
+          "meals": 148,
+          "requests": 149,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 199002,
+          "maxCompletedWaitTicks": 3641,
+          "openWaitTicks": null
+        },
+        {
+          "id": 25,
+          "meals": 113,
+          "requests": 113,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 165385,
+          "maxCompletedWaitTicks": 1911,
+          "openWaitTicks": null
+        },
+        {
+          "id": 26,
+          "meals": 157,
+          "requests": 158,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 201094,
+          "maxCompletedWaitTicks": 3560,
+          "openWaitTicks": null
+        },
+        {
+          "id": 27,
+          "meals": 108,
+          "requests": 109,
+          "urgentHours": 1,
+          "saturatedHours": 0,
+          "longestUrgentHours": 1,
+          "completedWaitTicks": 148345,
+          "maxCompletedWaitTicks": 7739,
+          "openWaitTicks": null
+        },
+        {
+          "id": 28,
+          "meals": 127,
+          "requests": 127,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 175231,
+          "maxCompletedWaitTicks": 2119,
+          "openWaitTicks": null
+        },
+        {
+          "id": 29,
+          "meals": 111,
+          "requests": 111,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 173704,
+          "maxCompletedWaitTicks": 1899,
+          "openWaitTicks": null
+        },
+        {
+          "id": 30,
+          "meals": 118,
+          "requests": 119,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 168103,
+          "maxCompletedWaitTicks": 5720,
+          "openWaitTicks": null
+        },
+        {
+          "id": 31,
+          "meals": 127,
+          "requests": 128,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 157998,
+          "maxCompletedWaitTicks": 5960,
+          "openWaitTicks": null
+        }
+      ]
+    },
+    "32-60-7-1831565813": {
+      "config": {
+        "type": "config",
+        "population": 32,
+        "dayMinutes": 60,
+        "days": 7,
+        "seed": 1831565813,
+        "learning": true,
+        "ticksPerDay": 12000,
+        "guestCount": 37,
+        "guestRAMBytes": 303104,
+        "node": "v24.24.0",
+        "milestone": "M0.10e.2"
+      },
+      "logSha256": "b55be2811782d52f5d9d643be6105c80b7cd3e62948d4a0ddc48b374fc03211c",
+      "replay": {
+        "type": "replay",
+        "ticks": 600,
+        "hash": "b36796d419fefafc52c8326801e8abfe429ecb0692bb10ac8154f38a5343e38f",
+        "checkpointBytes": 1102470,
+        "passed": true
+      },
+      "milestones": [
+        {
+          "day": 7,
+          "ticks": 84000,
+          "harvested": 400,
+          "meals": 282,
+          "urgentPct": 0.5022321428571429,
+          "emptyStockPct": 0.0,
+          "energyUnservedPct": 0.0,
+          "denied": 5,
+          "restCompleted": 292,
+          "stock": 131,
+          "cycles": 203424643,
+          "instructions": 66337326,
+          "messages": {
+            "delivered": 18956,
+            "dropped": 0
+          },
+          "walks": 231,
+          "faults": 0,
+          "blockedMoves": 0,
+          "fairness": {
+            "mealMin": 6,
+            "mealMax": 11,
+            "mealMean": 8.8125,
+            "worstUrgentHours": 7,
+            "longestUrgentHours": 7,
+            "worstCompletedWaitTicks": 7739,
+            "maxOpenWaitTicks": 998
+          },
+          "guestRAMBytes": 303104
+        }
+      ],
+      "finalPerGuest": [
+        {
+          "id": 0,
+          "meals": 9,
+          "requests": 10,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 15745,
+          "maxCompletedWaitTicks": 2239,
+          "openWaitTicks": null
+        },
+        {
+          "id": 1,
+          "meals": 9,
+          "requests": 10,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 14182,
+          "maxCompletedWaitTicks": 3360,
+          "openWaitTicks": null
+        },
+        {
+          "id": 2,
+          "meals": 10,
+          "requests": 11,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 15651,
+          "maxCompletedWaitTicks": 4740,
+          "openWaitTicks": null
+        },
+        {
+          "id": 3,
+          "meals": 9,
+          "requests": 10,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 18070,
+          "maxCompletedWaitTicks": 5140,
+          "openWaitTicks": null
+        },
+        {
+          "id": 4,
+          "meals": 9,
+          "requests": 9,
+          "urgentHours": 2,
+          "saturatedHours": 0,
+          "longestUrgentHours": 2,
+          "completedWaitTicks": 12155,
+          "maxCompletedWaitTicks": 1541,
+          "openWaitTicks": null
+        },
+        {
+          "id": 5,
+          "meals": 8,
+          "requests": 9,
+          "urgentHours": 6,
+          "saturatedHours": 0,
+          "longestUrgentHours": 6,
+          "completedWaitTicks": 15792,
+          "maxCompletedWaitTicks": 5679,
+          "openWaitTicks": null
+        },
+        {
+          "id": 6,
+          "meals": 8,
+          "requests": 10,
+          "urgentHours": 7,
+          "saturatedHours": 2,
+          "longestUrgentHours": 7,
+          "completedWaitTicks": 14693,
+          "maxCompletedWaitTicks": 5520,
+          "openWaitTicks": 498
+        },
+        {
+          "id": 7,
+          "meals": 9,
+          "requests": 10,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 15692,
+          "maxCompletedWaitTicks": 5640,
+          "openWaitTicks": null
+        },
+        {
+          "id": 8,
+          "meals": 8,
+          "requests": 8,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 13219,
+          "maxCompletedWaitTicks": 2120,
+          "openWaitTicks": null
+        },
+        {
+          "id": 9,
+          "meals": 10,
+          "requests": 10,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 13611,
+          "maxCompletedWaitTicks": 3020,
+          "openWaitTicks": null
+        },
+        {
+          "id": 10,
+          "meals": 6,
+          "requests": 7,
+          "urgentHours": 6,
+          "saturatedHours": 0,
+          "longestUrgentHours": 3,
+          "completedWaitTicks": 13841,
+          "maxCompletedWaitTicks": 6479,
+          "openWaitTicks": null
+        },
+        {
+          "id": 11,
+          "meals": 10,
+          "requests": 11,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 15472,
+          "maxCompletedWaitTicks": 3839,
+          "openWaitTicks": null
+        },
+        {
+          "id": 12,
+          "meals": 11,
+          "requests": 11,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 14270,
+          "maxCompletedWaitTicks": 1499,
+          "openWaitTicks": null
+        },
+        {
+          "id": 13,
+          "meals": 8,
+          "requests": 9,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 11291,
+          "maxCompletedWaitTicks": 2500,
+          "openWaitTicks": 998
+        },
+        {
+          "id": 14,
+          "meals": 10,
+          "requests": 11,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 16489,
+          "maxCompletedWaitTicks": 5799,
+          "openWaitTicks": null
+        },
+        {
+          "id": 15,
+          "meals": 6,
+          "requests": 8,
+          "urgentHours": 1,
+          "saturatedHours": 0,
+          "longestUrgentHours": 1,
+          "completedWaitTicks": 15221,
+          "maxCompletedWaitTicks": 7280,
+          "openWaitTicks": 998
+        },
+        {
+          "id": 16,
+          "meals": 9,
+          "requests": 10,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 12191,
+          "maxCompletedWaitTicks": 2079,
+          "openWaitTicks": 498
+        },
+        {
+          "id": 17,
+          "meals": 8,
+          "requests": 8,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 13253,
+          "maxCompletedWaitTicks": 2180,
+          "openWaitTicks": null
+        },
+        {
+          "id": 18,
+          "meals": 10,
+          "requests": 11,
+          "urgentHours": 1,
+          "saturatedHours": 0,
+          "longestUrgentHours": 1,
+          "completedWaitTicks": 16644,
+          "maxCompletedWaitTicks": 4659,
+          "openWaitTicks": null
+        },
+        {
+          "id": 19,
+          "meals": 10,
+          "requests": 11,
+          "urgentHours": 3,
+          "saturatedHours": 0,
+          "longestUrgentHours": 3,
+          "completedWaitTicks": 15854,
+          "maxCompletedWaitTicks": 4499,
+          "openWaitTicks": null
+        },
+        {
+          "id": 20,
+          "meals": 8,
+          "requests": 9,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 12130,
+          "maxCompletedWaitTicks": 2140,
+          "openWaitTicks": 998
+        },
+        {
+          "id": 21,
+          "meals": 11,
+          "requests": 12,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 14533,
+          "maxCompletedWaitTicks": 1579,
+          "openWaitTicks": 998
+        },
+        {
+          "id": 22,
+          "meals": 8,
+          "requests": 9,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 17260,
+          "maxCompletedWaitTicks": 6439,
+          "openWaitTicks": null
+        },
+        {
+          "id": 23,
+          "meals": 10,
+          "requests": 12,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 18391,
+          "maxCompletedWaitTicks": 6700,
+          "openWaitTicks": 998
+        },
+        {
+          "id": 24,
+          "meals": 11,
+          "requests": 12,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 18099,
+          "maxCompletedWaitTicks": 3641,
+          "openWaitTicks": null
+        },
+        {
+          "id": 25,
+          "meals": 8,
+          "requests": 8,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 11924,
+          "maxCompletedWaitTicks": 1911,
+          "openWaitTicks": null
+        },
+        {
+          "id": 26,
+          "meals": 9,
+          "requests": 10,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 14440,
+          "maxCompletedWaitTicks": 3560,
+          "openWaitTicks": null
+        },
+        {
+          "id": 27,
+          "meals": 6,
+          "requests": 7,
+          "urgentHours": 1,
+          "saturatedHours": 0,
+          "longestUrgentHours": 1,
+          "completedWaitTicks": 14567,
+          "maxCompletedWaitTicks": 7739,
+          "openWaitTicks": null
+        },
+        {
+          "id": 28,
+          "meals": 9,
+          "requests": 9,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 13271,
+          "maxCompletedWaitTicks": 2119,
+          "openWaitTicks": null
+        },
+        {
+          "id": 29,
+          "meals": 6,
+          "requests": 6,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 9414,
+          "maxCompletedWaitTicks": 1899,
+          "openWaitTicks": null
+        },
+        {
+          "id": 30,
+          "meals": 9,
+          "requests": 10,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 17779,
+          "maxCompletedWaitTicks": 5720,
+          "openWaitTicks": null
+        },
+        {
+          "id": 31,
+          "meals": 10,
+          "requests": 11,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 17131,
+          "maxCompletedWaitTicks": 5960,
+          "openWaitTicks": null
+        }
+      ]
+    },
+    "8-10-30-1831565813": {
+      "config": {
+        "type": "config",
+        "population": 8,
+        "dayMinutes": 10,
+        "days": 30,
+        "seed": 1831565813,
+        "learning": true,
+        "ticksPerDay": 12000,
+        "guestCount": 13,
+        "guestRAMBytes": 106496,
+        "node": "v24.24.0",
+        "milestone": "M0.10e.2"
+      },
+      "logSha256": "0600b79ea0892411c01946df127d933635ed098d4e80f22cca449dced82b81af",
+      "replay": {
+        "type": "replay",
+        "ticks": 600,
+        "hash": "b70f5a9e4b40309cf828eb94b785cb2978178bf0a3365d43aad9151b066808f6",
+        "checkpointBytes": 411796,
+        "passed": true
+      },
+      "milestones": [
+        {
+          "day": 7,
+          "ticks": 84000,
+          "harvested": 240,
+          "meals": 76,
+          "urgentPct": 1.1160714285714286,
+          "emptyStockPct": 0.0,
+          "energyUnservedPct": 0.0,
+          "denied": 0,
+          "restCompleted": 81,
+          "stock": 179,
+          "cycles": 46938869,
+          "instructions": 15253815,
+          "messages": {
+            "delivered": 2388,
+            "dropped": 0
+          },
+          "walks": 66,
+          "faults": 0,
+          "blockedMoves": 0,
+          "fairness": {
+            "mealMin": 8,
+            "mealMax": 12,
+            "mealMean": 9.5,
+            "worstUrgentHours": 7,
+            "longestUrgentHours": 7,
+            "worstCompletedWaitTicks": 5679,
+            "maxOpenWaitTicks": 998
+          },
+          "guestRAMBytes": 106496
+        },
+        {
+          "day": 30,
+          "ticks": 360000,
+          "harvested": 512,
+          "meals": 351,
+          "urgentPct": 0.2604166666666667,
+          "emptyStockPct": 0.0,
+          "energyUnservedPct": 0.0,
+          "denied": 0,
+          "restCompleted": 378,
+          "stock": 177,
+          "cycles": 188516407,
+          "instructions": 61704935,
+          "messages": {
+            "delivered": 8970,
+            "dropped": 0
+          },
+          "walks": 297,
+          "faults": 0,
+          "blockedMoves": 0,
+          "fairness": {
+            "mealMin": 39,
+            "mealMax": 48,
+            "mealMean": 43.875,
+            "worstUrgentHours": 7,
+            "longestUrgentHours": 7,
+            "worstCompletedWaitTicks": 5679,
+            "maxOpenWaitTicks": 718
+          },
+          "guestRAMBytes": 106496
+        }
+      ],
+      "finalPerGuest": [
+        {
+          "id": 0,
+          "meals": 45,
+          "requests": 45,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 77621,
+          "maxCompletedWaitTicks": 2293,
+          "openWaitTicks": null
+        },
+        {
+          "id": 1,
+          "meals": 46,
+          "requests": 47,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 65006,
+          "maxCompletedWaitTicks": 3360,
+          "openWaitTicks": null
+        },
+        {
+          "id": 2,
+          "meals": 48,
+          "requests": 49,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 62863,
+          "maxCompletedWaitTicks": 4740,
+          "openWaitTicks": null
+        },
+        {
+          "id": 3,
+          "meals": 45,
+          "requests": 47,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 70962,
+          "maxCompletedWaitTicks": 5140,
+          "openWaitTicks": 718
+        },
+        {
+          "id": 4,
+          "meals": 39,
+          "requests": 39,
+          "urgentHours": 2,
+          "saturatedHours": 0,
+          "longestUrgentHours": 2,
+          "completedWaitTicks": 58371,
+          "maxCompletedWaitTicks": 1879,
+          "openWaitTicks": null
+        },
+        {
+          "id": 5,
+          "meals": 41,
+          "requests": 42,
+          "urgentHours": 6,
+          "saturatedHours": 0,
+          "longestUrgentHours": 6,
+          "completedWaitTicks": 62842,
+          "maxCompletedWaitTicks": 5679,
+          "openWaitTicks": null
+        },
+        {
+          "id": 6,
+          "meals": 45,
+          "requests": 46,
+          "urgentHours": 7,
+          "saturatedHours": 2,
+          "longestUrgentHours": 7,
+          "completedWaitTicks": 61896,
+          "maxCompletedWaitTicks": 5520,
+          "openWaitTicks": null
+        },
+        {
+          "id": 7,
+          "meals": 42,
+          "requests": 43,
+          "urgentHours": 0,
+          "saturatedHours": 0,
+          "longestUrgentHours": 0,
+          "completedWaitTicks": 54697,
+          "maxCompletedWaitTicks": 5640,
+          "openWaitTicks": null
+        }
+      ]
+    }
+  },
+  "sweep": {
+    "probe1.jsonl.gz": {
+      "config": {
+        "type": "config",
+        "population": 32,
+        "dayMinutes": 10,
+        "days": 7,
+        "seed": 1831565813,
+        "learning": true,
+        "ticksPerDay": 12000,
+        "guestCount": 37,
+        "guestRAMBytes": 303104,
+        "node": "v24.24.0",
+        "milestone": "M0.10e.2"
+      },
+      "logSha256": "3be4788bdba195e2f63eb2e07c3b9c66441c4c6121fe12598a2b189e64c5fb91",
+      "replay": {
+        "type": "replay",
+        "ticks": 600,
+        "hash": "01041c96fc8e0b337a3547bb3acde60c897817099b09319e73b38b844e153c28",
+        "checkpointBytes": 1102470,
+        "passed": true
+      },
+      "metrics": {
+        "meals": 282,
+        "urgentPct": 0.5022321428571429,
+        "unservedPct": 0.0,
+        "stock": 131
+      }
+    },
+    "y12p48.jsonl.gz": {
+      "config": {
+        "type": "config",
+        "population": 32,
+        "dayMinutes": 10,
+        "days": 7,
+        "seed": 1831565813,
+        "learning": true,
+        "ticksPerDay": 12000,
+        "guestCount": 37,
+        "guestRAMBytes": 303104,
+        "node": "v24.24.0",
+        "milestone": "M0.10e.2"
+      },
+      "logSha256": "0f4be96951ba8cf9b6290c80a6caffac43298fede575164a1c0ac0878c87622d",
+      "replay": {
+        "type": "replay",
+        "ticks": 600,
+        "hash": "1efe68b793dcc1cca969242fc5d0c6dfea6ff3d52678224268393de0b1ede8ac",
+        "checkpointBytes": 1102452,
+        "passed": true
+      },
+      "metrics": {
+        "meals": 276,
+        "urgentPct": 0.5022321428571429,
+        "unservedPct": 3.450439146800502,
+        "stock": 36
+      }
+    },
+    "y16p40.jsonl.gz": {
+      "config": {
+        "type": "config",
+        "population": 32,
+        "dayMinutes": 10,
+        "days": 7,
+        "seed": 1831565813,
+        "learning": true,
+        "ticksPerDay": 12000,
+        "guestCount": 37,
+        "guestRAMBytes": 303104,
+        "node": "v24.24.0",
+        "milestone": "M0.10e.2"
+      },
+      "logSha256": "c1de89f873f2c27a0d18940ce9df5528e947c7d7564f436b2e0ff820844ea871",
+      "replay": {
+        "type": "replay",
+        "ticks": 600,
+        "hash": "dcd9cca0f8d033bb8bd1716cc102b934eb88bcdc58197647ac102b96691c88e2",
+        "checkpointBytes": 1102521,
+        "passed": true
+      },
+      "metrics": {
+        "meals": 277,
+        "urgentPct": 0.5022321428571429,
+        "unservedPct": 12.789968652037617,
+        "stock": 135
+      }
+    },
+    "y16p48.jsonl.gz": {
+      "config": {
+        "type": "config",
+        "population": 32,
+        "dayMinutes": 10,
+        "days": 7,
+        "seed": 1831565813,
+        "learning": true,
+        "ticksPerDay": 12000,
+        "guestCount": 37,
+        "guestRAMBytes": 303104,
+        "node": "v24.24.0",
+        "milestone": "M0.10e.2"
+      },
+      "logSha256": "4d47d3ee6263b878616868b39e784bf8a2be28367bea21cc27bd92d5b5019f3b",
+      "replay": {
+        "type": "replay",
+        "ticks": 600,
+        "hash": "9e19bcfa019d4af100bf45ead0c243eaecd3d7f30a30e7a906043914468885e2",
+        "checkpointBytes": 1102467,
+        "passed": true
+      },
+      "metrics": {
+        "meals": 276,
+        "urgentPct": 0.5022321428571429,
+        "unservedPct": 3.450439146800502,
+        "stock": 136
+      }
+    },
+    "y20p60.jsonl.gz": {
+      "config": {
+        "type": "config",
+        "population": 32,
+        "dayMinutes": 10,
+        "days": 7,
+        "seed": 1831565813,
+        "learning": true,
+        "ticksPerDay": 12000,
+        "guestCount": 37,
+        "guestRAMBytes": 303104,
+        "node": "v24.24.0",
+        "milestone": "M0.10e.2"
+      },
+      "logSha256": "975a2247b40671bd2ec5c5c9a7b4221c37b08568f4d6998a0b5872ae0c385b1a",
+      "replay": {
+        "type": "replay",
+        "ticks": 600,
+        "hash": "9673d9d37ce0a140ce2d2e7b539b6a140d7807ce14fd2b5669d2e0b0fe747633",
+        "checkpointBytes": 1102466,
+        "passed": true
+      },
+      "metrics": {
+        "meals": 282,
+        "urgentPct": 0.5022321428571429,
+        "unservedPct": 0.0,
+        "stock": 191
+      }
+    }
+  }
+}

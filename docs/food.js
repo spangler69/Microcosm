@@ -3,7 +3,7 @@
  * Host validates presence, authenticates source, routes command/response and manages lease time.
  */
 (function(g){'use strict';
-const COURT=220,LEASE=2400; // 120 physical simulation seconds at 20 Hz
+const COURT=220,LEASE=2400; // 120 logical simulation seconds at 20 Hz (independent of playback rate)
 function create(building,count){
  if(!building.summary().service||!Number.isInteger(count)||count<1||count>256)throw Error('food service configuration');
  const states=new Uint8Array(count),expires=new Float64Array(count);let pending=[],events=[],requests=0,denied=0,grants=0,expired=0,received=0,meals=0,tick=0;

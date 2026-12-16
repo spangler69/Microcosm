@@ -4,7 +4,7 @@ const html=fs.readFileSync(path.join(__dirname,'../docs/index.html'),'utf8'),con
 for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)){if(m[1].includes('const M=Microcore,A=Microapps,O=Microobserve'))break;if(m[1].trim())vm.runInContext(m[1],context);}
 const M=context.Microcore,H=context.Microhabitat,B=require('../docs/buildings.js'),F=require('../docs/food.js'),R=require('../docs/residence.js'),E=require('../docs/energy.js'),S=require('../docs/science.js'),D=require('../docs/settlement.js');
 let f,r;const a=H.makeHabitat(32,8192,100000,M.Agent,{timed:true,life:true,rhythm:true,preferences:true,routing:true,walks:true,intentions:true,environmental:true,finiteFood:true,residential:true,foodInput:i=>f.input(i),foodAction:(...args)=>f.action(...args),restInput:(...args)=>r.input(...args),restAction:(...args)=>r.action(...args)});
-const b=B.create(M,M.Agent,{service:true}),e=E.create(M,M.Agent),s=S.create(M,M.Agent);f=F.create(b,32);r=R.create(M,M.Agent,32);
+const b=B.create(M,M.Agent,{service:true}),e=E.create(M,M.Agent,{solar:"off"}),s=S.create(M,M.Agent);f=F.create(b,32);r=R.create(M,M.Agent,32);
 let v=D.inspect(a,b,f,r,e,s);
 assert.equal(v.guests,37);assert.equal(v.ram,37*8192);assert.equal(v.stock,16);assert.equal(v.bedsTotal,16);assert.equal(v.windowHours,0);assert.equal(v.faults,0);assert(v.foodBalanced&&v.energyBalanced);assert.equal(v.forecast.scored,0);
 assert.equal(D.inspect(null,b,f,r,e,s),null);assert.equal(D.inspect(a,b,f,r,null,s),null);assert.equal(D.inspect(a,b,f,r,e,null).guests,36);
