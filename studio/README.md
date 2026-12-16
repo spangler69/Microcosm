@@ -4,8 +4,8 @@ Studio's purpose: a small, observable architectural community that responds to d
 
 ## Try the foundation
 
-- [Habitat](https://spangler69.github.io/Microcosm/): use **Options → World** to switch between the original and mirrored inhabited 16 × 16 layouts.
-- [World plans](https://spangler69.github.io/Microcosm/world-plans.html): inspect the 16 × 16 layouts and the 32 × 32 campus, and export their JSON world definitions. The campus is a design preview with a separately tested navigation workload, not yet an inhabited world.
+- [Habitat](https://spangler69.github.io/Microcosm/): use **Options → World** to switch between the original and mirrored inhabited 16 × 16 layouts and the live Extended campus (32 × 32). [Open the campus directly](https://spangler69.github.io/Microcosm/#campus). Perspective remains the primary design/observation view.
+- [World plans](https://spangler69.github.io/Microcosm/world-plans.html): inspect the 16 × 16 layouts and the 32 × 32 campus, and export their JSON world definitions. All three layouts are now playable; the plan links to each live perspective view.
 - Core 0.10e.2 is preserved at `stable/0.10e.2`. The shared foundation starts both **core** and **studio** branches. `main` remains the integrated browser release.
 
 ## What can be designed?
@@ -23,12 +23,16 @@ The first Studio editor should make design changes on a paused **copy** of a wor
 - To work directly on software, use a GitHub account and fork the public repository, or request access to work on a personal feature branch. The `studio` branch is the base for Studio contributions. Use pull requests rather than editing main directly.
 - Codex can assist with a fork or branch. Use her own account, with its own plan limits. No paid ChatGPT subscription is required to run the browser application.
 - To work locally, clone the repository, switch to `studio`, and run `python3 -m http.server 8080 --directory docs`. Open http://localhost:8080/. No build system or API key is required.
-- For layout-only experimentation, export a JSON manifest from the world-plan viewer. The versioned manifest and its validator are in `docs/world.js`. Importing/editing manifests in the browser is a subsequent Studio editor feature; developers can load them through `MicroWorld.compile(manifest)` and `Microhabitat.makeHabitat(..., {world: manifest})` for cell8 layouts.
+- For layout-only experimentation, export a JSON manifest from the world-plan viewer. The versioned manifest and its validator are in `docs/world.js`. Importing/editing manifests in the browser is a subsequent Studio editor feature; developers can load them through `MicroWorld.compile(manifest)` and `Microhabitat.makeHabitat(..., {world: manifest})` for cell8 layouts or the complete cell16 residential service mode; see the M0.11b release notes.
 
 ## Shared Core and Studio contract
 
 Both branches consume the same world schema and guest instruction models. Integrate stable Core changes into Studio via a reviewed merge of `main` or an agreed Core integration commit; do not copy individual firmware functions or maintain permanent duplicate engines. Check both the original reference and a configurable world on every change. Studio contributions to shared files must also pass Core validations. Architectural-only features should be modular and may be merged back without modifying guest policy.
 
-### Addressing milestone
+### Addressing milestone: M0.11b
 
-The current complete inhabitant uses a one-byte cell ABI (16 × 16). The 32 × 32 design uses independent cell indices up to 1023. The separate `docs/wide-nav.js` research guest runs real 65C02 code with a 16-bit cell, private map, and frontier/BFS search on local sensor inputs. It receives an explicit navigation goal; it is not a replacement for the full inhabitant (which includes learned sites, weighted paths, scenic preference, peer messages, intention suspension/resumption, food and rest). Do not expose the campus as a playable settlement yet. The next shared foundation pass must integrate and test these wider-address semantics.
+The shared foundation now supports full cell8 and cell16 inhabitants on 16 × 16 and 32 × 32 validated grids. The larger guest carries 16-bit private world coordinates, learned site identities, cost-aware cached navigation, scenic walks and two-byte peer position frames. The same 65C02 needs, preferences, intentions and settlement service protocols continue running. The larger lattice uses 32 KiB private RAM per inhabitant. The live 32 × 32 campus preserves isometric perspective and has 678 walkable cells. See [M0.11b validation](../results/M0.11b/README.md).
+
+### Next Studio handoff
+
+The Studio editor should be a separate interaction layer sharing the world manifest, renderer and simulation. Start with paused copy, select/place/move/remove building footprints, edit path and service court geometry, validate and start a new settlement, export/import JSON, undo and redo. Keep the overhead plan as a secondary precise placement view; retain perspective as the main workspace and use it for selection and live observations. Later expose building types, materials, façade styles, floor arrangements and explicitly validated capacities. Keep computational rules shared with Core and separate architectural style from physical/service properties.
