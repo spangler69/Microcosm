@@ -4,8 +4,8 @@ Studio's purpose: a small, observable architectural community that responds to d
 
 ## Try the foundation
 
-- [Habitat](https://spangler69.github.io/Microcosm/): use **Options → World** to switch between the original and mirrored inhabited 16 × 16 layouts and the live Extended campus (32 × 32). [Open the campus directly](https://spangler69.github.io/Microcosm/#campus). Perspective remains the primary design/observation view.
-- [World plans](https://spangler69.github.io/Microcosm/world-plans.html): inspect the 16 × 16 layouts and the 32 × 32 campus, and export their JSON world definitions. All three layouts are now playable; the plan links to each live perspective view.
+- [Habitat](https://spangler69.github.io/Microcosm/): use **Options → World** to switch between the original and mirrored inhabited 16 × 16 layouts and two live 32 × 32 worlds: [Fine-grid campus](https://spangler69.github.io/Microcosm/#campus) for more detailed placement at the original scale, and [Expanded river campus](https://spangler69.github.io/Microcosm/#expanded) for a four-times-larger site with original-size buildings. Perspective remains the primary design/observation view.
+- [World plans](https://spangler69.github.io/Microcosm/world-plans.html): inspect the 16 × 16 layouts and the 32 × 32 campus, and export their JSON world definitions. All four layouts are playable; the plan links to each live perspective view.
 - Core 0.10e.2 is preserved at `stable/0.10e.2`. The shared foundation starts both **core** and **studio** branches. `main` remains the integrated browser release.
 
 ## What can be designed?
@@ -32,6 +32,12 @@ Both branches consume the same world schema and guest instruction models. Integr
 ### Addressing milestone: M0.11b
 
 The shared foundation now supports full cell8 and cell16 inhabitants on 16 × 16 and 32 × 32 validated grids. The larger guest carries 16-bit private world coordinates, learned site identities, cost-aware cached navigation, scenic walks and two-byte peer position frames. The same 65C02 needs, preferences, intentions and settlement service protocols continue running. The larger lattice uses 32 KiB private RAM per inhabitant. The live 32 × 32 campus preserves isometric perspective and has 678 walkable cells. See [M0.11b validation](../results/M0.11b/README.md).
+
+### Physical extent milestone: M0.11c
+
+- Grid resolution (16 × 16 or 32 × 32) and physical side length (16, 24 or 32 relative world units) are independent. Choose **Options → World** and **Site extent**. The expanded preset has 800 walkable cells, 165 paved edges, five bridges, and six original-size buildings. Increasing extent of an existing layout scales its geometry; the expanded preset instead places small buildings in a larger site. Population remains independently selectable.
+- The [world plan](https://spangler69.github.io/Microcosm/world-plans.html#expanded) shows grid, physical extent, cell length and area ratio and can export the JSON manifest or open the exact live selection. Physical walking speed is constant as the extent changes; longer distances take longer to traverse. The expanded world has a longer initial exploration phase, which is part of the design experiment.
+- Shared manifest `extent` is optional, defaults to 16, and binds checkpoint identity. No arbitrary resampling or rectangular grids yet. The old original and fine-grid checkpoints and deterministic outcomes remain identical. [M0.11c validation](../results/M0.11c/README.md).
 
 ### Next Studio handoff
 

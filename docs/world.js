@@ -1,6 +1,6 @@
 /* Versioned world data and physical geometry. No guest or host navigation decisions. */
 (function(g){'use strict';
-const VERSION=1, LEGACY_SIZE=16, SIZES=[16,32], clone=x=>JSON.parse(JSON.stringify(x));
+const VERSION=1, LEGACY_SIZE=16, SIZES=[16,32], EXTENTS=[16,24,32], clone=x=>JSON.parse(JSON.stringify(x));
 const deepFreeze=x=>{if(x&&typeof x==='object'){Object.values(x).forEach(deepFreeze);Object.freeze(x);}return x;};
 const original={
  version:VERSION,id:'habitat-01',name:'River habitat',width:16,height:16,
@@ -43,11 +43,35 @@ function campus(){const d=clone(original);d.id='campus-32';d.name='Extended camp
  for(const p of [...d.starts,...d.walkways.flat()]){p[0]=p[0]*2+1;p[1]=p[1]*2+1;}
  return d;
 }
-const presets=deepFreeze({original,mirrored:mirrored(),campus:campus()});
+// Same 32×32 addressing, but at the original physical cell size. Buildings
+// retain the 16×16 habitat's physical footprints; open space grows around them.
+function expanded(){const d=campus();d.id='campus-expanded-32';d.name='Expanded river campus';d.extent=32;
+ d.river.width=original.river.width;
+ const placement=[[8,15],[6,24],[21,14],[25,6],[25,24],[8,8]];
+ d.buildings.forEach((b,i)=>{[b.x,b.y]=placement[i];b.w=original.buildings[i].w;b.h=original.buildings[i].h;});
+ // Five transverse connections and two bank-side walks link the distributed courts.
+ d.bridges=[5,11,17,23,27];
+ d.walkways=[
+  [[5,5],[27,5]],[[5,11],[27,11]],[[5,17],[27,17]],[[5,23],[27,23]],[[5,27],[27,27]],
+  [[5,5],[5,27]],[[27,5],[27,27]],
+  [[11,9],[11,11]],[[9,19],[9,17]],[[11,19],[11,17]],[[13,17],[13,18]],
+  [[9,25],[9,27]],[[25,9],[27,9]],[[21,17],[27,17]],[[25,27],[27,27]]
+ ];
+ // Spread actual spawn points across the walkable campus, including service-adjacent starts.
+ d.starts=[[5,11],[11,10],[9,19],[21,11],[27,17],[25,27],[9,25],[25,9]];
+ return d;
+}
+const presets=deepFreeze({original,mirrored:mirrored(),campus:campus(),expanded:expanded()});
+function withExtent(def,extent){const d=clone(def);if(!EXTENTS.includes(extent))throw Error('world definition: unsupported physical extent');if(extent===16)delete d.extent;else d.extent=extent;return d;}
+function selection(key,extent){const def=Object.hasOwn(presets,key)?presets[key]:null;if(!def)throw Error('world definition: unknown preset');return extent===undefined||extent===(def.extent??LEGACY_SIZE)?def:withExtent(def,extent);}
+function decodeSelection(hash){const [key,raw,extra]=String(hash).replace(/^#/,'').split('/');const preset=Object.hasOwn(presets,key)?key:'original',requested=Number(raw);return {preset,extent:Object.hasOwn(presets,key)&&extra===undefined&&EXTENTS.includes(requested)?requested:presets[preset].extent??LEGACY_SIZE};}
+function encodeSelection(key,extent){const def=selection(key,extent);return '#'+key+((def.extent??LEGACY_SIZE)===(presets[key].extent??LEGACY_SIZE)?'':'/'+extent);}
+
 function compile(def=presets.original){
  const d=clone(def);const fail=m=>{throw Error('world definition: '+m);};
  if(!d||typeof d!=="object"||d.version!==VERSION||!SIZES.includes(d.width)||d.height!==d.width||typeof d.id!=='string'||!d.id||typeof d.name!=='string'||!d.name)fail('unsupported schema or dimensions');
- const {width,height}=d,area=width*height,inside=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<width&&y<height;
+ if(Object.hasOwn(d,"extent")&&!EXTENTS.includes(d.extent))fail("unsupported physical extent");
+ const {width,height}=d,extent=d.extent??LEGACY_SIZE,cellSize=extent/width,physicalArea=extent*extent,area=width*height,inside=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<width&&y<height;
  const at=(x,y)=>{if(!inside(x,y))throw Error('world coordinate outside grid');return y*width+x;};
  const xy=k=>{if(!Number.isInteger(k)||k<0||k>=area)throw Error('invalid world cell');return [k%width,Math.floor(k/width)];};
  const dirs=[[0,-1],[1,0],[0,1],[-1,0]],neighbor=(k,dir)=>{const [x,y]=xy(k),p=dirs[dir];if(!p)throw Error('invalid world direction');const u=x+p[0],v=y+p[1];return inside(u,v)?at(u,v):-1;};
@@ -86,7 +110,7 @@ function compile(def=presets.original){
  const siteQuality=(site,hour)=>d.sites[site].quality[hour<6||hour>=22?0:hour<11?1:hour<17?2:3];
  const scenicQuality=(k,hour)=>{const [x,y]=xy(k),dist=Math.abs(x+.5-river(y+.5)),shore=Math.max(0,12-Math.round(Math.abs(dist-1.8)*4)),green=m[k]?3:7,light=hour<6||hour>=22?0:hour<11||hour>=17?5:2;return Math.min(31,5+shore+green+light);};
  deepFreeze(d);deepFreeze(network);deepFreeze(preferenceSites);deepFreeze(stations);deepFreeze(lifeStations);deepFreeze(visualStations);deepFreeze(residenceRoles);deepFreeze(starts);
- return Object.freeze({manifest:d,signature:JSON.stringify(d),width,height,area,at,xy,neighbor,OFF:Object.freeze(width===16?[240,1,16,255]:[-width,1,width,-1]),site:()=>terrain.slice(),river,riverWidth,water,bridges:d.bridges,buildings:d.buildings,stations,lifeStations,preferenceSites,visualStations,walkways:d.walkways,network,onPath,nearPath,siteQuality,scenicQuality,starts,foodCourt:preferenceSites[0].k,residenceRoles,guestABI:width===16?'cell8':'cell16'});
+ return Object.freeze({manifest:d,signature:JSON.stringify(d),width,height,extent,cellSize,physicalArea,area,at,xy,neighbor,OFF:Object.freeze(width===16?[240,1,16,255]:[-width,1,width,-1]),site:()=>terrain.slice(),river,riverWidth,water,bridges:d.bridges,buildings:d.buildings,stations,lifeStations,preferenceSites,visualStations,walkways:d.walkways,network,onPath,nearPath,siteQuality,scenicQuality,starts,foodCourt:preferenceSites[0].k,residenceRoles,guestABI:width===16?'cell8':'cell16'});
 }
-g.MicroWorld={VERSION,presets,compile};if(typeof module!=='undefined')module.exports=g.MicroWorld;
+g.MicroWorld={VERSION,EXTENTS:Object.freeze(EXTENTS),presets,compile,withExtent,selection,decodeSelection,encodeSelection};if(typeof module!=='undefined')module.exports=g.MicroWorld;
 })(globalThis);

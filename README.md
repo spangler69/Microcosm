@@ -2,7 +2,7 @@
 
 A living architectural world and general-purpose distributed computing laboratory, powered by independent emulated WDC 65C02 computers.
 
-## Current baseline: M0.11b — Live extended campus
+## Current baseline: M0.11c — Independent physical extent
 
 - Habitat: autonomous inhabitants, learned preferences, spatial navigation, recreational walking and resumable intentions.
 - Observatory: general-purpose processor, memory, instruction and communication telemetry.
@@ -42,3 +42,5 @@ M0.10e.2 fixes the logical day at 12,000 ticks. The 10/30/60/120-minute selector
 M0.11a separates world definitions from the legacy guest ABI, supports two genuine inhabited 16 × 16 layouts, and validates 32 × 32 geometry and a separate guest-owned navigation workload. [World plan viewer](https://spangler69.github.io/Microcosm/world-plans.html) exports definitions for design review. Full 32 × 32 inhabitant integration was completed in M0.11b. See [release notes](release-notes/M0.11a.md), [evidence](results/M0.11a/README.md), and [Studio collaboration guide](studio/README.md).
 
 M0.11b makes the 32 × 32 campus a live inhabited settlement with independent 16-bit spatial guest firmware and the same perspective view. [Open the campus](https://spangler69.github.io/Microcosm/#campus). The original 16 × 16 ROM, observations and checkpoint digest remain identical. See [release notes](release-notes/M0.11b.md) and [validation evidence](results/M0.11b/README.md).
+
+M0.11c decouples 16/32-grid addressing from physical extent (16/24/32 world units). The [expanded river campus](https://spangler69.github.io/Microcosm/#expanded) has four times the original area and retains original building footprints; the M0.11b fine-grid layout remains available. Perspective fits the chosen world while physical walking pace remains constant. See [release notes](release-notes/M0.11c.md) and [validation](results/M0.11c/README.md).

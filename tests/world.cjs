@@ -5,7 +5,28 @@ const html=fs.readFileSync(path.join(__dirname,'../docs/index.html'),'utf8'),con
 for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)){if(m[1].includes('const M=Microcore,A=Microapps,O=Microobserve'))break;if(m[1].trim())vm.runInContext(m[1],context);}
 const M=context.Microcore,A=context.Microapps,H=context.Microhabitat,wasm=Buffer.from(html.match(/wasmBytes=Uint8Array.from\(atob\('([^']+)'/)[1],'base64'),CPU=()=>context.Microwasm.makeWasmAgent(wasm);
 const orig=W.compile(),mirror=W.compile(W.presets.mirrored),large=W.compile(W.presets.campus);
-for(const w of [orig,mirror,large]){const t=w.site();assert.equal(t.length,w.width*w.height);for(let i=0;i<w.area;i++)assert.equal(w.at(...w.xy(i)),i);assert.equal(w.neighbor(w.at(0,0),3),-1);assert.equal(w.neighbor(w.at(w.width-1,1),1),-1);for(const [a,b] of w.network.edges){assert(t[a]===2&&t[b]===2&&w.onPath(a,b)&&w.onPath(b,a));}assert.equal(w.foodCourt,w.preferenceSites[0].k);assert(w.residenceRoles.every(r=>r.cell===w.preferenceSites[r.site].k));}
+
+const expanded=W.compile(W.presets.expanded);
+assert.equal(orig.extent,16);assert.equal(orig.physicalArea,256);assert.equal(orig.cellSize,1);
+assert.equal(large.extent,16);assert.equal(large.physicalArea,256);assert.equal(large.cellSize,.5);
+assert.equal(expanded.extent,32);assert.equal(expanded.physicalArea,1024);assert.equal(expanded.cellSize,1);assert.equal(expanded.area,large.area);
+assert.equal(expanded.site().filter(t=>t===2).length,800);assert.equal(expanded.network.edges.length,165);
+for(let i=0;i<orig.buildings.length;i++){assert.equal(expanded.buildings[i].w*expanded.cellSize,orig.buildings[i].w*orig.cellSize);assert.equal(expanded.buildings[i].h*expanded.cellSize,orig.buildings[i].h*orig.cellSize);}
+for(const [key,def] of Object.entries(W.presets)){
+ const reference=W.compile(def);
+ for(const extent of W.EXTENTS){const w=W.compile(W.selection(key,extent));assert.equal(w.extent,extent);assert.equal(w.cellSize,extent/w.width);assert.equal(w.physicalArea,extent*extent);assert.deepEqual(w.site(),reference.site());assert.deepEqual(w.network,reference.network);assert.deepEqual(w.preferenceSites,reference.preferenceSites);if(extent!==reference.extent)assert.notEqual(w.signature,reference.signature);else assert.equal(w.signature,reference.signature);
+  assert.deepEqual(W.decodeSelection(W.encodeSelection(key,extent)),{preset:key,extent});
+  assert.equal(W.compile(JSON.parse(JSON.stringify(w.manifest))).signature,w.signature);
+ }
+}
+for(const extent of [0,-1,17,Infinity,'32',null])assert.throws(()=>W.compile({...W.presets.original,extent}),/physical extent/);
+assert.throws(()=>W.selection('toString',16),/unknown preset/);
+assert.deepEqual(W.decodeSelection('#expanded/24'),{preset:'expanded',extent:24});
+assert.deepEqual(W.decodeSelection('#bad/32'),{preset:'original',extent:16});
+assert.equal(JSON.stringify(orig.manifest),orig.signature);assert(!Object.hasOwn(large.manifest,'extent')); // old checkpoint identity preserved
+console.log('PASS physical extent and grid independent; all twelve selections; original-size expanded buildings; share/export round trips');
+
+for(const w of [orig,mirror,large,expanded]){const t=w.site();assert.equal(t.length,w.width*w.height);for(let i=0;i<w.area;i++)assert.equal(w.at(...w.xy(i)),i);assert.equal(w.neighbor(w.at(0,0),3),-1);assert.equal(w.neighbor(w.at(w.width-1,1),1),-1);for(const [a,b] of w.network.edges){assert(t[a]===2&&t[b]===2&&w.onPath(a,b)&&w.onPath(b,a));}assert.equal(w.foodCourt,w.preferenceSites[0].k);assert(w.residenceRoles.every(r=>r.cell===w.preferenceSites[r.site].k));}
 assert.equal(orig.foodCourt,220);assert.equal(mirror.foodCourt,211);assert.equal(large.area,1024);assert(large.foodCourt>255);assert.notEqual(large.at(1,1),large.at(1,9));assert.equal(large.at(1,1)&255,large.at(1,9)&255);
 for(let i=0;i<orig.area;i++){const [x,y]=orig.xy(i);assert.equal(orig.site()[i],mirror.site()[mirror.at(15-x,y)]);}
 const clone=x=>JSON.parse(JSON.stringify(x));let invalid=clone(W.presets.original);invalid.sites[0].x=0;assert.throws(()=>W.compile(invalid),/site ABI/);invalid=clone(W.presets.original);invalid.buildings[1].x=3;invalid.buildings[1].y=6;assert.throws(()=>W.compile(invalid),/overlap/);invalid=clone(W.presets.original);invalid.walkways.push([[2,5],[5,9]]);assert.throws(()=>W.compile(invalid),/diagonal/);invalid=clone(W.presets.original);invalid.services.residences[0].capacity=0;assert.throws(()=>W.compile(invalid),/service ABI/);

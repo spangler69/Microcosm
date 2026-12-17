@@ -21,3 +21,25 @@ const ws=setup(CPU),js=setup(M.Agent);for(let t=0;t<2400;t++){ws.step();js.step(
 ws.verify();js.verify();assert(ws.a.engine.agents.some(c=>c.ram.slice(0x788,0x790).some(v=>v!==255&&v>0)));assert(ws.a.engine.agents.some(c=>c.ram[0xaf]>0));assert(ws.a.people.some(p=>p.trail.some(k=>k>255)));console.log('PASS full inhabitant JS/WASM parity, 16-bit local and peer observations, legal motion');
 const before=ws.snap();for(let t=0;t<600;t++)ws.step();const expected=JSON.stringify(ws.snap());ws.restore(before);for(let t=0;t<600;t++)ws.step();assert.equal(JSON.stringify(ws.snap()),expected);ws.verify();assert.throws(()=>setup(CPU,4,W.presets.original).restore(before),/world checkpoint mismatch/);console.log('PASS full settlement exact replay; cross-world checkpoint refused');
 const community=setup(CPU,8);for(let t=0;t<36000;t++)community.step();community.verify();const v=community.a.summary();assert(v.activities.every(n=>n>0));assert(v.walksCompleted>0);assert(community.f.summary().meals>0);assert(community.r.summary().completed>0);assert(v.interruptions>0&&v.resumptions>0);console.log('PASS three-day integrated campus',JSON.stringify(v));
+
+// Isolate scale from topology with two identical 32×32 layouts and the same guest.
+const fine=setup(CPU,1),stretch=setup(CPU,1,W.selection('campus',32));
+assert.equal(fine.a.speed(fine.a.people[0]),stretch.a.speed(stretch.a.people[0])*2);
+assert.equal(fine.a.speed(fine.a.people[0])*fine.a.world.cellSize,stretch.a.speed(stretch.a.people[0])*stretch.a.world.cellSize);
+function firstTravel(q){let begun=null;const p=q.a.people[0],start=p.pos;for(let t=0;t<2000;t++){q.step();if(begun===null&&p.walkTo!==null)begun=q.a.engine.tick;if(p.pos!==start)return {ticks:q.a.engine.tick-begun,from:start,to:p.pos};}throw Error('no guest-owned movement');}
+const f=firstTravel(fine),g=firstTravel(stretch);assert.equal(f.from,g.from);assert.equal(f.to,g.to);assert(Math.abs(g.ticks-2*f.ticks)<=1);assert.throws(()=>stretch.restore(fine.snap()),/world checkpoint mismatch/);
+console.log('PASS actual guest-chosen first step takes twice as long at double physical cell size',JSON.stringify({fine:f,stretched:g}));
+const extended=setup(CPU,8,W.presets.expanded);for(let t=0;t<72000;t++)extended.step();extended.verify();const x=extended.a.summary();assert(x.activities.every(n=>n>0));assert(extended.f.summary().meals>0);assert(extended.r.summary().completed>0);assert(x.walksCompleted>0);const extSnap=extended.snap();for(let t=0;t<600;t++)extended.step();const extExpected=JSON.stringify(extended.snap());extended.restore(extSnap);for(let t=0;t<600;t++)extended.step();assert.equal(JSON.stringify(extended.snap()),extExpected);console.log('PASS expanded physical campus and exact replay',JSON.stringify(x));
+// Geometry oracle exercises the actual renderer in a finite-coordinate canvas stub.
+// Browser CI separately renders the real canvas, controls and atmosphere.
+const finite=(...args)=>{for(const v of args)if(typeof v==='number')assert(Number.isFinite(v),'non-finite rendering coordinate');};
+const gradient=()=>({addColorStop:finite}),fakeContext=new Proxy({createLinearGradient:(...a)=>{finite(...a);return gradient();},createRadialGradient:(...a)=>{finite(...a);return gradient();}},{get:(o,k)=>k in o?o[k]:finite});
+const canvas=()=>({width:1400,height:880,getContext:()=>fakeContext});
+ctx.document={createElement:canvas};ctx.Path2D=class {moveTo(...x){finite(...x);}lineTo(...x){finite(...x);}quadraticCurveTo(...x){finite(...x);}closePath(){}};
+const physical=ctx.HabitatRenderer.renderer(canvas(),extended.a.world),small=ctx.HabitatRenderer.renderer(canvas(),fine.a.world);
+const span=(r,w)=>Math.hypot(...r.projection(w.width,0).map((v,i)=>v-r.projection(0,0)[i]));
+assert(Math.abs(span(physical,extended.a.world)-span(small,fine.a.world))<1e-9);
+const unitPx=(r,w)=>Math.hypot(...r.projection(1/w.cellSize,0).map((v,i)=>v-r.projection(0,0)[i]));
+assert(Math.abs(unitPx(physical,extended.a.world)*2-unitPx(small,fine.a.world))<1e-9);
+physical.draw(extended.a,1000,0,0,0,true,true,{weather:'rain',motion:true});physical.rotate(1);physical.zoom(1.17);physical.draw(extended.a,2000,0,0,.85,true,true,{weather:'mist',motion:false});
+console.log('PASS actual perspective projection: equal board fit, half pixels per physical unit in expanded layout, finite geometry under rotation and weather');
