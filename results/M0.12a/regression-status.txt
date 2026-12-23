@@ -1,0 +1,12 @@
+buildings.cjs 0
+campus.cjs 0
+energy.cjs 0
+environment.cjs 0
+food-dashboard.cjs 0
+food.cjs 0
+landscape.cjs 0
+residence.cjs 0
+science.cjs 0
+settlement-dashboard.cjs 0
+studio.cjs 0
+world.cjs 0

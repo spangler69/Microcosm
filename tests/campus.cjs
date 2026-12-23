@@ -36,6 +36,7 @@ const finite=(...args)=>{for(const v of args)if(typeof v==='number')assert(Numbe
 const gradient=()=>({addColorStop:finite}),fakeContext=new Proxy({createLinearGradient:(...a)=>{finite(...a);return gradient();},createRadialGradient:(...a)=>{finite(...a);return gradient();}},{get:(o,k)=>k in o?o[k]:finite});
 const canvas=()=>({width:1400,height:880,getContext:()=>fakeContext});
 ctx.document={createElement:canvas};ctx.Path2D=class {moveTo(...x){finite(...x);}lineTo(...x){finite(...x);}quadraticCurveTo(...x){finite(...x);}closePath(){}};
+vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../docs/habitat-renderer.js'),'utf8'),ctx);
 const physical=ctx.HabitatRenderer.renderer(canvas(),extended.a.world),small=ctx.HabitatRenderer.renderer(canvas(),fine.a.world);
 const span=(r,w)=>Math.hypot(...r.projection(w.width,0).map((v,i)=>v-r.projection(0,0)[i]));
 assert(Math.abs(span(physical,extended.a.world)-span(small,fine.a.world))<1e-9);

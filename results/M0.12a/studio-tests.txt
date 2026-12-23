@@ -1,0 +1,5 @@
+PASS all 12 preset/extent draft copies, shared terrain, empty sites and manifest round trips
+PASS add, edit type and dimensions, quarter-turn footprint, duplicate, move and remove with stable identity
+PASS transactional edit history, undo/redo, redo invalidation and defensive copies
+PASS rejected invalid or conflicting edits; baseline manifests unchanged
+PASS shared renderer draws tall architectural masses with finite geometry; inverse projection and camera preservation across edits

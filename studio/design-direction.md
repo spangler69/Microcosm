@@ -1,0 +1,31 @@
+# Microcosm Studio — design direction after M0.11c
+
+## Design collaborator's feedback (December 2026)
+
+The six-question visual brief produced the following design preferences, captured here without personal identifiers:
+
+1. Make a small town or city by customizing the number, types and heights of buildings.
+2. Include houses, apartments, stores, restaurants/cafés, and public-service buildings (hospitals, schools, police and fire departments, etc.).
+3. Support all six proposed architectural styles. Begin with a base rectangle, then add other rectangular volumes/add-ons in each style. Materials should follow the style; offer different shades of each material.
+4. Provide substantial control over buildings.
+5. Allow inhabitants to respond to architectural decisions.
+6. Enable adding self-designed buildings, trees and flowers, and activities for people.
+
+## Roadmap
+
+| Milestone | Deliverable |
+|---|---|
+| 0.12a | Town editor: building functions, place/move/rotate/duplicate/remove, dimensions and height, separate validated draft, save/import/export, perspective and plan. |
+| 0.12b | Modular rectangular building construction; attach and stack editable volumes, save reusable designs. |
+| 0.12c | Scandinavian, Modernist, Japanese minimalist, Historic European, Brutalist, and Organic/ecological style systems with material and shade palettes; keep style distinct from geometry and function. |
+| 0.13 | Landscape studio: trees, flowers, vegetation, paths, outdoor furniture and public spaces. |
+| 0.14 | Living town: expand actual inhabitants' activities and connect custom building functions to validated simulation services. |
+
+Architecture, physical collision, visual style and service behavior remain independent. Preserve the small, controllable world scale. Do not pretend that a new architectural label constitutes a working school or hospital controller. Start from a separate paused draft; a native Habitat launch from a custom design must validate guest site and service bindings and construct new execution state. Existing guest firmware, checkpoints and presets remain authoritative for the original live worlds.
+
+## Initial implementation decisions
+
+- Grid-snapped footprint positions and sizes; physical heights in quarter-unit increments. Quarter-turn rotation swaps width and depth around the footprint's anchor.
+- The editor starts with a preset copy, and Clear all gives an empty building site with the existing paths/river/courts retained. All draft changes are undoable within the session.
+- Protected terrain constraints deliberately preserve the existing path network and starting places. Editing these belongs to 0.13; converting draft architecture to live service locations belongs to later integration.
+- The original live Habitat renderer and neutral Studio massing are shared; no alternate guest execution engine is introduced.

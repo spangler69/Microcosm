@@ -1,0 +1,152 @@
+/* M0.12a — browser UI for the separate Studio draft. No simulation clock is started. */
+(()=>{'use strict';
+const S=MicroStudio,W=MicroWorld,$=id=>document.getElementById(id),model=$('model'),overlay=$('overlay'),ctx=model.getContext('2d'),ox=overlay.getContext('2d'),STORE='microcosm-studio-draft-v1';
+const WIDTH=model.width,HEIGHT=model.height,blankScene={people:[]};
+let draft,history,selected=null,mode='select',viewMode='perspective',renderer,world,preview=null,pointer=null,framePending=false,planZoom=1,planPan=[0,0],saveAvailable=true;
+const presets=Object.keys(W.presets),hasHash=!!location.hash&&presets.includes(location.hash.slice(1).split('/')[0]);
+const initialSelection=hasHash?W.decodeSelection(location.hash):{preset:'expanded',extent:32};
+try{
+ const saved=localStorage.getItem(STORE);if(saved){const d=S.normalize(JSON.parse(saved));if(!hasHash||(d.preset===initialSelection.preset&&d.extent===initialSelection.extent))draft=d;}
+}catch(_){/* a malformed or inaccessible saved draft cannot block a new design */}
+draft=draft||S.initial(initialSelection.preset,initialSelection.extent);history=S.history(draft);
+function status(message,error=false){$('status').textContent=message;$('status').classList.toggle('error',error);}
+function persist(){try{localStorage.setItem(STORE,JSON.stringify(draft));}catch(_){saveAvailable=false;}}
+function safe(action){try{return action();}catch(e){status(e.message||String(e),true);return null;}}
+function byId(id=selected){return draft.buildings.find(b=>b.id===id);}
+function populateTypes(el){
+ let group=null,groupEl=null;for(const [id,b] of Object.entries(S.catalog)){if(group!==b.group){group=b.group;groupEl=document.createElement('optgroup');groupEl.label=group;el.append(groupEl);}const opt=document.createElement('option');opt.value=id;opt.textContent=b.label;groupEl.append(opt);}
+}
+populateTypes($('addType'));populateTypes($('type'));
+function coordinateLimits(){const max=S.base(draft.preset,draft.extent).width-2;for(const id of ['x','y','placeX','placeY'])$(id).max=max;}
+function siteControls(){
+ $('preset').value=draft.preset;$('extent').value=draft.extent;coordinateLimits();
+ const hash=W.encodeSelection(draft.preset,draft.extent);$('habitat').href='./index.html'+hash;$('plans').href='./world-plans.html'+hash;
+ try{window.history.replaceState(null,'',hash);}catch(_){}
+}
+function modeControls(){
+ const labels={select:'Select a building',add:'Tap an open cell to add',move:'Tap the new location',duplicate:'Tap to place a copy'};
+ $('modeLabel').textContent=labels[mode];$('placementPanel').hidden=mode==='select';
+ if(mode!=='select'){$('placementTitle').textContent=mode==='add'?'Place a building':mode==='move'?'Move building':'Duplicate building';$('placementHint').textContent='Tap the map, or enter grid coordinates. Green is valid; red is blocked.';}
+ $('add').textContent=mode==='add'?'Choose location…':'Place building';
+}
+function inspector(){
+ const b=byId();$('editForm').hidden=!b;$('emptySelection').hidden=!!b;$('inspectorStatus').textContent=b?S.catalog[b.type].group:'No selection';
+ if(b){for(const [id,value] of Object.entries({name:b.name,type:b.type,width:b.w,depth:b.d,height:b.height,orientation:b.orientation,x:b.x,y:b.y}))$(id).value=value;
+ const size=S.base(draft.preset,draft.extent).cellSize;$('dimensions').textContent=(b.w*size)+' × '+(b.d*size)+' units footprint · '+b.height+' units high';}
+}
+function listing(){
+ const list=$('buildingList');list.replaceChildren();
+ for(const b of draft.buildings){
+  const bt=document.createElement('button'),name=document.createElement('strong'),detail=document.createElement('span');bt.type='button';bt.dataset.building=b.id;bt.setAttribute('aria-pressed',String(b.id===selected));name.textContent=b.name;detail.textContent=S.catalog[b.type].label+' · '+b.w+' × '+b.d+' cells · height '+b.height;bt.append(name,detail);bt.onclick=()=>choose(b.id);list.append(bt);
+ }
+ if(!draft.buildings.length){const p=document.createElement('p');p.className='muted';p.textContent='No buildings. Use Add a building to begin.';list.append(p);}
+ $('count').textContent=draft.buildings.length+' / '+S.LIMIT;
+}
+function controls(){siteControls();modeControls();inspector();listing();$('undo').disabled=!history.canUndo;$('redo').disabled=!history.canRedo;$('clear').disabled=!draft.buildings.length;
+ $('stats').textContent=world.width+' × '+world.height+' grid · '+world.extent+' × '+world.extent+' units · '+draft.buildings.length+' buildings · '+world.cellSize+' unit cell';}
+function rebuild(reset=false){
+ const old=!reset&&renderer?renderer.view():null;world=S.view(draft);renderer=HabitatRenderer.renderer(model,world);if(old)renderer.setView(old);
+ if(reset){planZoom=1;planPan=[0,0];}schedule();
+}
+function schedule(){if(framePending)return;framePending=true;requestAnimationFrame(()=>{framePending=false;drawBase();drawOverlay();});}
+function choose(id){selected=byId(id)?id:null;mode='select';preview=null;modeControls();inspector();listing();drawOverlay();if(selected)status('Selected '+byId().name+'.');}
+function commit(next,id,message){
+ const reset=next.preset!==draft.preset||next.extent!==draft.extent;
+ history.commit(next);draft=history.current;selected=draft.buildings.some(b=>b.id===id)?id:null;mode='select';preview=null;rebuild(reset);controls();persist();status(message+(saveAvailable?'':' (Local storage unavailable; export to keep this design.)'));
+}
+function restore(direction){
+ if(!history[direction]())return;
+ const next=history.current,reset=next.preset!==draft.preset||next.extent!==draft.extent;draft=next;if(!byId())selected=null;mode='select';preview=null;rebuild(reset);controls();persist();status(direction==='undo'?'Undid the last design change.':'Restored the design change.');
+}
+function setMode(next){
+ if((next==='move'||next==='duplicate')&&!byId())return;
+ mode=next;preview=null;modeControls();const b=byId();$('placeX').value=b?b.x:1;$('placeY').value=b?b.y:1;drawOverlay();
+ status(next==='select'?'Placement cancelled.':next==='add'?'Choose an open location for '+S.catalog[$('addType').value].label+'.':'Choose a location for '+b.name+'.');
+ if(next!=='select'&&matchMedia('(max-width:850px)').matches)$('stage').scrollIntoView({block:'center',behavior:'smooth'});
+}
+function placeAt(x,y){
+ if(mode==='select')return;
+ safe(()=>{const r=S.place(draft,mode,{x,y,type:$('addType').value,id:selected});const action={add:'Added',move:'Moved',duplicate:'Duplicated'}[mode];commit(r.draft,r.selected,action+' '+r.draft.buildings.find(b=>b.id===r.selected).name+'.');});
+}
+function bestSpot(){
+ const c=world.width/2,cells=[];for(let y=1;y<world.height-1;y++)for(let x=1;x<world.width-1;x++)cells.push([x,y]);
+ cells.sort((a,b)=>Math.hypot(a[0]-c,a[1]-c)-Math.hypot(b[0]-c,b[1]-c)||a[1]-b[1]||a[0]-b[0]);
+ for(const [x,y] of cells){try{return S.place(draft,'add',{x,y,type:$('addType').value});}catch(_){}}
+ throw Error('No valid location for that footprint. Try a smaller design, clear space or choose a larger site.');
+}
+function selectPreset(preset,extent){safe(()=>commit(S.initial(preset,extent),null,'Opened '+S.base(preset,extent).manifest.name+' with preset buildings. Undo to return to your previous draft.'));}
+$('preset').onchange=()=>selectPreset($('preset').value,W.presets[$('preset').value].extent??16);
+$('extent').onchange=()=>safe(()=>commit(S.normalize({...draft,extent:+$('extent').value}),selected,'Changed the physical site extent; grid positions are unchanged.'));
+$('undo').onclick=()=>restore('undo');$('redo').onclick=()=>restore('redo');
+$('add').onclick=()=>setMode(mode==='add'?'select':'add');
+$('addType').onchange=()=>{preview=null;if(mode==='add')status('Choose an open location for '+S.catalog[$('addType').value].label+'.');drawOverlay();};
+$('autoAdd').onclick=()=>safe(()=>{const r=bestSpot();commit(r.draft,r.selected,'Added '+r.draft.buildings.find(b=>b.id===r.selected).name+' at an available location.');});
+$('cancel').onclick=()=>setMode('select');
+$('placeForm').onsubmit=e=>{e.preventDefault();placeAt(+$('placeX').value,+$('placeY').value);};
+$('editForm').onsubmit=e=>{e.preventDefault();safe(()=>commit(S.replace(draft,selected,{name:$('name').value,type:$('type').value,x:+$('x').value,y:+$('y').value,w:+$('width').value,d:+$('depth').value,height:+$('height').value,orientation:+$('orientation').value}),selected,'Updated '+$('name').value+'.'));};
+$('move').onclick=()=>setMode('move');$('duplicate').onclick=()=>setMode('duplicate');
+$('rotate').onclick=()=>safe(()=>commit(S.rotate(draft,selected),selected,'Rotated '+byId().name+' by 90°.'));
+$('remove').onclick=()=>safe(()=>commit(S.remove(draft,selected),null,'Removed '+byId().name+'. Undo to restore it.'));
+$('clear').onclick=()=>safe(()=>commit(S.clear(draft),null,'Cleared all buildings. Preset paths and courts remain. Undo to restore.'));
+$('restore').onclick=()=>selectPreset(draft.preset,draft.extent);
+$('export').onclick=()=>safe(()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(draft,null,2)+'\n'],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='microcosm-'+draft.preset+'-design.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status('Exported the current Studio design as JSON.');});
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;try{if(f.size>128*1024)throw Error('Design file exceeds the 128 KiB import limit.');const next=S.normalize(JSON.parse(await f.text()));commit(next,null,'Imported '+f.name+'. Undo to return to your previous design.');}catch(e){status('Import rejected: '+e.message,true);}};
+function planTransform(){const n=Math.min(WIDTH,HEIGHT)*.88/world.width*planZoom;return {n,left:(WIDTH-world.width*n)/2+planPan[0],top:(HEIGHT-world.height*n)/2+planPan[1]};}
+function project(x,y,z=0){if(viewMode==='perspective')return renderer.projection(x,y,z);const p=planTransform();return [p.left+x*p.n,p.top+y*p.n];}
+function groundPoint(x,y){if(viewMode==='perspective')return renderer.groundPoint(x,y);const p=planTransform();return [(x-p.left)/p.n,(y-p.top)/p.n];}
+function poly(context,points,fill,stroke,width=1){
+ context.beginPath();points.forEach((p,i)=>i?context.lineTo(...p):context.moveTo(...p));context.closePath();if(fill){context.fillStyle=fill;context.fill();}if(stroke){context.strokeStyle=stroke;context.lineWidth=width;context.stroke();}
+}
+function line(context,points,color,width){context.beginPath();points.forEach((p,i)=>i?context.lineTo(...p):context.moveTo(...p));context.strokeStyle=color;context.lineWidth=width;context.lineCap='round';context.lineJoin='round';context.stroke();}
+function rect(b,z=0){return [[b.x,b.y],[b.x+b.w,b.y],[b.x+b.w,b.y+b.d],[b.x,b.y+b.d]].map(([x,y])=>project(x,y,z));}
+function drawPlan(){
+ const p=planTransform(),n=p.n,d=world.width,protectedCells=S.reserved(S.base(draft.preset,draft.extent));ctx.fillStyle='#e8e6da';ctx.fillRect(0,0,WIDTH,HEIGHT);
+ ctx.fillStyle='#e3e3d3';ctx.fillRect(p.left,p.top,n*d,n*d);
+ for(let y=0;y<d;y++)for(let x=0;x<d;x++){const k=world.at(x,y);ctx.fillStyle=world.water(x,y)?'#a2c7c8':x===0||y===0||x===d-1||y===d-1?'#cbcaba':protectedCells.services.has(k)?'#b3c4a6':protectedCells.starts.has(k)?'#d8d0ac':'#e6e7d8';ctx.fillRect(p.left+x*n,p.top+y*n,n,n);ctx.strokeStyle='#c8cfc0';ctx.lineWidth=.65;ctx.strokeRect(p.left+x*n,p.top+y*n,n,n);}
+ for(const route of world.walkways)line(ctx,route.map(([x,y])=>project(x+.5,y+.5)),'#939c82',Math.max(2,n*.23));
+ for(const s of world.preferenceSites){const [x,y]=world.xy(s.k);const q=project(x+.5,y+.5);ctx.fillStyle='#456954';ctx.beginPath();ctx.arc(q[0],q[1],n*.2,0,Math.PI*2);ctx.fill();}
+ for(const [i,b] of draft.buildings.entries()){poly(ctx,rect(b),'#d4c7aa','#9b937b',1.5);const q=project(b.x+b.w/2,b.y+b.d/2);ctx.fillStyle='#43584a';ctx.font='600 '+Math.max(11,Math.min(22,n*.55))+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),...q);}
+}
+function drawBase(){if(!renderer)return;if(viewMode==='perspective')renderer.draw(blankScene,0,0,-1,0,false,false,{weather:'clear',motion:false});else drawPlan();}
+function buildingGround(b){return viewMode==='perspective'?renderer.surfaceAt(b.x+b.w/2,b.y+b.d/2)-.025:0;}
+function hitPolygons(b){
+ const z=buildingGround(b),foot=rect(b,z),roof=rect(b,z+b.height);if(viewMode==='plan')return [foot];
+ return [roof,...foot.map((v,i)=>[v,foot[(i+1)%4],roof[(i+1)%4],roof[i]])];
+}
+function contains(point,poly){let inside=false;const [x,y]=point;for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+ const [a,b]=poly[i],[c,d]=poly[j];if(((b>y)!==(d>y))&&(x<(c-a)*(y-b)/(d-b)+a))inside=!inside;
+ }return inside;}
+function pick(point){
+ const sorted=draft.buildings.slice().sort((a,b)=>project(b.x+b.w/2,b.y+b.d/2)[1]-project(a.x+a.w/2,a.y+a.d/2)[1]);
+ return sorted.find(b=>hitPolygons(b).some(p=>contains(point,p)))?.id??null;
+}
+function drawOverlay(){
+ ox.clearRect(0,0,WIDTH,HEIGHT);if(!renderer)return;const b=byId();
+ if(b){const z=buildingGround(b);poly(ox,rect(b,z),null,'#367f70',3);if(viewMode==='perspective'){const foot=rect(b,z),roof=rect(b,z+b.height);poly(ox,roof,'#6aa28b20','#367f70',3);for(let i=0;i<4;i++)line(ox,[foot[i],roof[i]],'#367f70',2);}}
+ if(preview){const {b,valid}=preview,z=buildingGround(b),fill=valid?'#5d9b6470':'#be594b75',edge=valid?'#347c50':'#a64237';poly(ox,rect(b,z+.035),fill,edge,3);if(viewMode==='perspective'){const foot=rect(b,z),roof=rect(b,z+b.height);poly(ox,roof,valid?'#91b98b45':'#d47c6650',edge,2);for(let i=0;i<4;i++)line(ox,[foot[i],roof[i]],edge,2);}}
+}
+function pointerCoords(ev){const r=overlay.getBoundingClientRect();return [(ev.clientX-r.left)*WIDTH/r.width,(ev.clientY-r.top)*HEIGHT/r.height];}
+function cellAt(p){return groundPoint(...p).map(Math.floor);}
+function hover(p){
+ if(mode==='select')return;const [x,y]=cellAt(p);if(preview?.b.x===x&&preview?.b.y===y)return;
+ if(x<0||y<0||x>=world.width||y>=world.height){preview=null;drawOverlay();return;}
+ try{const args={x,y,type:$('addType').value,id:selected},b=S.candidate(draft,mode,args);let valid=true;try{S.place(draft,mode,args);}catch(_){valid=false;}preview={b,valid};}catch(_){preview=null;}
+ $('placeX').value=x;$('placeY').value=y;drawOverlay();
+}
+function pan(dx,dy){if(viewMode==='perspective')renderer.pan(dx,dy);else{planPan[0]+=dx;planPan[1]+=dy;}preview=null;schedule();}
+function zoom(f){if(viewMode==='perspective')renderer.zoom(f);else planZoom=Math.max(.8,Math.min(3,planZoom*f));preview=null;schedule();}
+overlay.addEventListener('pointerdown',ev=>{if(ev.button!==0&&ev.pointerType==='mouse')return;const p=pointerCoords(ev);pointer={id:ev.pointerId,start:p,last:p,drag:false};overlay.setPointerCapture(ev.pointerId);});
+overlay.addEventListener('pointermove',ev=>{const p=pointerCoords(ev);if(pointer?.id===ev.pointerId){if(Math.hypot(p[0]-pointer.start[0],p[1]-pointer.start[1])>10)pointer.drag=true;if(pointer.drag){pan(p[0]-pointer.last[0],p[1]-pointer.last[1]);overlay.classList.add('dragging');}pointer.last=p;}else hover(p);});
+overlay.addEventListener('pointerup',ev=>{if(pointer?.id!==ev.pointerId)return;const p=pointerCoords(ev),drag=pointer.drag;pointer=null;overlay.classList.remove('dragging');if(drag)return;if(mode==='select')choose(pick(p));else{const [x,y]=cellAt(p);placeAt(x,y);if(mode!=='select')hover(p);}});
+overlay.addEventListener('pointercancel',()=>{pointer=null;overlay.classList.remove('dragging');preview=null;drawOverlay();});
+overlay.addEventListener('pointerleave',()=>{if(!pointer){preview=null;drawOverlay();}});
+overlay.addEventListener('wheel',ev=>{ev.preventDefault();zoom(ev.deltaY<0?1.12:1/1.12);},{passive:false});
+function setView(next){viewMode=next;preview=null;$('perspective').setAttribute('aria-pressed',String(next==='perspective'));$('plan').setAttribute('aria-pressed',String(next==='plan'));$('turnLeft').disabled=$('turnRight').disabled=next==='plan';schedule();}
+$('perspective').onclick=()=>setView('perspective');$('plan').onclick=()=>setView('plan');
+$('turnLeft').onclick=()=>{renderer.rotate(-1);preview=null;schedule();};$('turnRight').onclick=()=>{renderer.rotate(1);preview=null;schedule();};
+$('zoomIn').onclick=()=>zoom(1.25);$('zoomOut').onclick=()=>zoom(.8);$('resetCamera').onclick=()=>{renderer.reset();planZoom=1;planPan=[0,0];preview=null;schedule();};
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&mode!=='select'){setMode('select');return;}if(ev.ctrlKey||ev.metaKey){if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName))return;if(ev.key.toLowerCase()==='z'){ev.preventDefault();restore(ev.shiftKey?'redo':'undo');}else if(ev.key.toLowerCase()==='y'){ev.preventDefault();restore('redo');}}});
+rebuild(true);controls();persist();status('Design ready. Add or select a building to start.');
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+})();

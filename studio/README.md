@@ -2,6 +2,12 @@
 
 Studio's purpose: a small, observable architectural community that responds to design. Think of living architectural models, not city-scale population targets.
 
+## Try the town editor
+
+- [Microcosm Studio (M0.12a)](https://spangler69.github.io/Microcosm/studio.html): select a preset, choose a building function, then tap the model to place it. Select a building to edit width, depth, height, orientation and position, or move, rotate, duplicate and remove. Switch between the shared perspective renderer and a precise plan; undo/redo and JSON import/export operate on a separate design document. An empty site retains paths and activity courts.
+- [Design direction and feedback](design-direction.md) · [M0.12 visual brief](https://spangler69.github.io/Microcosm/studio-design-brief.html).
+- Studio files are architectural drafts, not version-1 guest world manifests. Do not pass them directly to the Habitat. Stateful service bindings and an explicit new simulation launch remain later work.
+
 ## Try the foundation
 
 - [Habitat](https://spangler69.github.io/Microcosm/): use **Options → World** to switch between the original and mirrored inhabited 16 × 16 layouts and two live 32 × 32 worlds: [Fine-grid campus](https://spangler69.github.io/Microcosm/#campus) for more detailed placement at the original scale, and [Expanded river campus](https://spangler69.github.io/Microcosm/#expanded) for a four-times-larger site with original-size buildings. Perspective remains the primary design/observation view.
