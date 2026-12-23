@@ -1,7 +1,7 @@
-/* M0.12a — versioned architectural drafts. No guest firmware or live-map mutation. */
+/* M0.12b — versioned architectural drafts. No guest firmware or live-map mutation. */
 (function(root){'use strict';
 const W=root.MicroWorld||(typeof module!=='undefined'?require('./world.js'):null);
-const VERSION=1,KIND='microcosm-studio',LIMIT=96,copy=o=>JSON.parse(JSON.stringify(o)),cache=new Map();
+const VERSION=2,KIND='microcosm-studio',LIMIT=96,MAX_VOLUMES=8,MAX_TEMPLATES=32,MAX_TOTAL=384,MAX_SPAN=12,MAX_TOP=12,copy=o=>JSON.parse(JSON.stringify(o)),cache=new Map();
 const catalog=Object.freeze(Object.fromEntries([
  ['house','House','Residential',2,2,1.25],['apartment','Apartment','Residential',3,2,3],
  ['store','Store','Retail & hospitality',2,2,1],['cafe','Restaurant / café','Retail & hospitality',2,2,1],
@@ -23,68 +23,114 @@ function reserved(world){
  const paths=new Set(world.network.edges.flat()),services=new Set(world.preferenceSites.map(s=>s.k)),starts=new Set(world.starts);
  return {paths,services,starts};
 }
-function initial(preset='expanded',extent=W.presets[preset]?.extent??16,empty=false){
+// Geometry lives in grid cells horizontally and physical world units vertically.
+// A composition has a stable base at local (0,0,0), and attached named rectangles.
+// All tests are exact quarter-unit or integer arithmetic, not pixel intersections.
+const validId=id=>typeof id==='string'&&/^[a-zA-Z0-9-]{1,48}$/.test(id);
+const cleanName=(v,max=64)=>{assert(typeof v==='string'&&v.trim().length>0&&v.trim().length<=max,'Give each design or volume a name of 1–'+max+' characters.');return v.trim();};
+const whole=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
+const quarter=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max&&Number.isInteger(v*4);
+const overlap=(a,l,b,m)=>Math.min(a+l,b+m)-Math.max(a,b);
+const parts=b=>[{id:'base',name:'Base volume',dx:0,dy:0,z:0,w:b.w,d:b.d,height:b.height},...(b.volumes||[])];
+function bounds(b){const p=parts(b);const left=Math.min(...p.map(v=>v.dx)),right=Math.max(...p.map(v=>v.dx+v.w)),top=Math.min(...p.map(v=>v.dy)),bottom=Math.max(...p.map(v=>v.dy+v.d));return {dx:left,dy:top,w:right-left,d:bottom-top,height:Math.max(...p.map(v=>v.z+v.height))};}
+function worldParts(b){return parts(b).map(v=>({...v,x:b.x+v.dx,y:b.y+v.dy}));}
+function composition(raw,legacy=false){
+ assert(raw&&typeof raw==='object','Invalid building or template.');
+ const {type,w,d,height,orientation}=raw;
+ assert(typeof type==='string'&&Object.hasOwn(catalog,type),'Unknown building function.');
+ assert(whole(w,1,8)&&whole(d,1,8),'Width and depth must be whole grid cells from 1 to 8.');
+ assert(quarter(height,.5,6),'Height must be 0.5–6 physical units, in 0.25-unit steps.');
+ assert([0,90,180,270].includes(orientation),'Orientation must be a quarter turn.');
+ if(legacy)assert(raw.volumes===undefined||Array.isArray(raw.volumes)&&!raw.volumes.length,'Version 1 cannot contain added volumes.');
+ const incoming=legacy?[]:raw.volumes;
+ assert(Array.isArray(incoming)&&incoming.length<MAX_VOLUMES,'Each building supports up to '+MAX_VOLUMES+' volumes including its base.');
+ const ids=new Set(['base']),volumes=incoming.map(v=>{
+  assert(v&&typeof v==='object'&&validId(v.id)&&!ids.has(v.id),'Volume identifiers must be valid and unique.');ids.add(v.id);
+  const {id,dx,dy,z,w,d,height}=v;
+  assert(whole(dx,-MAX_SPAN,MAX_SPAN)&&whole(dy,-MAX_SPAN,MAX_SPAN)&&whole(w,1,8)&&whole(d,1,8),'Volume offsets must be whole grid cells (±'+MAX_SPAN+'); width and depth 1–8.');
+  assert(quarter(z,0,MAX_TOP-.5)&&quarter(height,.5,6)&&z+height<=MAX_TOP,'Volume elevation and height must use quarter units, with a maximum total height of '+MAX_TOP+'.');
+  return {id,name:cleanName(v.name),dx,dy,z,w,d,height};
+ });
+ const body={type,w,d,height,orientation,volumes},p=parts(body),box=bounds(body);
+ assert(box.w<=MAX_SPAN&&box.d<=MAX_SPAN,'The composition must fit within '+MAX_SPAN+' × '+MAX_SPAN+' grid cells.');
+ const links=p.map(()=>[]);
+ for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++){
+  const a=p[i],b=p[j],x=overlap(a.dx,a.w,b.dx,b.w),y=overlap(a.dy,a.d,b.dy,b.d),z=overlap(a.z,a.height,b.z,b.height);
+  assert(!(x>0&&y>0&&z>0),'Building volumes cannot intersect in three dimensions.');
+  if((x===0&&y>0&&z>0)||(y===0&&x>0&&z>0)||(z===0&&x>0&&y>0)){links[i].push(j);links[j].push(i);}
+ }
+ // Every elevated volume must overlap a lower roof at its exact support elevation.
+ // This is a simple compositional support rule, not engineering analysis.
+ for(const a of p)if(a.z>0)assert(p.some(b=>b!==a&&b.z+b.height===a.z&&overlap(a.dx,a.w,b.dx,b.w)>0&&overlap(a.dy,a.d,b.dy,b.d)>0),'An elevated volume must attach to a roof directly below it.');
+ const seen=new Set([0]),queue=[0];for(let i=0;i<queue.length;i++)for(const j of links[queue[i]])if(!seen.has(j)){seen.add(j);queue.push(j);}
+ assert(seen.size===p.length,'Every volume must connect to the base by a shared wall or roof.');
+ return body;
+}
+function initial(preset='expanded',extent=W.presets[preset]?.extent??16,empty=false,templates=[]){
  const world=base(preset,extent);
  const buildings=empty?[]:world.buildings.map(b=>{
   const type=b.type==='residence'?'house':b.type;
-  return {id:b.id,name:b.name,type,x:b.x,y:b.y,w:b.w,d:b.h,height:catalog[type].height*world.extent/(W.presets[preset].extent??16),orientation:0};
+  return {id:b.id,name:b.name,type,x:b.x,y:b.y,w:b.w,d:b.h,height:catalog[type].height*world.extent/(W.presets[preset].extent??16),orientation:0,volumes:[]};
  });
- // Height is a physical unit, quantized to quarter units for editing.
  for(const b of buildings)b.height=Math.max(.5,Math.round(b.height*4)/4);
- return normalize({kind:KIND,version:VERSION,preset,extent,buildings});
+ return normalize({kind:KIND,version:VERSION,preset,extent,buildings,templates});
 }
 function normalize(draft){
- assert(draft&&typeof draft==='object'&&draft.kind===KIND&&draft.version===VERSION,'Not a supported Microcosm Studio design file.');
- const world=base(draft.preset,draft.extent);
+ assert(draft&&typeof draft==='object'&&draft.kind===KIND&&[1,VERSION].includes(draft.version),'Not a supported Microcosm Studio design file.');
+ const legacy=draft.version===1,world=base(draft.preset,draft.extent);
  assert(Array.isArray(draft.buildings)&&draft.buildings.length<=LIMIT,'A design may have at most '+LIMIT+' buildings.');
- const {paths,services,starts}=reserved(world),occupied=new Set(),ids=new Set(),clean=[];
+ const {paths,services,starts}=reserved(world),occupied=new Set(),ids=new Set(),clean=[];let total=0;
  for(const raw of draft.buildings){
-  assert(raw&&typeof raw==='object','Invalid building.');
-  const {id,name,type,x,y,w,d,height,orientation}=raw;
-  assert(typeof id==='string'&&/^[a-zA-Z0-9-]{1,48}$/.test(id)&&!ids.has(id),'Building identifiers must be valid and unique.');
-  ids.add(id);
-  assert(typeof name==='string'&&name.trim().length>0&&name.trim().length<=64,'Give each building a name of 1–64 characters.');
-  assert(typeof type==='string'&&Object.hasOwn(catalog,type),'Unknown building function.');
-  assert([x,y,w,d].every(Number.isInteger)&&w>=1&&w<=8&&d>=1&&d<=8,'Width and depth must be whole grid cells from 1 to 8.');
-  assert(x>=1&&y>=1&&x+w<world.width&&y+d<world.height,'The footprint must stay inside the site boundary.');
-  assert(Number.isFinite(height)&&height>=.5&&height<=6&&Number.isInteger(height*4),'Height must be 0.5–6 physical units, in 0.25-unit steps.');
-  assert([0,90,180,270].includes(orientation),'Orientation must be a quarter turn.');
-  for(let v=y;v<y+d;v++)for(let u=x;u<x+w;u++){
-   const k=world.at(u,v);
-   assert(!world.water(u,v),'Buildings cannot occupy the river.');
-   assert(!paths.has(k),'The footprint overlaps an existing path or bridge.');
-   assert(!services.has(k),'The footprint overlaps an existing activity court.');
-   assert(!starts.has(k),'The footprint overlaps an existing inhabitant start.');
-   assert(!occupied.has(k),'Buildings cannot overlap.');
-   occupied.add(k);
+  assert(raw&&typeof raw==='object','Invalid building.');const {id,x,y}=raw;
+  assert(validId(id)&&!ids.has(id),'Building identifiers must be valid and unique.');ids.add(id);
+  const b={id,name:cleanName(raw.name),x,y,...composition(raw,legacy)};
+  assert(Number.isInteger(x)&&Number.isInteger(y),'Building positions must be whole grid cells.');
+  total+=parts(b).length;assert(total<=MAX_TOTAL,'A design may have at most '+MAX_TOTAL+' architectural volumes.');
+  const projected=new Set();
+  for(const v of worldParts(b)){
+   assert(v.x>=1&&v.y>=1&&v.x+v.w<world.width&&v.y+v.d<world.height,'The footprint must stay inside the site boundary.');
+   for(let y=v.y;y<v.y+v.d;y++)for(let x=v.x;x<v.x+v.w;x++){
+    const k=world.at(x,y);
+    assert(!world.water(x,y),'Buildings cannot occupy the river.');
+    assert(!paths.has(k),'The footprint overlaps an existing path or bridge.');
+    assert(!services.has(k),'The footprint overlaps an existing activity court.');
+    assert(!starts.has(k),'The footprint overlaps an existing inhabitant start.');
+    assert(!occupied.has(k),'Buildings cannot overlap.');
+    projected.add(k);
+   }
   }
-  clean.push({id,name:name.trim(),type,x,y,w,d,height,orientation});
+  for(const k of projected)occupied.add(k);
+  clean.push(b);
  }
- // Shared base terrain is authoritative for the river and border. Buildings are
- // the only editable obstacles. Keep all existing activity/spawn cells connected.
  const terrain=Array.from({length:world.area},(_,k)=>{const [x,y]=world.xy(k);return x===0||y===0||x===world.width-1||y===world.height-1||(world.water(x,y)&&!world.bridges.includes(y))||occupied.has(k)?1:2;});
  const seen=new Set([world.starts[0]]),queue=[world.starts[0]];
  for(let i=0;i<queue.length;i++)for(let dir=0;dir<4;dir++){const b=world.neighbor(queue[i],dir);if(b>=0&&terrain[b]===2&&!seen.has(b)){seen.add(b);queue.push(b);}}
  assert([...starts,...services].every(k=>seen.has(k)),'That layout disconnects an existing inhabitant start or activity court.');
- return {kind:KIND,version:VERSION,preset:draft.preset,extent:draft.extent,buildings:clean};
+ if(legacy)assert(draft.templates===undefined||Array.isArray(draft.templates)&&!draft.templates.length,'Version 1 cannot contain saved designs.');
+ const source=legacy?[]:draft.templates;assert(Array.isArray(source)&&source.length<=MAX_TEMPLATES,'The design library may contain at most '+MAX_TEMPLATES+' templates.');
+ const templateIds=new Set(),templates=source.map(t=>{assert(t&&validId(t.id)&&!templateIds.has(t.id),'Template identifiers must be valid and unique.');templateIds.add(t.id);return {id:t.id,name:cleanName(t.name,56),...composition(t)};});
+ return {kind:KIND,version:VERSION,preset:draft.preset,extent:draft.extent,buildings:clean,templates};
 }
+function requireBuilding(draft,id){const b=draft.buildings.find(b=>b.id===id);assert(b,'Select a building first.');return b;}
 function replace(draft,id,patch){
  assert(draft.buildings.some(b=>b.id===id),'Select a building first.');
  assert(!Object.hasOwn(patch,'id'),'Building identity cannot change.');
  return normalize({...draft,buildings:draft.buildings.map(b=>b.id===id?{...b,...patch}:b)});
 }
 function nextId(draft){let i=1;const ids=new Set(draft.buildings.map(b=>b.id));while(ids.has('building-'+i))i++;return 'building-'+i;}
-function template(draft,type){
- assert(typeof type==='string'&&Object.hasOwn(catalog,type),'Choose a building type.');
- const {label,w,d,height}=catalog[type];let i=1;const names=new Set(draft.buildings.map(b=>b.name));while(names.has(label+' '+i))i++;
- return {id:nextId(draft),name:label+' '+i,type,w,d,height,orientation:0};
+function labelForChoice(draft,choice){if(Object.hasOwn(catalog,choice))return catalog[choice].label;const t=draft.templates.find(t=>'template:'+t.id===choice);return t?.name??'saved design';}
+function template(draft,choice){
+ let b,label;
+ if(typeof choice==='string'&&Object.hasOwn(catalog,choice)){const c=catalog[choice];label=c.label;b={type:choice,w:c.w,d:c.d,height:c.height,orientation:0,volumes:[]};}
+ else {const t=draft.templates.find(t=>'template:'+t.id===choice);assert(t,'Choose a building type or saved design.');label=t.name;b=composition(t);}
+ let i=1;const names=new Set(draft.buildings.map(b=>b.name));while(names.has(label+' '+i))i++;
+ return {id:nextId(draft),name:label+' '+i,...b};
 }
 function candidate(draft,operation,{x,y,type,id}){
- const selected=draft.buildings.find(b=>b.id===id);
  if(operation==='add')return {...template(draft,type),x,y};
- assert(selected,'Select a building first.');
+ const selected=requireBuilding(draft,id);
  if(operation==='move')return {...selected,x,y};
- if(operation==='duplicate')return {...selected,id:nextId(draft),name:(selected.name.slice(0,59)+' copy'),x,y};
+ if(operation==='duplicate')return {...copy(selected),id:nextId(draft),name:(selected.name.slice(0,59)+' copy'),x,y};
  throw new Error('Unknown placement mode.');
 }
 function place(draft,operation,args){
@@ -92,17 +138,57 @@ function place(draft,operation,args){
  return {draft:operation==='move'?replace(draft,b.id,{x:b.x,y:b.y}):normalize({...draft,buildings:[...draft.buildings,b]}),selected:b.id};
 }
 function rotate(draft,id){
- const b=draft.buildings.find(q=>q.id===id);assert(b,'Select a building first.');
- return replace(draft,id,{w:b.d,d:b.w,orientation:(b.orientation+90)%360});
+ const b=requireBuilding(draft,id);
+ // Counterclockwise in the plan's downwards-y coordinates: south entrance → east.
+ // Anchor remains the base's north-west corner; additions rotate as one building.
+ return replace(draft,id,{w:b.d,d:b.w,orientation:(b.orientation+90)%360,volumes:b.volumes.map(v=>({...v,dx:v.dy,dy:b.w-v.dx-v.w,w:v.d,d:v.w}))});
 }
-function remove(draft,id){assert(draft.buildings.some(b=>b.id===id),'Select a building first.');return normalize({...draft,buildings:draft.buildings.filter(b=>b.id!==id)});}
+function remove(draft,id){requireBuilding(draft,id);return normalize({...draft,buildings:draft.buildings.filter(b=>b.id!==id)});}
 function clear(draft){return normalize({...draft,buildings:[]});}
+function nextVolumeId(b){const ids=new Set(b.volumes.map(v=>v.id));let n=1;while(ids.has('volume-'+n))n++;return 'volume-'+n;}
+function addVolume(draft,id,kind='wing',parent='base'){
+ const b=requireBuilding(draft,id),anchor=parts(b).find(v=>v.id===parent);assert(anchor,'Choose a volume first.');
+ assert(b.volumes.length<MAX_VOLUMES-1,'This building already has '+MAX_VOLUMES+' volumes.');
+ const volumeId=nextVolumeId(b),name=(kind==='upper'?'Upper volume':'Wing')+' '+volumeId.split('-')[1],proposals=[];
+ if(kind==='upper'){
+  const z=anchor.z+anchor.height,height=Math.min(1.25,MAX_TOP-z);
+  assert(height>=.5,'The building has reached its maximum total height.');
+  for(const [w,d] of [[Math.max(1,anchor.w-1),Math.max(1,anchor.d-1)],[1,1]])proposals.push({id:volumeId,name,dx:anchor.dx+Math.floor((anchor.w-w)/2),dy:anchor.dy+Math.floor((anchor.d-d)/2),w,d,z,height});
+ }else if(kind==='wing'){
+  const z=anchor.z,height=Math.min(anchor.height,1.25);for(const size of [2,1]){
+   const w=Math.min(anchor.w,size),d=Math.min(anchor.d,size);
+   for(const [dx,dy] of [[anchor.dx+anchor.w,anchor.dy],[anchor.dx-w,anchor.dy],[anchor.dx,anchor.dy+anchor.d],[anchor.dx,anchor.dy-d]])proposals.push({id:volumeId,name,dx,dy,w,d,z,height});
+  }
+ }else throw Error('Choose a wing or an upper volume.');
+ for(const v of proposals)try{return {draft:replace(draft,id,{volumes:[...b.volumes,v]}),volume:volumeId};}catch(_){}
+ throw Error(kind==='upper'?'No valid roof position for another volume.':'No available attached wing position. Choose another volume or move the building.');
+}
+function editVolume(draft,id,volumeId,patch){
+ const b=requireBuilding(draft,id);assert(volumeId!=='base','Use the base dimensions to edit the base volume.');assert(b.volumes.some(v=>v.id===volumeId),'Select an added volume first.');
+ assert(!Object.hasOwn(patch,'id'),'Volume identity cannot change.');
+ return replace(draft,id,{volumes:b.volumes.map(v=>v.id===volumeId?{...v,...patch}:v)});
+}
+function removeVolume(draft,id,volumeId){
+ const b=requireBuilding(draft,id);assert(b.volumes.some(v=>v.id===volumeId),'The base cannot be removed separately.');return replace(draft,id,{volumes:b.volumes.filter(v=>v.id!==volumeId)});
+}
+function saveTemplate(draft,id,name){
+ const b=requireBuilding(draft,id);assert(draft.templates.length<MAX_TEMPLATES,'The design library is full.');
+ let i=1;const ids=new Set(draft.templates.map(t=>t.id));while(ids.has('design-'+i))i++;
+ const t={id:'design-'+i,name:cleanName(name,56),...composition(b)};
+ return {draft:normalize({...draft,templates:[...draft.templates,t]}),template:t.id};
+}
+function removeTemplate(draft,id){assert(draft.templates.some(t=>t.id===id),'Choose a saved design.');return normalize({...draft,templates:draft.templates.filter(t=>t.id!==id)});}
 function view(draft){
  const clean=normalize(draft),world=base(clean.preset,clean.extent);
- // The shared renderer uses familiar footprint cells and physical-height forms.
- // This projection is design-only: never hand it to the guest runtime.
- const buildings=clean.buildings.map(b=>({...b,studioFunction:b.type,type:'studio',h:b.d,studioHeight:b.height}));
- const occupied=new Set();for(const b of buildings)for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)occupied.add(world.at(x,y));
+ // The single architectural sprite has a bounding envelope, plus exact part
+ // projections in physical units for rendering and cell footprints for validation.
+ const buildings=clean.buildings.map(b=>{
+  const box=bounds(b),cp=worldParts(b),c=world.cellSize;
+  return {...b,studioFunction:b.type,type:'studio',x:b.x+box.dx,y:b.y+box.dy,w:box.w,h:box.d,studioHeight:box.height,
+   studioAnchor:[(b.x+b.w/2)*c,(b.y+b.d/2)*c],
+   studioParts:cp.map(v=>({id:v.id,u:v.x*c,v:v.y*c,w:v.w*c,h:v.d*c,z:v.z,studioHeight:v.height,orientation:b.orientation}))};
+ });
+ const occupied=new Set();for(const b of clean.buildings)for(const v of worldParts(b))for(let y=v.y;y<v.y+v.d;y++)for(let x=v.x;x<v.x+v.w;x++)occupied.add(world.at(x,y));
  return {...world,buildings,site:()=>Array.from({length:world.area},(_,k)=>{const [x,y]=world.xy(k);return x===0||y===0||x===world.width-1||y===world.height-1||(world.water(x,y)&&!world.bridges.includes(y))||occupied.has(k)?1:2;})};
 }
 function history(draft){
@@ -113,6 +199,6 @@ function history(draft){
   undo(){if(!past.length)return false;future.push(current);current=past.pop();return true;},
   redo(){if(!future.length)return false;past.push(current);current=future.pop();return true;}};
 }
-root.MicroStudio={VERSION,KIND,LIMIT,catalog,base,reserved,initial,normalize,template,candidate,place,replace,rotate,remove,clear,view,history};
+root.MicroStudio={VERSION,KIND,LIMIT,MAX_VOLUMES,MAX_TEMPLATES,MAX_TOTAL,MAX_SPAN,MAX_TOP,catalog,base,reserved,initial,normalize,template,labelForChoice,candidate,place,replace,rotate,remove,clear,parts,bounds,worldParts,addVolume,editVolume,removeVolume,saveTemplate,removeTemplate,view,history};
 if(typeof module!=='undefined')module.exports=root.MicroStudio;
 })(globalThis);

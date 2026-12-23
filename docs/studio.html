@@ -6,7 +6,7 @@
 <link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./studio.css">
 <script defer src="./world.js"></script><script defer src="./habitat-renderer.js"></script><script defer src="./studio-model.js"></script><script defer src="./studio-editor.js"></script>
 </head><body><main>
-<header class="pagehead"><div><p class="kicker">Microcosm Studio / M0.12a</p><h1>Town editor</h1><p class="intro">Shape a small town in a paused architectural model.</p></div><nav aria-label="Project"><a id="habitat" href="./index.html#expanded">Living Habitat ↗</a><a href="./studio-design-brief.html">Design brief ↗</a><a id="plans" href="./world-plans.html#expanded">World plans ↗</a></nav></header>
+<header class="pagehead"><div><p class="kicker">Microcosm Studio / M0.12b</p><h1>Town editor</h1><p class="intro">Shape a small town in a paused architectural model.</p></div><nav aria-label="Project"><a id="habitat" href="./index.html#expanded">Living Habitat ↗</a><a href="./studio-design-brief.html">Design brief ↗</a><a id="plans" href="./world-plans.html#expanded">World plans ↗</a></nav></header>
 <div class="sitebar" aria-label="Site and document">
  <label>Site <select id="preset"><option value="expanded">Expanded river campus · 32 × 32</option><option value="campus">Fine-grid campus · 32 × 32</option><option value="original">River habitat · 16 × 16</option><option value="mirrored">Mirrored habitat · 16 × 16</option></select></label>
  <label>Extent <select id="extent"><option value="16">16 × 16 units</option><option value="24">24 × 24 units</option><option value="32">32 × 32 units</option></select></label>
@@ -23,7 +23,7 @@
  </section>
  <aside class="tools" aria-label="Design controls">
   <section class="panel add-panel"><div class="section-heading"><h2>Add a building</h2><span id="count"></span></div>
-   <label>Building function <select id="addType"></select></label>
+   <label>Building type or saved design <select id="addType"></select></label>
    <div class="actions"><button id="add" type="button" class="primary">Place building</button><button id="autoAdd" type="button">Auto place</button></div>
   </section>
   <section id="placementPanel" class="panel placement" hidden><div class="section-heading"><h2 id="placementTitle">Placement</h2><button id="cancel" type="button">Cancel</button></div><p id="placementHint" class="muted"></p>
@@ -34,16 +34,36 @@
    <form id="editForm" hidden>
     <label>Name <input id="name" maxlength="64" required></label>
     <label>Function <select id="type"></select></label>
-    <div class="fields two"><label>Width (cells)<input id="width" type="number" min="1" max="8" step="1" required></label><label>Depth (cells)<input id="depth" type="number" min="1" max="8" step="1" required></label></div>
-    <div class="fields two"><label>Height (units)<input id="height" type="number" min=".5" max="6" step=".25" required></label><label>Entrance direction<select id="orientation"><option value="0">South</option><option value="90">East</option><option value="180">North</option><option value="270">West</option></select></label></div>
+    <div class="fields two"><label>Base width (cells)<input id="width" type="number" min="1" max="8" step="1" required></label><label>Base depth (cells)<input id="depth" type="number" min="1" max="8" step="1" required></label></div>
+    <div class="fields two"><label>Base height (units)<input id="height" type="number" min=".5" max="6" step=".25" required></label><label>Entrance direction<select id="orientation"><option value="0">South</option><option value="90">East</option><option value="180">North</option><option value="270">West</option></select></label></div>
     <div class="fields two"><label>Grid X<input id="x" type="number" min="1" max="30" step="1" required></label><label>Grid Y<input id="y" type="number" min="1" max="30" step="1" required></label></div>
     <div id="dimensions" class="muted"></div><button type="submit" class="primary">Apply changes</button>
     <div class="actions inspector-actions"><button id="move" type="button">Move</button><button id="rotate" type="button">Rotate 90°</button><button id="duplicate" type="button">Duplicate</button><button id="remove" type="button" class="danger">Remove</button></div>
    </form>
   </section>
+  <section class="panel" id="volumePanel" hidden>
+   <div class="section-heading"><h2>Building volumes</h2><span id="volumeCount" class="muted"></span></div>
+   <div id="volumeList" class="building-list" aria-label="Volumes in selected building"></div>
+   <div class="actions"><button id="addWing" type="button">+ Side volume</button><button id="addUpper" type="button">+ Upper volume</button></div>
+   <p id="baseNote" class="muted">Edit the base rectangle in the building inspector. Add a side or upper volume to the selected rectangle.</p>
+   <form id="volumeForm" hidden>
+    <label>Volume name<input id="volumeName" maxlength="64" required></label>
+    <div class="fields two"><label>Offset X (cells)<input id="volumeDX" type="number" min="-12" max="12" step="1" required></label><label>Offset Y (cells)<input id="volumeDY" type="number" min="-12" max="12" step="1" required></label></div>
+    <div class="fields two"><label>Width (cells)<input id="volumeW" type="number" min="1" max="8" step="1" required></label><label>Depth (cells)<input id="volumeD" type="number" min="1" max="8" step="1" required></label></div>
+    <div class="fields two"><label>Elevation (units)<input id="volumeZ" type="number" min="0" max="11.5" step=".25" required></label><label>Height (units)<input id="volumeHeight" type="number" min=".5" max="6" step=".25" required></label></div>
+    <p class="muted">Offsets are relative to the base rectangle. Elevation is measured from ground level.</p>
+    <button type="submit" class="primary">Apply volume</button><button id="removeVolume" type="button" class="danger">Remove volume</button>
+   </form>
+  </section>
+  <section class="panel"><div class="section-heading"><h2>Saved designs</h2><span id="templateCount" class="muted"></span></div>
+   <form id="saveTemplateForm" hidden><label>Save selected building as<input id="templateName" maxlength="56" placeholder="e.g. Courtyard house" required></label><button type="submit">Save design</button></form>
+   <div id="templateList" class="building-list" aria-label="Reusable designs"></div>
+   <p class="muted">Choose a saved design to place another independent copy in the town.</p>
+   <button id="removeTemplate" type="button" class="quiet danger" disabled>Delete chosen saved design</button>
+  </section>
   <section class="panel buildings"><div class="section-heading"><h2>Buildings</h2><button id="clear" type="button" class="quiet">Clear all</button></div><div id="buildingList" class="building-list" aria-label="Buildings in this design"></div><button id="restore" type="button" class="quiet full">Restore preset buildings</button></section>
  </aside>
 </div>
 
-<footer><p><strong>Design draft only.</strong> Paths, water, activity courts and inhabitant starts are protected. Building functions are design labels for now, not new running services. The original living Habitat remains unchanged. Designs are saved locally in this browser and can be exported as JSON.</p><p>Dimensions use relative world units, not metres. Building components, style palettes, landscape design and new inhabitant activities follow in later milestones.</p></footer>
+<footer><p><strong>Design draft only.</strong> Paths, water, activity courts and inhabitant starts are protected. Building functions are design labels for now, not new running services. The original living Habitat remains unchanged. Designs are saved locally in this browser and can be exported as JSON.</p><p>Dimensions use relative world units, not metres. Volumes are conceptual masses, not structural calculations. Style palettes, landscape design and new inhabitant activities follow in later milestones.</p></footer>
 </main></body></html>

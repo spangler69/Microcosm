@@ -44,6 +44,26 @@ try:
   studio.locator('#clear').click();assert studio.locator('#count').inner_text()=='0 / 96'
   studio.locator('#file').set_input_files(str(download.value.path()));studio.wait_for_function("document.getElementById('count').textContent==='7 / 96'")
   studio.reload();studio.wait_for_function("document.getElementById('count').textContent==='7 / 96'");assert studio.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+  # Modular composition: create a roomy site, attach, edit, save, reuse and reload.
+  old_export=str(download.value.path())
+  studio.locator('#clear').click();studio.locator('#addType').select_option('house');studio.locator('#add').click()
+  studio.locator('#placeX').fill('3');studio.locator('#placeY').fill('3');studio.locator('#placeForm button[type=submit]').click()
+  studio.locator('#addWing').click();assert studio.locator('#volumeCount').inner_text()=='2 / 8'
+  studio.locator('#volumeList button[data-volume=base]').click();studio.locator('#addUpper').click();assert studio.locator('#volumeCount').inner_text()=='3 / 8'
+  studio.locator('#volumeName').fill('Loft');studio.locator('#volumeHeight').fill('2');studio.locator('#volumeForm button[type=submit]').click()
+  assert '3.25 units high' in studio.locator('#dimensions').inner_text()
+  studio.locator('#templateName').fill('Stepped house');studio.locator('#saveTemplateForm button').click()
+  assert studio.locator('#templateCount').inner_text()=='1 / 32'
+  studio.locator('#autoAdd').click();assert studio.locator('#count').inner_text()=='2 / 96'
+  assert studio.locator('#volumeCount').inner_text()=='3 / 8'
+  studio.locator('#undo').click();assert studio.locator('#count').inner_text()=='1 / 96'
+  studio.locator('#redo').click();assert studio.locator('#count').inner_text()=='2 / 96'
+  studio.locator('#perspective').click();studio.locator('#turnRight').click();studio.locator('#resetCamera').click()
+  with studio.expect_download() as modular_download: studio.locator('#export').click()
+  modular=json.loads(Path(modular_download.value.path()).read_text());assert modular['version']==2 and len(modular['templates'])==1 and all(len(b['volumes'])==2 for b in modular['buildings'])
+  studio.reload();studio.wait_for_function("document.getElementById('count').textContent==='2 / 96'");assert studio.locator('#templateCount').inner_text()=='1 / 32';assert studio.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+  studio.locator('#file').set_input_files(old_export);studio.wait_for_function("document.getElementById('count').textContent==='7 / 96'")
+  print('PASS mobile modular volumes, roof attachment, precision editing, reusable designs, undo/redo, export and reload',flush=True)
   studio.screenshot(path='/tmp/microcosm-studio-mobile.png');studio.close();print('PASS mobile Studio: editable height/function, real plan touch placement, history, camera, export/import and local restore',flush=True)
   page.locator('#habFull').click();page.wait_for_function("document.getElementById('habitatStage').classList.contains('expanded')");page.set_viewport_size({'width':873,'height':393});page.wait_for_timeout(250);assert page.locator('#fullRun').is_visible();page.locator('#fullRun').click();page.wait_for_function("document.getElementById('fullRun').textContent==='Pause'");page.locator('#fullRun').click();page.wait_for_function("document.getElementById('fullRun').textContent==='Run'");page.locator('#fullFit').click();page.wait_for_timeout(300);assert page.locator('#exitHabFull').is_visible();page.locator('#exitHabFull').click();page.wait_for_function("!document.getElementById('habitatStage').classList.contains('expanded')");print('PASS fullscreen landscape controls and run/pause',flush=True)
   assert page.evaluate('''()=>{const c=document.createElement('canvas');c.width=200;c.height=100;c.style.cssText='width:100px;height:50px';document.body.append(c);let zoom=1,pan=[0,0],picks=0;MicroMobile.gestures(c,{zoom:f=>zoom*=f,pan:(x,y)=>{pan[0]+=x;pan[1]+=y}},()=>picks++);const e=(type,id,x,y)=>c.dispatchEvent(new PointerEvent(type,{pointerId:id,pointerType:'touch',clientX:x,clientY:y}));e('pointerdown',1,10,10);e('pointerup',1,10,10);e('pointerdown',1,10,10);e('pointermove',1,30,15);e('pointerup',1,30,15);e('pointerdown',1,10,10);e('pointerdown',2,40,10);e('pointermove',2,55,10);e('pointerup',2,55,10);e('pointerup',1,10,10);e('pointerdown',3,10,10);e('pointercancel',3,10,10);c.remove();return picks===1&&zoom>1&&pan[0]>30;}''');print('PASS tap, drag, pinch, no false tap on pinch or cancel',flush=True)

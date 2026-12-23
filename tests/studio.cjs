@@ -26,9 +26,34 @@ const other=d.buildings[0];bad({x:other.x,y:other.y,w:1,d:1},/overlap/);
 const river=w.xy(Array.from({length:w.area},(_,i)=>i).find(k=>{const [x,y]=w.xy(k);return y>0&&y<w.height-1&&w.water(x,y);}));bad({x:river[0],y:river[1],w:1,d:1},/river/);
 const reserved=S.reserved(w),freePath=[...reserved.paths].find(k=>!w.water(...w.xy(k)));const [px,py]=w.xy(freePath);bad({x:px,y:py,w:1,d:1},/path|bridge/);
 const baseCopy=S.clear(d);const site=[...reserved.services].find(k=>!reserved.paths.has(k));if(site!==undefined){const [x,y]=w.xy(site);assert.throws(()=>S.place(baseCopy,'add',{x,y,type:'house'}),/activity court|path|river/);}
-assert.throws(()=>S.normalize({...d,version:2}),/supported/);assert.throws(()=>S.normalize({...d,preset:'toString'}),/Unknown/);assert.throws(()=>S.normalize({...d,extent:100}),/Unknown/);
+assert.throws(()=>S.normalize({...d,version:3}),/supported/);assert.throws(()=>S.normalize({...d,preset:'toString'}),/Unknown/);assert.throws(()=>S.normalize({...d,extent:100}),/Unknown/);
 assert.deepEqual(signatures,Object.fromEntries(Object.entries(W.presets).map(([k,v])=>[k,W.compile(v).signature])));
 console.log('PASS rejected invalid or conflicting edits; baseline manifests unchanged');
+// M0.12b: migrate version 1, retain complete geometry and validate whole compositions.
+const legacy=JSON.parse(JSON.stringify(d));legacy.version=1;delete legacy.templates;for(const b of legacy.buildings)delete b.volumes;
+assert.deepEqual(S.normalize(legacy),d);
+const bare=S.initial('expanded',32,true),placed=S.place(bare,'add',{x:3,y:3,type:'house'}),cid=placed.selected;
+const wing=S.addVolume(placed.draft,cid,'wing'),upper=S.addVolume(wing.draft,cid,'upper','base'),composed=upper.draft,cb=composed.buildings[0];
+assert.equal(S.parts(cb).length,3);assert.equal(S.bounds(cb).height,2.5);assert.equal(S.view(composed).site().filter(k=>k===1).length-S.view(bare).site().filter(k=>k===1).length,8);
+let spun=composed;for(let n=0;n<4;n++)spun=S.rotate(spun,cid);assert.deepEqual(spun,composed);
+const mod=S.editVolume(composed,cid,upper.volume,{height:2,name:'Loft'});assert.equal(S.bounds(mod.buildings[0]).height,3.25);
+assert.throws(()=>S.editVolume(composed,cid,upper.volume,{z:1.5}),/roof/);
+assert.throws(()=>S.editVolume(composed,cid,wing.volume,{dx:0}),/intersect/);
+assert.throws(()=>S.editVolume(composed,cid,wing.volume,{dx:-8}),/connect|boundary/);
+assert.throws(()=>S.editVolume(composed,cid,wing.volume,{dx:2,w:8,d:4}),/path|bridge|river/);
+const over=S.addVolume(composed,cid,'upper',wing.volume);assert.throws(()=>S.removeVolume(over.draft,cid,wing.volume),/roof|connect/);
+assert.throws(()=>S.place(composed,'add',{x:5,y:3,type:'house'}),/overlap/);
+assert.throws(()=>S.replace(composed,cid,{x:1,y:1,volumes:[{...cb.volumes[0],dx:-2},cb.volumes[1]]}),/boundary/);
+const saved=S.saveTemplate(mod,cid,'Stepped house');assert.equal(saved.draft.templates.length,1);const choice='template:'+saved.template;
+assert.equal(S.labelForChoice(saved.draft,choice),'Stepped house');const placedCopy=find(saved.draft,choice);const cp=placedCopy.draft.buildings.at(-1);
+assert.deepEqual(cp.volumes,mod.buildings[0].volumes);assert.notEqual(cp.id,cid);
+const movedCopy=find(placedCopy.draft,'house','move',cp.id);assert.deepEqual(movedCopy.draft.buildings.find(v=>v.id===cp.id).volumes,cp.volumes);
+assert.deepEqual(S.initial('campus',16,true,saved.draft.templates).templates,saved.draft.templates);
+assert.deepEqual(S.clear(saved.draft).templates,saved.draft.templates);assert.deepEqual(S.removeTemplate(placedCopy.draft,saved.template).buildings,placedCopy.draft.buildings);
+const mh=S.history(composed);mh.commit(mod);mh.commit(saved.draft);assert(mh.undo());assert.deepEqual(mh.current,mod);assert(mh.redo());assert.deepEqual(mh.current,saved.draft);
+assert.deepEqual(S.normalize(JSON.parse(JSON.stringify(saved.draft))),saved.draft);
+assert.throws(()=>S.normalize({...saved.draft,version:1}),/Version 1/);
+console.log('PASS modular massing, exact projected footprint, roof support, collision and connectivity, four rotations, independent reusable templates, history and v1 migration');
 // Test the actual shared renderer using a finite-coordinate Canvas oracle.
 const finite=(...args)=>{for(const v of args)if(typeof v==='number')assert(Number.isFinite(v),'non-finite rendering coordinate');};
 const gradient=()=>({addColorStop:finite});let polygons=0;
@@ -36,7 +61,7 @@ const fake=new Proxy({createLinearGradient:(...a)=>{finite(...a);return gradient
 const canvas=()=>({width:1400,height:880,getContext:()=>fake});
 const context=vm.createContext({document:{createElement:canvas},Path2D:class {moveTo(...a){finite(...a);}lineTo(...a){finite(...a);}quadraticCurveTo(...a){finite(...a);}closePath(){};}});
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../docs/habitat-renderer.js'),'utf8'),context);
-const tall=S.replace(changed,id,{height:6});const renderer=context.HabitatRenderer.renderer(canvas(),S.view(tall));
+const tall=S.replace(mod,cid,{height:1.25});const renderer=context.HabitatRenderer.renderer(canvas(),S.view(tall));
 for(let a=0;a<4;a++){
  renderer.draw({people:[]},0,0,-1,0,false,false,{weather:'clear',motion:false});
  for(const pt of [[4,5],[12.5,9.5],[30,30]]){const p=renderer.projection(...pt),out=renderer.groundPoint(...p);assert(Math.hypot(pt[0]-out[0],pt[1]-out[1])<1e-8);}

@@ -2,13 +2,13 @@
 
 A living architectural world and general-purpose distributed computing laboratory, powered by independent emulated WDC 65C02 computers.
 
-## Current baseline: M0.12a — Studio town editor
+## Current baseline: M0.12b — Studio modular buildings
 
 [**Open Microcosm Studio**](https://spangler69.github.io/Microcosm/studio.html) · [Design brief](https://spangler69.github.io/Microcosm/studio-design-brief.html)
 
-M0.12a introduces a separate paused architectural draft over the M0.11c Habitat. Place, move, rotate, duplicate, remove and configure rectangular buildings, with perspective/plan views, undo/redo and JSON import/export. The six legacy architectural structures remain unchanged in the running Habitat. New building functions are design labels until later simulation integration.
+M0.12b extends the separate paused architectural draft over the M0.11c Habitat. Compose buildings from a base rectangle and attached or stacked volumes; edit each volume, rotate, move or duplicate the entire composition, and save building designs for reuse. Perspective/plan views, undo/redo and versioned JSON import/export remain available. The six legacy architectural structures remain unchanged in the running Habitat. New building functions are design labels until later simulation integration.
 
-See [release notes](release-notes/M0.12a.md) and [Studio design direction](studio/design-direction.md).
+See [release notes](release-notes/M0.12b.md) and [Studio design direction](studio/design-direction.md).
 
 - Habitat: autonomous inhabitants, learned preferences, spatial navigation, recreational walking and resumable intentions.
 - Observatory: general-purpose processor, memory, instruction and communication telemetry.

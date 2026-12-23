@@ -5,6 +5,8 @@ const TAU=Math.PI*2, rnd=(i,j=0)=>noise(i|0,j|0,89), clamp=(x,a,b)=>Math.max(a,M
 function renderer(canvas,world=root.Microhabitat.world){const scale=1/world.cellSize,wide=world.guestABI==="cell16",extent=world.extent,fit=16/extent,density=1/(fit*fit),uv=k=>world.xy(k).map(n=>(n+.5)/scale);
  // Architecture and terrain use world units. Camera fit is separate from cell size.
  const H=scale!==1?{...world,river:v=>world.river(v*scale)/scale,riverWidth:world.riverWidth/scale,bridges:world.bridges.map(y=>(y+.5)/scale-.5),buildings:world.buildings.map(b=>({...b,x:b.x/scale,y:b.y/scale,w:b.w/scale,h:b.h/scale})),walkways:world.walkways.map(line=>line.map(([u,v])=>[(u+.5)/scale-.5,(v+.5)/scale-.5])),nearPath:(u,v,t)=>world.nearPath(u*scale,v*scale,t*scale)}:world;
+ // Studio sub-volumes already carry physical coordinates. Keep concave gaps open in the vegetation/ground shadow pass.
+ const footprints=H.buildings.flatMap(b=>b.studioParts?b.studioParts.map(v=>({x:v.u,y:v.v,w:v.w,h:v.h,type:b.type})): [b]);
  const routeCells=a=>wide?(a.ram[0x47]?a.ram[0x90]+256*a.ram[0x91]:0):a.ram[0x47],routeStart=wide?0x4400:0xc00;
  const ctx=canvas.getContext('2d'),W=canvas.width,HT=canvas.height;let trailLayer=null,trailKey=null,trailModel=null;let angle=0,zoom=.91,panX=0,panY=10,light=-1,cache=null,objects=[],bridgeSurfaces=[],hits=[],lastScene=null,waterClip=null,boardClip=null,causticLayers=[],reflection=null;
  const base=document.createElement('canvas');base.width=W;base.height=HT;const bx=base.getContext('2d');
@@ -62,7 +64,7 @@ function renderer(canvas,world=root.Microhabitat.world){const scale=1/world.cell
  }
  function rainAir(now,motion){const t=motion?now*.001:0;x.save();x.clip(boardClip);x.globalAlpha=.16;for(let i=0;i<76/fit;i++){const u=rnd(i,701)*extent,v=(rnd(i,702)*extent+t*.65)%extent,z=.1+((rnd(i,703)+t*.75)%1)*1.5,p=P(u,v,z);line([p,[p[0]-2.2*zoom,p[1]+8*zoom]],'#d8e9e7',.65*zoom);}x.restore();}
  function path(points,w=.15,col=c('#c4bba3','#67767a')){const p=points.map(([u,v])=>P(u,v,height(u,v)+.03));line(p,col,w*S());line(p,c('#eee8d5','#a1aaa4'),Math.max(1,w*S()*.69));}
- const treeList=[];for(let i=0;i<145*density;i++){let u=.6+rnd(i,2)*(extent-1.2),v=.6+rnd(i,3)*(extent-1.2);let near=Math.abs(u-H.river(v));if(H.nearPath(u,v,.50)||near<1.75||H.buildings.some(b=>u>b.x-.35&&u<b.x+b.w+.35&&v>b.y-.35&&v<b.y+b.h+.35)||H.bridges.some(y=>Math.abs(v-y-.5)<.44)||H.visualStations.some(s=>{const [x,y]=uv(s.k);return Math.hypot(u-x,v-y)<.8;}))continue;if(treeList.some(t=>Math.hypot(t.u-u,t.v-v)<.72))continue;treeList.push({u,v,id:i,h:.60+rnd(i,7)*1.05,spread:.34+rnd(i,10)*.53});}
+ const treeList=[];for(let i=0;i<145*density;i++){let u=.6+rnd(i,2)*(extent-1.2),v=.6+rnd(i,3)*(extent-1.2);let near=Math.abs(u-H.river(v));if(H.nearPath(u,v,.50)||near<1.75||footprints.some(b=>u>b.x-.35&&u<b.x+b.w+.35&&v>b.y-.35&&v<b.y+b.h+.35)||H.bridges.some(y=>Math.abs(v-y-.5)<.44)||H.visualStations.some(s=>{const [x,y]=uv(s.k);return Math.hypot(u-x,v-y)<.8;}))continue;if(treeList.some(t=>Math.hypot(t.u-u,t.v-v)<.72))continue;treeList.push({u,v,id:i,h:.60+rnd(i,7)*1.05,spread:.34+rnd(i,10)*.53});}
  function shadow(u,v,rad,z=0){let p=P(u,v,z);const sh=x.createRadialGradient(p[0]+S()*.23,p[1]+S()*.1,0,p[0]+S()*.23,p[1]+S()*.1,rad*S());sh.addColorStop(0,'rgba(65,59,42,.21)');sh.addColorStop(1,'rgba(65,59,42,0)');x.save();x.translate(p[0]+S()*.23,p[1]+S()*.1);x.scale(1,.55);x.translate(-p[0]-S()*.23,-p[1]-S()*.1);oval([p[0]+S()*.23,p[1]+S()*.1],rad*S(),rad*S(),sh);x.restore();}
  function tree(t){const {u,v,id,h,spread}=t,z=height(u,v),lean=(rnd(id,19)-.5)*.42,leanY=(rnd(id,18)-.5)*.21;
   function branch(a,b,d,w,col){x.beginPath();x.moveTo(...a);x.quadraticCurveTo(...b,...d);x.lineWidth=w;x.lineCap='round';x.strokeStyle=col;x.stroke();}
@@ -72,10 +74,10 @@ function renderer(canvas,world=root.Microhabitat.world){const scale=1/world.cell
   for(const [p,j] of leaves){let r=(.09+rnd(id,j+80)*.13)*S();const rx=r*1.28,ry=r*.69;let points=[];for(let k=0;k<12;k++){let a=k*TAU/12,rr=.74+rnd(id*73+j,k+130)*.47;points.push([p[0]+Math.cos(a)*rx*rr,p[1]+Math.sin(a)*ry*rr]);}poly(points,c(colors[j%3],'#627c76'));for(let k=0;k<9;k++){let a=rnd(id,j*10+k+100)*TAU,rad=rnd(id,j*10+k+230)*r*.95,sz=(.10+rnd(id,k+j*19+340)*.22)*r;oval([p[0]+Math.cos(a)*rad,p[1]+Math.sin(a)*rad*.56],sz*1.15,sz*.60,c(colors[(j+k+1)%3],'#82948a'));}}
  }
  const nominalWidth=b=>b.type==='research'?3:2;
- const buildingFrame=b=>{if(b.type==='studio'){const pad=Math.min(.07,b.w*.04,b.h*.04);return {...b,u:b.x+pad,v:b.y+pad,w:b.w-2*pad,h:b.h-2*pad,z:height(b.x+b.w/2,b.y+b.h/2),f:1};}const f=b.w/nominalWidth(b),pad=.12*f,u=b.x+pad,v=b.y+pad,w=b.w-2*pad,h=b.h-2*pad,z=height(b.x+b.w/2,b.y+b.h/2);return {...b,u,v,w,h,z,f};};
+ const buildingFrame=b=>{if(b.type==='studio'){const anchor=b.studioAnchor||[b.x+b.w/2,b.y+b.h/2];return {...b,u:b.x,v:b.y,w:b.w,h:b.h,z:height(...anchor),f:1};}const f=b.w/nominalWidth(b),pad=.12*f,u=b.x+pad,v=b.y+pad,w=b.w-2*pad,h=b.h-2*pad,z=height(b.x+b.w/2,b.y+b.h/2);return {...b,u,v,w,h,z,f};};
  const physicalProject=P;
  // Neutral architectural massing for Studio. The legacy building illustrations below are unchanged.
- function studioBuilding(b){
+ function studioVolume(b){
   const {u,v,w,h,z,studioHeight:hh,orientation=0}=b,top=z+hh;
   const roof=c('#eeeae0','#b3bfc1'),wall=c('#c6bba5','#6b7a80'),wall2=c('#dcd2bd','#819095'),glass=c('#718c88','#586e7c'),trim=c('#e6e1d2','#a5afb2');
   slab(u,v,w,h,top,hh,roof,wall,wall2);
@@ -90,9 +92,17 @@ function renderer(canvas,world=root.Microhabitat.world){const scale=1/world.cell
     const left=j*step+step*.23,right=(j+1)*step-step*.23,bottom=z+k*floorHeight+floorHeight*.26,up=z+k*floorHeight+floorHeight*.76;
     poly([face.project(left,bottom),face.project(right,bottom),face.project(right,up),face.project(left,up)],glass,trim,Math.max(.35,.48*zoom));
    }
-   if(face.side===orientation/90){const mid=face.length*.5,half=Math.min(.21,face.length*.22);poly([face.project(mid-half,z+.015),face.project(mid+half,z+.015),face.project(mid+half,z+Math.min(.44,hh*.78)),face.project(mid-half,z+Math.min(.44,hh*.78))],c('#526b65','#415462'),trim,.6*zoom);}
+   if(b.entrance!==false&&face.side===orientation/90){const mid=face.length*.5,half=Math.min(.21,face.length*.22);poly([face.project(mid-half,z+.015),face.project(mid+half,z+.015),face.project(mid+half,z+Math.min(.44,hh*.78)),face.project(mid-half,z+Math.min(.44,hh*.78))],c('#526b65','#415462'),trim,.6*zoom);}
   }
   line([physicalProject(u,v,top+.002),physicalProject(u+w,v,top+.002),physicalProject(u+w,v+h,top+.002),physicalProject(u,v+h,top+.002),physicalProject(u,v,top+.002)],trim,.9*zoom);
+ }
+ function studioBuilding(b){
+  if(!b.studioParts){studioVolume(b);return;}
+  // A common datum joins volumes without artificial gaps. Lower volumes draw
+  // first, and equal levels use the camera depth order. This is architectural
+  // massing, not a structural or physically ray-traced model.
+  const p=b.studioParts.slice().sort((a,c)=>a.z-c.z||depth(a.u+a.w/2,a.v+a.h/2)-depth(c.u+c.w/2,c.v+c.h/2));
+  for(const v of p)studioVolume({...v,z:b.z+v.z,entrance:v.id==='base'});
  }
  function building(b){if(b.type==='studio'){studioBuilding(b);return;}let {u,v,w,h,z,f}=b;const origin=[u,v,z],tx=q=>origin[0]+(q-origin[0])*f,ty=q=>origin[1]+(q-origin[1])*f,tz=q=>origin[2]+(q-origin[2])*f;w/=f;h/=f;const P=(u,v,z)=>physicalProject(tx(u),ty(v),tz(z));const roof=c('#f0ede1','#a9b4bb'),front=c('#b9af98','#65747d'),side=c('#d2c7ae','#7b8890'),wood=c('#ae916d','#756c62'),glass=c('#718f8a','#526d78'),glass2=c('#acb6a6','#d1b47f');
  const box=(u,v,w,h,z,th,top=roof,s1=front,s2=side)=>slab(tx(u),ty(v),w*f,h*f,tz(z),th*f,top,s1,s2);
@@ -122,9 +132,9 @@ function renderer(canvas,world=root.Microhabitat.world){const scale=1/world.cell
  for(const route of H.walkways)path(route.map(([u,v])=>[u+.5,v+.5]),.32);
  for(const st of H.visualStations){let [u,v]=uv(st.k),z=height(u,v)+.025;poly([P(u-.43,v-.43,z),P(u+.43,v-.43,z),P(u+.43,v+.43,z),P(u-.43,v+.43,z)],c('#eae3d0','#a1aaa7'));for(let j=-.3;j<=.3;j+=.2){line([P(u+j,v-.43,z),P(u+j,v+.43,z)],c('#cfc4aa','#79888b'),.65);line([P(u-.43,v+j,z),P(u+.43,v+j,z)],c('#cfc4aa','#79888b'),.65);}}
  for(const t of treeList){shadow(t.u,t.v,t.spread*1.3,height(t.u,t.v));let p=P(t.u,t.v,height(t.u,t.v)),q=[p[0]+t.h*S()*.70,p[1]+t.h*S()*.33];line([p,q],'rgba(78,68,43,.13)',1.3*zoom);oval(q,t.spread*S()*.85,t.spread*S()*.33,'rgba(74,69,45,.08)');}
- for(const b of H.buildings){let u=b.x+b.w/2,v=b.y+b.h/2,z=height(u,v);shadow(u,v,1.7,z);let q=[P(b.x,b.y,z),P(b.x+b.w,b.y,z),P(b.x+b.w,b.y+b.h,z),P(b.x,b.y+b.h,z)];let shift=S()*(b.type==='observatory'?1.10:.65),pts=q.map(p=>[p[0]+shift,p[1]+shift*.4]);poly(pts,'rgba(73,65,46,.16)');}
+ for(const b of footprints){let u=b.x+b.w/2,v=b.y+b.h/2,z=height(u,v);shadow(u,v,1.7,z);let q=[P(b.x,b.y,z),P(b.x+b.w,b.y,z),P(b.x+b.w,b.y+b.h,z),P(b.x,b.y+b.h,z)];let shift=S()*(b.type==='observatory'?1.10:.65),pts=q.map(p=>[p[0]+shift,p[1]+shift*.4]);poly(pts,'rgba(73,65,46,.16)');}
  // low groundcover, organic clusters along edges, no giant cartoon trees
- for(let i=0;i<340*density;i++){let u=rnd(i,71)*(extent-1)+.5,v=rnd(i,72)*(extent-1)+.5;if(H.nearPath(u,v,.22)||Math.abs(u-H.river(v))<H.riverWidth+.13||H.buildings.some(b=>u>b.x-.1&&u<b.x+b.w+.1&&v>b.y-.1&&v<b.y+b.h+.1)||H.bridges.some(y=>Math.abs(v-y-.5)<.35))continue;if(rnd(i,73)>.55)continue;let p=P(u,v,height(u,v)+.01),r=(.035+rnd(i,74)*.045)*S();oval(p,r*1.2,r*.7,c('#b3b69a','#718b80'));oval([p[0]-r*.3,p[1]-r*.45],r*.42,r*.40,c('#d2cdb0','#a1a899'));}
+ for(let i=0;i<340*density;i++){let u=rnd(i,71)*(extent-1)+.5,v=rnd(i,72)*(extent-1)+.5;if(H.nearPath(u,v,.22)||Math.abs(u-H.river(v))<H.riverWidth+.13||footprints.some(b=>u>b.x-.1&&u<b.x+b.w+.1&&v>b.y-.1&&v<b.y+b.h+.1)||H.bridges.some(y=>Math.abs(v-y-.5)<.35))continue;if(rnd(i,73)>.55)continue;let p=P(u,v,height(u,v)+.01),r=(.035+rnd(i,74)*.045)*S();oval(p,r*1.2,r*.7,c('#b3b69a','#718b80'));oval([p[0]-r*.3,p[1]-r*.45],r*.42,r*.40,c('#d2cdb0','#a1a899'));}
  x=ctx;}
  function objectSprites(){objects=[];bridgeSurfaces=[];let drawFns=[];for(const t of treeList)drawFns.push({u:t.u,v:t.v,fn:()=>tree(t),range:2.2,tree:t});for(const b of H.buildings){const frame=buildingFrame(b),{u,v,w,h,f}=frame;drawFns.push({u:u+w/2,v:v+h/2,fn:()=>building(frame),range:b.type==='studio'?Math.max(4.2,(w+h)*.75+b.studioHeight*1.25):4.2*Math.max(f,1)});}
  for(const b of bridgeGeometry)drawFns.push({u:b.u+b.w/2,v:b.v+b.h/2,range:Math.max(4.7,b.w*.8+1),surface:true,fn:()=>bridgeSprite(b)});
@@ -143,7 +153,7 @@ function renderer(canvas,world=root.Microhabitat.world){const scale=1/world.cell
  // subtle edge haze; the geometry stays sharp.
  let haze=x.createLinearGradient(0,0,0,HT*.5);haze.addColorStop(0,'rgba(241,239,226,.12)');haze.addColorStop(1,'rgba(241,239,226,0)');x.fillStyle=haze;x.fillRect(0,0,W,HT*.5);
  }
- return {draw,view:()=>({angle,zoom,panX,panY}),setView(v){angle=((v.angle%4)+4)%4;zoom=clamp(v.zoom,.65,2.6/fit);panX=clamp(v.panX,-W,W);panY=clamp(v.panY,-HT,HT);},rotate(d){angle=(angle+d+4)%4;},zoom(d){zoom=clamp(zoom*d,.65,2.6/fit);},pan(dx,dy){panX=clamp(panX+dx,-W,W);panY=clamp(panY+dy,-HT,HT);},reset(){angle=0;zoom=.91;panX=0;panY=10;},pick(px,py){let best=Infinity,id=-1;for(const h of hits){let d=Math.hypot(px-h.p[0],py-h.p[1]+S()*.13);if(d<best){best=d;id=h.i;}}return best<Math.max(20,S()*.45)?id:-1;},projection:(u,v,z)=>P(u/scale,v/scale,z),groundPoint(px,py){
+ return {draw,view:()=>({angle,zoom,panX,panY}),setView(v){angle=((v.angle%4)+4)%4;zoom=clamp(v.zoom,.65,2.6/fit);panX=clamp(v.panX,-W,W);panY=clamp(v.panY,-HT,HT);},rotate(d){angle=(angle+d+4)%4;},zoom(d){zoom=clamp(zoom*d,.65,2.6/fit);},pan(dx,dy){panX=clamp(panX+dx,-W,W);panY=clamp(panY+dy,-HT,HT);},reset(){angle=0;zoom=.91;panX=0;panY=10;},pick(px,py){let best=Infinity,id=-1;for(const h of hits){let d=Math.hypot(px-h.p[0],py-h.p[1]+S()*.13);if(d<best){best=d;id=h.i;}}return best<Math.max(20,S()*.45)?id:-1;},projection:(u,v,z)=>P(u/scale,v/scale,z),groundHeight:(u,v)=>height(u/scale,v/scale),groundPoint(px,py){
   const [ox,oy]=P(0,0),[ax,ay]=P(1/scale,0),[bx,by]=P(0,1/scale),a=ax-ox,b=bx-ox,c=ay-oy,d=by-oy,det=a*d-b*c;
   return [((px-ox)*d-(py-oy)*b)/det,((py-oy)*a-(px-ox)*c)/det];
  },surfaceAt:(u,v)=>surfaceAt(u/scale,v/scale)};

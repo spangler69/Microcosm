@@ -16,7 +16,7 @@ The six-question visual brief produced the following design preferences, capture
 | Milestone | Deliverable |
 |---|---|
 | 0.12a | Town editor: building functions, place/move/rotate/duplicate/remove, dimensions and height, separate validated draft, save/import/export, perspective and plan. |
-| 0.12b | Modular rectangular building construction; attach and stack editable volumes, save reusable designs. |
+| 0.12b | Modular rectangular building construction; attach and stack editable volumes, save reusable designs. Implemented in schema v2; v1 drafts migrate automatically. |
 | 0.12c | Scandinavian, Modernist, Japanese minimalist, Historic European, Brutalist, and Organic/ecological style systems with material and shade palettes; keep style distinct from geometry and function. |
 | 0.13 | Landscape studio: trees, flowers, vegetation, paths, outdoor furniture and public spaces. |
 | 0.14 | Living town: expand actual inhabitants' activities and connect custom building functions to validated simulation services. |
@@ -29,3 +29,5 @@ Architecture, physical collision, visual style and service behavior remain indep
 - The editor starts with a preset copy, and Clear all gives an empty building site with the existing paths/river/courts retained. All draft changes are undoable within the session.
 - Protected terrain constraints deliberately preserve the existing path network and starting places. Editing these belongs to 0.13; converting draft architecture to live service locations belongs to later integration.
 - The original live Habitat renderer and neutral Studio massing are shared; no alternate guest execution engine is introduced.
+
+- M0.12b: each building is a base plus up to seven editable rectangles, with local cell offsets and quarter-unit elevation. Side/roof contact, no volume intersection, exact projected site protection and simple roof support are required. Save reusable geometry separately from placement and copy it independently. This is conceptual massing rather than structural analysis; material and style data are reserved for M0.12c.
