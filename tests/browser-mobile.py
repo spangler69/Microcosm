@@ -30,7 +30,7 @@ try:
   assert studio.locator('#height').input_value()=='4';assert 'Courtyard apartments' in studio.locator('#buildingList').inner_text()
   studio.locator('#plan').click()
   # Find a valid duplicate location using the same checked model, then actually tap the plan.
-  cell=studio.evaluate('''()=>{const d=JSON.parse(localStorage.getItem('microcosm-studio-draft-v1')),id=d.buildings.at(-1).id;for(let y=1;y<31;y++)for(let x=1;x<31;x++)try{MicroStudio.place(d,'duplicate',{id,x,y});return [x,y];}catch(_){}throw Error('no duplicate position');}''')
+  cell=studio.evaluate('''()=>{const d=JSON.parse(localStorage.getItem('microcosm-studio-draft-v3')),id=d.buildings.at(-1).id;for(let y=1;y<31;y++)for(let x=1;x<31;x++)try{MicroStudio.place(d,'duplicate',{id,x,y});return [x,y];}catch(_){}throw Error('no duplicate position');}''')
   studio.locator('#duplicate').click()
   stage=studio.locator('#overlay');stage.scroll_into_view_if_needed();bounds=stage.bounding_box();n=880*.88/32
   stage.tap(position={'x':((1400-32*n)/2+(cell[0]+.5)*n)*bounds['width']/1400,'y':((880-32*n)/2+(cell[1]+.5)*n)*bounds['height']/880})
@@ -60,8 +60,50 @@ try:
   studio.locator('#redo').click();assert studio.locator('#count').inner_text()=='2 / 96'
   studio.locator('#perspective').click();studio.locator('#turnRight').click();studio.locator('#resetCamera').click()
   with studio.expect_download() as modular_download: studio.locator('#export').click()
-  modular=json.loads(Path(modular_download.value.path()).read_text());assert modular['version']==2 and len(modular['templates'])==1 and all(len(b['volumes'])==2 for b in modular['buildings'])
+  modular=json.loads(Path(modular_download.value.path()).read_text());assert modular['version']==3 and len(modular['templates'])==1 and all(len(b['volumes'])==2 for b in modular['buildings'])
   studio.reload();studio.wait_for_function("document.getElementById('count').textContent==='2 / 96'");assert studio.locator('#templateCount').inner_text()=='1 / 32';assert studio.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+  # Upgrade a genuine shape of the previous draft, preserving its backup and templates.
+  v2=json.loads(json.dumps(modular));v2['version']=2
+  for building in v2['buildings']+v2['templates']:
+   for volume in building['volumes']: volume.pop('use')
+  studio.evaluate("""d=>{localStorage.setItem('microcosm-studio-draft-v1',JSON.stringify(d));localStorage.removeItem('microcosm-studio-draft-v3')}""",v2)
+  studio.reload();studio.wait_for_function("document.getElementById('count').textContent==='2 / 96'")
+  migrated=studio.evaluate("JSON.parse(localStorage.getItem('microcosm-studio-draft-v3'))");assert migrated==modular
+  assert studio.evaluate("JSON.parse(localStorage.getItem('microcosm-studio-draft-v1'))")==v2
+  # Exact same-footprint café + apartments, copied upper program, and independent side use.
+  studio.locator('#clear').click();studio.locator('#addType').select_option('cafe');studio.locator('#add').click()
+  studio.locator('#placeX').fill('3');studio.locator('#placeY').fill('3');studio.locator('#placeForm button[type=submit]').click()
+  studio.locator('#addFloor').click();assert studio.locator('#volumeCount').inner_text()=='2 / 8'
+  assert studio.locator('#volumeW').input_value()=='2' and studio.locator('#volumeD').input_value()=='2'
+  studio.locator('#volumeUse').select_option('apartment');studio.locator('#volumeName').fill('Apartments');studio.locator('#volumeForm button[type=submit]').click()
+  assert studio.locator('#inspectorStatus').inner_text()=='Mixed use'
+  assert 'Restaurant / café' in studio.locator('#useSummary').inner_text() and 'Apartment' in studio.locator('#useSummary').inner_text()
+  assert 'Apartment' in studio.locator('#volumeList button[data-volume=volume-1]').inner_text()
+  studio.locator('#addFloor').click();assert studio.locator('#volumeCount').inner_text()=='3 / 8'
+  assert studio.locator('#volumeUse').input_value()=='apartment'
+  studio.locator('#volumeList button[data-volume=base]').click();studio.locator('#addWing').click();studio.locator('#volumeUse').select_option('store');studio.locator('#volumeForm button[type=submit]').click()
+  assert 'Store' in studio.locator('#useSummary').inner_text()
+  studio.locator('#perspective').click()
+  studio.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+  before_map=studio.locator('#model').evaluate('(c)=>c.toDataURL()')
+  studio.locator('#useMap').click();assert studio.locator('#useLegend').is_visible()
+  assert 'Residential' in studio.locator('#useLegend').inner_text() and 'Retail & hospitality' in studio.locator('#useLegend').inner_text()
+  studio.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+  assert studio.locator('#model').evaluate('(c)=>c.toDataURL()')!=before_map
+  studio.locator('#plan').click();assert 'uppermost visible volume' in studio.locator('#useLegend').inner_text()
+  studio.locator('#perspective').click();studio.locator('#useMap').click();assert not studio.locator('#useLegend').is_visible()
+  studio.locator('#templateName').fill('Café apartments');studio.locator('#saveTemplateForm button').click();studio.locator('#autoAdd').click();assert studio.locator('#count').inner_text()=='2 / 96'
+  studio.locator('#undo').click();assert studio.locator('#count').inner_text()=='1 / 96'
+  studio.locator('#redo').click();assert studio.locator('#count').inner_text()=='2 / 96'
+  with studio.expect_download() as mixed_download: studio.locator('#export').click()
+  mixed=json.loads(Path(mixed_download.value.path()).read_text());assert mixed['version']==3
+  for building in mixed['buildings']:
+   assert building['type']=='cafe' and [v['use'] for v in building['volumes']]==['apartment','apartment','store']
+  assert [v['use'] for v in mixed['templates'][-1]['volumes']]==['apartment','apartment','store']
+  studio.reload();studio.wait_for_function("document.getElementById('count').textContent==='2 / 96'");assert studio.locator('#templateCount').inner_text()=='2 / 32';assert studio.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+  studio.locator('#file').set_input_files(str(mixed_download.value.path()));studio.wait_for_function("document.getElementById('count').textContent==='2 / 96'")
+  studio.locator('#buildingList button').first.click();assert studio.locator('#inspectorStatus').inner_text()=='Mixed use'
+  print('PASS mobile mixed-use full floors and side volumes, inherited/explicit functions, color-coded map, reuse, v2 migration and round-trip',flush=True)
   studio.locator('#file').set_input_files(old_export);studio.wait_for_function("document.getElementById('count').textContent==='7 / 96'")
   print('PASS mobile modular volumes, roof attachment, precision editing, reusable designs, undo/redo, export and reload',flush=True)
   studio.screenshot(path='/tmp/microcosm-studio-mobile.png');studio.close();print('PASS mobile Studio: editable height/function, real plan touch placement, history, camera, export/import and local restore',flush=True)

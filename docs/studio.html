@@ -6,7 +6,7 @@
 <link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./studio.css">
 <script defer src="./world.js"></script><script defer src="./habitat-renderer.js"></script><script defer src="./studio-model.js"></script><script defer src="./studio-editor.js"></script>
 </head><body><main>
-<header class="pagehead"><div><p class="kicker">Microcosm Studio / M0.12b</p><h1>Town editor</h1><p class="intro">Shape a small town in a paused architectural model.</p></div><nav aria-label="Project"><a id="habitat" href="./index.html#expanded">Living Habitat ↗</a><a href="./studio-design-brief.html">Design brief ↗</a><a id="plans" href="./world-plans.html#expanded">World plans ↗</a></nav></header>
+<header class="pagehead"><div><p class="kicker">Microcosm Studio / M0.12b.1</p><h1>Town editor</h1><p class="intro">Shape a small town in a paused architectural model.</p></div><nav aria-label="Project"><a id="habitat" href="./index.html#expanded">Living Habitat ↗</a><a href="./studio-design-brief.html">Design brief ↗</a><a id="plans" href="./world-plans.html#expanded">World plans ↗</a></nav></header>
 <div class="sitebar" aria-label="Site and document">
  <label>Site <select id="preset"><option value="expanded">Expanded river campus · 32 × 32</option><option value="campus">Fine-grid campus · 32 × 32</option><option value="original">River habitat · 16 × 16</option><option value="mirrored">Mirrored habitat · 16 × 16</option></select></label>
  <label>Extent <select id="extent"><option value="16">16 × 16 units</option><option value="24">24 × 24 units</option><option value="32">32 × 32 units</option></select></label>
@@ -15,9 +15,10 @@
 </div>
 <div class="workspace">
  <section class="model-panel" aria-label="Town model">
-  <div class="modelbar"><div class="view-toggle" role="group" aria-label="Model view"><button id="perspective" type="button" aria-pressed="true">Perspective</button><button id="plan" type="button" aria-pressed="false">Plan</button></div><div class="actions camera" aria-label="Camera controls"><button id="turnLeft" title="Rotate camera left" aria-label="Rotate camera left" type="button">↶</button><button id="turnRight" title="Rotate camera right" aria-label="Rotate camera right" type="button">↷</button><button id="zoomOut" type="button" aria-label="Zoom out">−</button><button id="zoomIn" type="button" aria-label="Zoom in">+</button><button id="resetCamera" type="button">Fit</button></div></div>
+  <div class="modelbar"><div class="view-toggle" role="group" aria-label="Model view"><button id="perspective" type="button" aria-pressed="true">Perspective</button><button id="plan" type="button" aria-pressed="false">Plan</button><button id="useMap" type="button" aria-pressed="false" title="Color building volumes by function">Use map</button></div><div class="actions camera" aria-label="Camera controls"><button id="turnLeft" title="Rotate camera left" aria-label="Rotate camera left" type="button">↶</button><button id="turnRight" title="Rotate camera right" aria-label="Rotate camera right" type="button">↷</button><button id="zoomOut" type="button" aria-label="Zoom out">−</button><button id="zoomIn" type="button" aria-label="Zoom in">+</button><button id="resetCamera" type="button">Fit</button></div></div>
   <div class="stage" id="stage"><canvas id="model" width="1400" height="880" aria-label="Architectural town model"></canvas><canvas id="overlay" width="1400" height="880" tabindex="0" aria-label="Select buildings or tap to place; drag to pan. Use the position controls for keyboard placement."></canvas><span class="mode-label" id="modeLabel">Select a building</span></div>
   <div class="model-info"><div id="stats"></div><div class="legend"><span><i class="swatch outline"></i>Selected</span><span><i class="swatch available"></i>Valid placement</span><span><i class="swatch blocked"></i>Blocked</span></div></div>
+  <div id="useLegend" class="use-legend" aria-label="Volume function colors" hidden></div>
   <div class="canvas-note">Tap a building to select it. Drag to pan, use +/− to zoom, or switch to Plan for precise grid placement.</div>
   <div class="statusbar" id="status" role="status" aria-live="polite">Design ready.</div>
  </section>
@@ -33,7 +34,7 @@
    <p id="emptySelection" class="muted">Select a building in the model or building list.</p>
    <form id="editForm" hidden>
     <label>Name <input id="name" maxlength="64" required></label>
-    <label>Function <select id="type"></select></label>
+    <label>Base / default function <select id="type"></select></label><div id="useSummary" class="muted"></div>
     <div class="fields two"><label>Base width (cells)<input id="width" type="number" min="1" max="8" step="1" required></label><label>Base depth (cells)<input id="depth" type="number" min="1" max="8" step="1" required></label></div>
     <div class="fields two"><label>Base height (units)<input id="height" type="number" min=".5" max="6" step=".25" required></label><label>Entrance direction<select id="orientation"><option value="0">South</option><option value="90">East</option><option value="180">North</option><option value="270">West</option></select></label></div>
     <div class="fields two"><label>Grid X<input id="x" type="number" min="1" max="30" step="1" required></label><label>Grid Y<input id="y" type="number" min="1" max="30" step="1" required></label></div>
@@ -44,10 +45,11 @@
   <section class="panel" id="volumePanel" hidden>
    <div class="section-heading"><h2>Building volumes</h2><span id="volumeCount" class="muted"></span></div>
    <div id="volumeList" class="building-list" aria-label="Volumes in selected building"></div>
-   <div class="actions"><button id="addWing" type="button">+ Side volume</button><button id="addUpper" type="button">+ Upper volume</button></div>
-   <p id="baseNote" class="muted">Edit the base rectangle in the building inspector. Add a side or upper volume to the selected rectangle.</p>
+   <div class="actions"><button id="addWing" type="button">+ Side volume</button><button id="addUpper" type="button">+ Upper volume</button><button id="addFloor" type="button">+ Full upper floor</button></div>
+   <p id="baseNote" class="muted">Edit the base function in the building inspector. Use the full upper floor to stack another use on the same footprint.</p>
    <form id="volumeForm" hidden>
     <label>Volume name<input id="volumeName" maxlength="64" required></label>
+    <label>Volume function <select id="volumeUse"><option value="">Inherit base / default</option></select></label>
     <div class="fields two"><label>Offset X (cells)<input id="volumeDX" type="number" min="-12" max="12" step="1" required></label><label>Offset Y (cells)<input id="volumeDY" type="number" min="-12" max="12" step="1" required></label></div>
     <div class="fields two"><label>Width (cells)<input id="volumeW" type="number" min="1" max="8" step="1" required></label><label>Depth (cells)<input id="volumeD" type="number" min="1" max="8" step="1" required></label></div>
     <div class="fields two"><label>Elevation (units)<input id="volumeZ" type="number" min="0" max="11.5" step=".25" required></label><label>Height (units)<input id="volumeHeight" type="number" min=".5" max="6" step=".25" required></label></div>
@@ -65,5 +67,5 @@
  </aside>
 </div>
 
-<footer><p><strong>Design draft only.</strong> Paths, water, activity courts and inhabitant starts are protected. Building functions are design labels for now, not new running services. The original living Habitat remains unchanged. Designs are saved locally in this browser and can be exported as JSON.</p><p>Dimensions use relative world units, not metres. Volumes are conceptual masses, not structural calculations. Style palettes, landscape design and new inhabitant activities follow in later milestones.</p></footer>
+<footer><p><strong>Design draft only.</strong> Paths, water, activity courts and inhabitant starts are protected. Each volume may have a different function. Functions describe design intent for now, not running services. The original living Habitat remains unchanged. Designs are saved locally in this browser and can be exported as JSON.</p><p>Dimensions use relative world units, not metres. Volumes are conceptual masses, not structural calculations. Style palettes, landscape design and new inhabitant activities follow in later milestones.</p></footer>
 </main></body></html>

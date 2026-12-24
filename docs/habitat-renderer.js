@@ -79,7 +79,13 @@ function renderer(canvas,world=root.Microhabitat.world){const scale=1/world.cell
  // Neutral architectural massing for Studio. The legacy building illustrations below are unchanged.
  function studioVolume(b){
   const {u,v,w,h,z,studioHeight:hh,orientation=0}=b,top=z+hh;
-  const roof=c('#eeeae0','#b3bfc1'),wall=c('#c6bba5','#6b7a80'),wall2=c('#dcd2bd','#819095'),glass=c('#718c88','#586e7c'),trim=c('#e6e1d2','#a5afb2');
+  const tint=b.studioUseColor;
+  // The optional program map tints the existing mass; normal architectural
+  // materials are unchanged. Studio only, never the living Habitat.
+  const roof=tint?mix(tint,'#ffffff',.20):c('#eeeae0','#b3bfc1');
+  const wall=tint?mix(tint,'#384b4c',.20):c('#c6bba5','#6b7a80');
+  const wall2=tint?mix(tint,'#ffffff',.08):c('#dcd2bd','#819095');
+  const glass=c('#718c88','#586e7c'),trim=c('#e6e1d2','#a5afb2');
   slab(u,v,w,h,top,hh,roof,wall,wall2);
   // Only paint the two camera-facing walls, never a facade through a solid roof.
   const visibleX=depth(u+w,v+h/2)>depth(u,v+h/2),visibleY=depth(u+w/2,v+h)>depth(u+w/2,v);
