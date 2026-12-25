@@ -79,26 +79,82 @@ function renderer(canvas,world=root.Microhabitat.world){const scale=1/world.cell
  // Neutral architectural massing for Studio. The legacy building illustrations below are unchanged.
  function studioVolume(b){
   const {u,v,w,h,z,studioHeight:hh,orientation=0}=b,top=z+hh;
-  const tint=b.studioUseColor;
-  // The optional program map tints the existing mass; normal architectural
-  // materials are unchanged. Studio only, never the living Habitat.
-  const roof=tint?mix(tint,'#ffffff',.20):c('#eeeae0','#b3bfc1');
-  const wall=tint?mix(tint,'#384b4c',.20):c('#c6bba5','#6b7a80');
-  const wall2=tint?mix(tint,'#ffffff',.08):c('#dcd2bd','#819095');
-  const glass=c('#718c88','#586e7c'),trim=c('#e6e1d2','#a5afb2');
+  const tint=b.studioUseColor,a=b.studioArchitecture,style=a?.style??'neutral',styled=style!=='neutral';
+  const wallBase=styled?a.facade.color:'#dcd2bd',roofBase=styled?a.roof.color:'#eeeae0',accent=styled?a.accent.color:'#e6e1d2';
+  // Use-map colors are an analytical layer, not saved material changes.
+  const roof=tint?mix(tint,'#ffffff',.20):styled?roofBase:c('#eeeae0','#b3bfc1');
+  const wall=tint?mix(tint,'#384b4c',.20):styled?mix(wallBase,'#384b4c',.20):c('#c6bba5','#6b7a80');
+  const wall2=tint?mix(tint,'#ffffff',.08):styled?mix(wallBase,'#ffffff',.06):c('#dcd2bd','#819095');
+  const glass=styled?mix(a.facade.material==='glass'?wallBase:'#648984','#243d49',.22):c('#718c88','#586e7c');
+  const trim=tint?mix(tint,'#ffffff',.35):styled?accent:c('#e6e1d2','#a5afb2');
   slab(u,v,w,h,top,hh,roof,wall,wall2);
+  // Roof ornament is kept in the existing envelope so no unsupported mass is
+  // introduced. Keep the entire neutral rendering path intact for migrated work.
+  if(styled){
+   const R=(q,r)=>physicalProject(u+q,v+r,top+.003),edge=mix(roof,'#263d3b',.22),light=mix(roof,'#ffffff',.28);
+   const inset=Math.min(.09,w*.10,h*.10),roofRect=(x,y,ww,dd,color,outline=null)=>poly([R(x,y),R(x+ww,y),R(x+ww,y+dd),R(x,y+dd)],color,outline,.6*zoom);
+   if(a.roof.material==='green'){
+    for(let i=0;i<Math.min(10,Math.ceil(w*4));i++)for(let j=0;j<Math.min(10,Math.ceil(h*4));j++){
+     const nx=Math.min(10,Math.ceil(w*4)),ny=Math.min(10,Math.ceil(h*4)),dx=(w-2*inset)/nx,dy=(h-2*inset)/ny;
+     roofRect(inset+i*dx,inset+j*dy,dx*.92,dy*.9,mix(roof,(i*13+j*7)%3===0?'#f1e6b9':'#35594a',.12+((i+j)%3)*.07));
+    }
+   }else if(['metal','slate','tile','copper'].includes(a.roof.material)){
+    const nx=Math.max(2,Math.min(18,Math.round(w/.19)));for(let i=1;i<nx;i++)line([R(w*i/nx,inset),R(w*i/nx,h-inset)],edge,Math.max(.35,.65*zoom));
+    if(a.roof.material==='tile'||a.roof.material==='slate')for(let j=1;j<Math.min(14,Math.ceil(h/.19));j++){const q=h*j/Math.min(14,Math.ceil(h/.19));line([R(inset,q),R(w-inset,q)],light,.5*zoom);}
+   }else{
+    roofRect(inset,inset,w-2*inset,h-2*inset,mix(roof,'#ffffff',.06),edge);
+    if(style==='brutalist')for(let j=1;j<Math.min(8,Math.ceil(h/.6));j++){const q=h*j/Math.min(8,Math.ceil(h/.6));line([R(inset,q),R(w-inset,q)],edge,.6*zoom);}
+   }
+   line([R(inset,inset),R(w-inset,inset),R(w-inset,h-inset),R(inset,h-inset),R(inset,inset)],trim,Math.max(.6,1.1*zoom));
+  }
   // Only paint the two camera-facing walls, never a facade through a solid roof.
   const visibleX=depth(u+w,v+h/2)>depth(u,v+h/2),visibleY=depth(u+w/2,v+h)>depth(u+w/2,v);
   const faces=[{length:h,side:visibleX?1:3,project:(q,t)=>physicalProject(visibleX?u+w:u,v+q,t)},
                {length:w,side:visibleY?0:2,project:(q,t)=>physicalProject(u+q,visibleY?v+h:v,t)}];
   const floors=Math.max(1,Math.round(hh/.66)),floorHeight=hh/floors;
   for(const face of faces){
-   const columns=Math.max(1,Math.min(12,Math.round(face.length/.48))),step=face.length/columns;
-   for(let k=0;k<floors;k++)for(let j=0;j<columns;j++){
-    const left=j*step+step*.23,right=(j+1)*step-step*.23,bottom=z+k*floorHeight+floorHeight*.26,up=z+k*floorHeight+floorHeight*.76;
-    poly([face.project(left,bottom),face.project(right,bottom),face.project(right,up),face.project(left,up)],glass,trim,Math.max(.35,.48*zoom));
+   const F=face.project,L=face.length,fc=face.side===1||face.side===3?wall:wall2,texture=mix(fc,'#344642',.22),pale=mix(fc,'#ffffff',.24);
+   const quad=(l,r,lo,hi,color,stroke=null,lw=.6*zoom)=>poly([F(l,lo),F(r,lo),F(r,hi),F(l,hi)],color,stroke,lw);
+   // Material joints are drawn on the facade plane, underneath openings.
+   if(styled){
+    const mat=a.facade.material;
+    if(['timber','darkTimber','bamboo'].includes(mat)){
+     const n=Math.max(2,Math.min(24,Math.round(L/(mat==='bamboo'?.12:.16))));
+     for(let i=1;i<n;i++)line([F(L*i/n,z),F(L*i/n,top)],texture,Math.max(.35,.58*zoom));
+    }else if(['brick','stone'].includes(mat)){
+     const rows=Math.max(2,Math.min(24,Math.round(hh/(mat==='brick'?.12:.23)))),cols=Math.max(2,Math.min(20,Math.round(L/(mat==='brick'?.25:.40))));
+     for(let k=1;k<rows;k++)line([F(0,z+hh*k/rows),F(L,z+hh*k/rows)],pale,.5*zoom);
+     for(let k=0;k<rows;k++)for(let j=1;j<cols;j++){const q=(j+(k%2)*.5)*L/cols;if(q<L)line([F(q,z+k*hh/rows),F(q,z+(k+1)*hh/rows)],pale,.42*zoom);}
+    }else if(mat==='concrete'){
+     const n=Math.max(2,Math.min(10,Math.ceil(L/.65)));for(let i=1;i<n;i++)line([F(L*i/n,z),F(L*i/n,top)],texture,.7*zoom);
+     for(let i=1;i<floors;i++)line([F(0,z+i*floorHeight),F(L,z+i*floorHeight)],texture,.7*zoom);
+    }
+    if(style==='japanese'||style==='historic'||style==='brutalist')quad(0,L,top-Math.min(hh*.12,.11),top,trim);
+    if(style==='modernist')for(let k=0;k<floors;k++){const hi=z+(k+1)*floorHeight;quad(0,L,hi-floorHeight*.13,hi,trim);}
    }
-   if(b.entrance!==false&&face.side===orientation/90){const mid=face.length*.5,half=Math.min(.21,face.length*.22);poly([face.project(mid-half,z+.015),face.project(mid+half,z+.015),face.project(mid+half,z+Math.min(.44,hh*.78)),face.project(mid-half,z+Math.min(.44,hh*.78))],c('#526b65','#415462'),trim,.6*zoom);}
+   const spacing=style==='modernist'?.60:style==='japanese'?.75:style==='brutalist'?.62:style==='historic'?.52:style==='organic'?.60:.48;
+   const columns=Math.max(1,Math.min(12,Math.round(L/spacing))),step=L/columns;
+   for(let k=0;k<floors;k++)for(let j=0;j<columns;j++){
+    const level=z+k*floorHeight,margin=style==='modernist'?.055:style==='japanese'?.10:style==='brutalist'?.32:style==='historic'?.22:style==='scandinavian'?.22:style==='organic'?.13:.23;
+    const left=(j+margin)*step,right=(j+1-margin)*step,bottom=level+floorHeight*(style==='scandinavian'?.16:style==='japanese'?.12:.26),up=level+floorHeight*(style==='historic'?.87:style==='organic'?.83:style==='scandinavian'?.87:style==='brutalist'?.83:.76);
+    if(style==='historic'){
+     const rise=(up-bottom)*.32,mid=(left+right)/2,rad=(right-left)/2,pts=[F(left,bottom),F(right,bottom),F(right,up-rise)];
+     for(let t=0;t<=8;t++){const theta=Math.PI*t/8;pts.push(F(mid+rad*Math.cos(theta),up-rise+rise*Math.sin(theta)));}
+     pts.push(F(left,bottom));poly(pts,glass,trim,Math.max(.45,.8*zoom));
+     quad(Math.max(0,left-step*.06),Math.min(L,right+step*.06),bottom-floorHeight*.05,bottom,trim);
+     quad(mid-step*.017,mid+step*.017,bottom,up-rise*.55,trim);
+    }else if(style==='organic'){
+     const dx=(right-left)*.15,dy=(up-bottom)*.18;poly([F(left+dx,bottom),F(right-dx,bottom),F(right,bottom+dy),F(right,up-dy),F(right-dx,up),F(left+dx,up),F(left,up-dy),F(left,bottom+dy)],glass,trim,.75*zoom);
+    }else{
+     if(style==='brutalist')quad(Math.max(0,left-step*.07),Math.min(L,right+step*.07),bottom-floorHeight*.06,up+floorHeight*.035,texture);
+     quad(left,right,bottom,up,glass,trim,Math.max(.35,(styled?.7:.48)*zoom));
+     if(style==='japanese'){
+      for(let t=1;t<=2;t++)line([F(left+(right-left)*t/3,bottom),F(left+(right-left)*t/3,up)],trim,.65*zoom);
+      line([F(left,(bottom+up)/2),F(right,(bottom+up)/2)],trim,.65*zoom);
+     }else if(style==='modernist'||style==='scandinavian')line([F((left+right)/2,bottom),F((left+right)/2,up)],trim,.55*zoom);
+    }
+   }
+   if(b.entrance!==false&&face.side===orientation/90){const mid=face.length*.5,half=Math.min(.21,face.length*.22);poly([face.project(mid-half,z+.015),face.project(mid+half,z+.015),face.project(mid+half,z+Math.min(.44,hh*.78)),face.project(mid-half,z+Math.min(.44,hh*.78))],styled?mix(glass,'#253b39',.25):c('#526b65','#415462'),trim,.6*zoom);}
   }
   line([physicalProject(u,v,top+.002),physicalProject(u+w,v,top+.002),physicalProject(u+w,v+h,top+.002),physicalProject(u,v+h,top+.002),physicalProject(u,v,top+.002)],trim,.9*zoom);
  }

@@ -26,11 +26,11 @@ const other=d.buildings[0];bad({x:other.x,y:other.y,w:1,d:1},/overlap/);
 const river=w.xy(Array.from({length:w.area},(_,i)=>i).find(k=>{const [x,y]=w.xy(k);return y>0&&y<w.height-1&&w.water(x,y);}));bad({x:river[0],y:river[1],w:1,d:1},/river/);
 const reserved=S.reserved(w),freePath=[...reserved.paths].find(k=>!w.water(...w.xy(k)));const [px,py]=w.xy(freePath);bad({x:px,y:py,w:1,d:1},/path|bridge/);
 const baseCopy=S.clear(d);const site=[...reserved.services].find(k=>!reserved.paths.has(k));if(site!==undefined){const [x,y]=w.xy(site);assert.throws(()=>S.place(baseCopy,'add',{x,y,type:'house'}),/activity court|path|river/);}
-assert.throws(()=>S.normalize({...d,version:4}),/supported/);assert.throws(()=>S.normalize({...d,preset:'toString'}),/Unknown/);assert.throws(()=>S.normalize({...d,extent:100}),/Unknown/);
+assert.throws(()=>S.normalize({...d,version:5}),/supported/);assert.throws(()=>S.normalize({...d,preset:'toString'}),/Unknown/);assert.throws(()=>S.normalize({...d,extent:100}),/Unknown/);
 assert.deepEqual(signatures,Object.fromEntries(Object.entries(W.presets).map(([k,v])=>[k,W.compile(v).signature])));
 console.log('PASS rejected invalid or conflicting edits; baseline manifests unchanged');
 // M0.12b: migrate version 1, retain complete geometry and validate whole compositions.
-const legacy=JSON.parse(JSON.stringify(d));legacy.version=1;delete legacy.templates;for(const b of legacy.buildings)delete b.volumes;
+const legacy=JSON.parse(JSON.stringify(d));legacy.version=1;delete legacy.templates;for(const b of legacy.buildings){delete b.volumes;delete b.architecture;}
 assert.deepEqual(S.normalize(legacy),d);
 const bare=S.initial('expanded',32,true),placed=S.place(bare,'add',{x:3,y:3,type:'house'}),cid=placed.selected;
 const wing=S.addVolume(placed.draft,cid,'wing'),upper=S.addVolume(wing.draft,cid,'upper','base'),composed=upper.draft,cb=composed.buildings[0];
@@ -56,7 +56,7 @@ assert.throws(()=>S.normalize({...saved.draft,version:1}),/Version 1/);
 console.log('PASS modular massing, exact projected footprint, roof support, collision and connectivity, four rotations, independent reusable templates, history and v1 migration');
 // M0.12b.1: explicit functions are independent of geometry and survive all operations.
 const legacy2=JSON.parse(JSON.stringify(saved.draft));legacy2.version=2;
-for(const b of [...legacy2.buildings,...legacy2.templates])for(const v of b.volumes)delete v.use;
+for(const b of [...legacy2.buildings,...legacy2.templates]){delete b.architecture;for(const v of b.volumes){delete v.use;delete v.architecture;}}
 assert.deepEqual(S.normalize(legacy2),saved.draft);
 const ground=S.replace(placed.draft,cid,{type:'cafe',height:1.25,name:'Market Street'});
 const floor=S.addVolume(ground,cid,'floor','base'),f=floor.draft.buildings[0].volumes[0];
@@ -87,6 +87,35 @@ assert.deepEqual(program.map(v=>v.studioUse),['cafe','apartment','apartment','st
 assert.equal(new Set(program.map(v=>v.studioUseColor)).size,2);assert(neutral.every(v=>v.studioUseColor===null));
 assert.deepEqual(S.view(mixed,true).site(),S.view(mixed).site());assert.deepEqual(S.initial('campus',16,true,mt.draft.templates).templates,mt.draft.templates);
 console.log('PASS v2 migration, mixed-use floors and wings, inherited/explicit program, full-floor footprints, invalid-function rejection, rotation, reuse, movement, undo and independent use visualization');
+// M0.12c: style, material shades and program stay independently configurable.
+const legacy3=JSON.parse(JSON.stringify(mt.draft));legacy3.version=3;
+for(const b of [...legacy3.buildings,...legacy3.templates]){delete b.architecture;for(const v of b.volumes)delete v.architecture;}
+assert.deepEqual(S.normalize(legacy3),mt.draft);
+const six=Object.keys(S.styles).filter(k=>k!=='neutral');assert.equal(six.length,6);
+for(const style of six){const a=S.defaultArchitecture(style);assert.deepEqual(S.normalizeArchitecture(a),a);
+ for(const role of S.roles)for(const mat of S.styles[style][role])for(let n=0;n<3;n++){const edited={...a,[role]:mat+':'+n};assert.deepEqual(S.normalizeArchitecture(edited),edited);assert.match(S.shade(edited[role]).color,/^#[a-f0-9]{6}$/);}
+ const one=S.place(bare,'add',{x:3,y:3,type:'house',style});assert.equal(one.draft.buildings[0].architecture.style,style);
+}
+const historic=S.defaultArchitecture('historic'),scandi={...S.defaultArchitecture('scandinavian'),facade:'timber:2'},modern=S.defaultArchitecture('modernist');
+const styledBase=S.setArchitecture(mixed,cid,'base',historic);assert.deepEqual(S.view(styledBase).site(),S.view(mixed).site());
+assert.deepEqual(S.uses(styledBase.buildings[0]),S.uses(mixed.buildings[0]));
+assert(S.parts(styledBase.buildings[0]).every(v=>S.effectiveArchitecture(styledBase.buildings[0],v).style==='historic'));
+const styled=S.setArchitecture(styledBase,cid,floor.volume,scandi),sb=styled.buildings[0];
+assert.equal(S.effectiveArchitecture(sb,sb.volumes[0]).facade,'timber:2');assert.equal(S.effectiveArchitecture(sb,sb.volumes[1]).style,'historic');
+assert.equal(sb.volumes[0].use,'apartment');
+const changedBase=S.setArchitecture(styled,cid,'base',modern);assert.equal(S.effectiveArchitecture(changedBase.buildings[0],changedBase.buildings[0].volumes[0]).style,'scandinavian');assert.equal(S.effectiveArchitecture(changedBase.buildings[0],changedBase.buildings[0].volumes[1]).style,'modernist');
+const allStyled=S.setArchitecture(styled,cid,'base',modern,true);assert(allStyled.buildings[0].volumes.every(v=>v.architecture===null));
+const inheritedStyle=S.setArchitecture(styled,cid,floor.volume,null);assert.equal(inheritedStyle.buildings[0].volumes[0].architecture,null);
+assert.throws(()=>S.setArchitecture(styled,cid,'base',{...modern,facade:'brick:1'}),/Material is not available/);
+assert.throws(()=>S.setArchitecture(styled,cid,'base',{...modern,roof:'metal:9'}),/Invalid roof/);
+assert.throws(()=>S.setArchitecture(styled,cid,'base',{...modern,style:'__proto__'}),/Unknown architectural style/);
+const archSaved=S.saveTemplate(styled,cid,'Historic café and Scandinavian apartments');const aCopy=find(archSaved.draft,'template:'+archSaved.template);
+assert.deepEqual(aCopy.draft.buildings.at(-1).architecture,historic);assert.deepEqual(aCopy.draft.buildings.at(-1).volumes,sb.volumes);
+assert.deepEqual(S.rotate(styled,cid).buildings[0].volumes.map(v=>v.architecture),sb.volumes.map(v=>v.architecture));
+const arHist=S.history(styledBase);arHist.commit(styled);arHist.undo();assert.deepEqual(arHist.current,styledBase);arHist.redo();assert.deepEqual(arHist.current,styled);
+assert.deepEqual(S.normalize(JSON.parse(JSON.stringify(archSaved.draft))),archSaved.draft);
+const colored=S.view(styled,true).buildings[0].studioParts;assert.equal(colored[1].studioArchitecture.style,'scandinavian');assert(colored[1].studioUseColor);
+console.log('PASS six styles, every permitted material shade, v3 migration, independent per-volume style/use, inheritance, whole-building update, template persistence, rotation and undo');
 // Test the actual shared renderer using a finite-coordinate Canvas oracle.
 const finite=(...args)=>{for(const v of args)if(typeof v==='number')assert(Number.isFinite(v),'non-finite rendering coordinate');};
 const gradient=()=>({addColorStop:finite});let polygons=0;
@@ -103,5 +132,9 @@ for(let a=0;a<4;a++){
 assert(polygons>500);
 const view=renderer.view(),next=context.HabitatRenderer.renderer(canvas(),S.view(tall));next.setView(view);
 assert.deepEqual(Array.from(next.projection(10,10,2)),Array.from(renderer.projection(10,10,2)));
+for(const style of six){
+ const design=S.setArchitecture(mixed,cid,'base',S.defaultArchitecture(style),true),r=context.HabitatRenderer.renderer(canvas(),S.view(design));
+ for(let i=0;i<4;i++){r.draw({people:[]},0,0,-1,0,false,false,{weather:'clear',motion:false});r.rotate(1);}
+}
 const useRenderer=context.HabitatRenderer.renderer(canvas(),S.view(mixed,true));for(let n=0;n<4;n++){useRenderer.draw({people:[]},0,0,-1,0,false,false,{weather:'clear',motion:false});useRenderer.rotate(1);}
 console.log('PASS shared renderer draws tall architectural masses with finite geometry; inverse projection and camera preservation across edits');

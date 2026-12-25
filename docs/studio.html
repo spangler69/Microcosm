@@ -6,7 +6,7 @@
 <link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./studio.css">
 <script defer src="./world.js"></script><script defer src="./habitat-renderer.js"></script><script defer src="./studio-model.js"></script><script defer src="./studio-editor.js"></script>
 </head><body><main>
-<header class="pagehead"><div><p class="kicker">Microcosm Studio / M0.12b.1</p><h1>Town editor</h1><p class="intro">Shape a small town in a paused architectural model.</p></div><nav aria-label="Project"><a id="habitat" href="./index.html#expanded">Living Habitat ↗</a><a href="./studio-design-brief.html">Design brief ↗</a><a id="plans" href="./world-plans.html#expanded">World plans ↗</a></nav></header>
+<header class="pagehead"><div><p class="kicker">Microcosm Studio / M0.12c</p><h1>Town editor</h1><p class="intro">Shape a small town in a paused architectural model.</p></div><nav aria-label="Project"><a id="habitat" href="./index.html#expanded">Living Habitat ↗</a><a href="./studio-design-brief.html">Design brief ↗</a><a id="plans" href="./world-plans.html#expanded">World plans ↗</a></nav></header>
 <div class="sitebar" aria-label="Site and document">
  <label>Site <select id="preset"><option value="expanded">Expanded river campus · 32 × 32</option><option value="campus">Fine-grid campus · 32 × 32</option><option value="original">River habitat · 16 × 16</option><option value="mirrored">Mirrored habitat · 16 × 16</option></select></label>
  <label>Extent <select id="extent"><option value="16">16 × 16 units</option><option value="24">24 × 24 units</option><option value="32">32 × 32 units</option></select></label>
@@ -24,7 +24,7 @@
  </section>
  <aside class="tools" aria-label="Design controls">
   <section class="panel add-panel"><div class="section-heading"><h2>Add a building</h2><span id="count"></span></div>
-   <label>Building type or saved design <select id="addType"></select></label>
+   <label>Building type or saved design <select id="addType"></select></label><label>Initial architectural style <select id="addStyle"></select></label>
    <div class="actions"><button id="add" type="button" class="primary">Place building</button><button id="autoAdd" type="button">Auto place</button></div>
   </section>
   <section id="placementPanel" class="panel placement" hidden><div class="section-heading"><h2 id="placementTitle">Placement</h2><button id="cancel" type="button">Cancel</button></div><p id="placementHint" class="muted"></p>
@@ -41,6 +41,23 @@
     <div id="dimensions" class="muted"></div><button type="submit" class="primary">Apply changes</button>
     <div class="actions inspector-actions"><button id="move" type="button">Move</button><button id="rotate" type="button">Rotate 90°</button><button id="duplicate" type="button">Duplicate</button><button id="remove" type="button" class="danger">Remove</button></div>
    </form>
+  </section>
+  <section class="panel architecture-panel" id="architecturePanel" hidden>
+   <div class="section-heading"><h2>Architecture &amp; materials</h2><span id="architectureScope" class="muted"></span></div>
+   <form id="architectureForm">
+    <label>Volume <select id="styleVolume"></select></label>
+    <label>Architectural style <select id="style"></select></label>
+    <p class="muted" id="styleDescription"></p>
+    <div id="materialControls">
+     <label>Façade material &amp; shade<select id="facade"></select></label>
+     <label>Roof material &amp; shade<select id="roof"></select></label>
+     <label>Trim material &amp; shade<select id="accent"></select></label>
+     <div id="materialSwatches" class="material-swatches" aria-label="Selected material colors"></div>
+    </div>
+    <button type="submit" class="primary">Apply architecture</button>
+    <button id="styleAll" type="button">Apply to entire building</button><button id="focusVolume" type="button">Focus volume in model</button>
+   </form>
+   <p class="muted">Inherited volumes follow the base style. Applying to the entire building replaces individual volume overrides.</p>
   </section>
   <section class="panel" id="volumePanel" hidden>
    <div class="section-heading"><h2>Building volumes</h2><span id="volumeCount" class="muted"></span></div>
@@ -67,5 +84,5 @@
  </aside>
 </div>
 
-<footer><p><strong>Design draft only.</strong> Paths, water, activity courts and inhabitant starts are protected. Each volume may have a different function. Functions describe design intent for now, not running services. The original living Habitat remains unchanged. Designs are saved locally in this browser and can be exported as JSON.</p><p>Dimensions use relative world units, not metres. Volumes are conceptual masses, not structural calculations. Style palettes, landscape design and new inhabitant activities follow in later milestones.</p></footer>
+<footer><p><strong>Design draft only.</strong> Paths, water, activity courts and inhabitant starts are protected. Each volume may have a different function. Functions describe design intent for now, not running services. The original living Habitat remains unchanged. Designs are saved locally in this browser and can be exported as JSON.</p><p>Dimensions use relative world units, not metres. Volumes are conceptual masses, not structural calculations. Architectural style and materials do not change massing or function. Landscape design and new inhabitant activities follow in later milestones.</p></footer>
 </main></body></html>

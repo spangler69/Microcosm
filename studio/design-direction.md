@@ -18,7 +18,7 @@ The six-question visual brief produced the following design preferences, capture
 | 0.12a | Town editor: building functions, place/move/rotate/duplicate/remove, dimensions and height, separate validated draft, save/import/export, perspective and plan. |
 | 0.12b | Modular rectangular building construction; attach and stack editable volumes, save reusable designs. Implemented in schema v2; v1 drafts migrate automatically. |
 | 0.12b.1 | Mixed use: independent volume functions, inherited base/default function, same-footprint upper floors, optional program map and reusable functional compositions. Requested by design collaborator after playing with 0.12b. |
-| 0.12c | Scandinavian, Modernist, Japanese minimalist, Historic European, Brutalist, and Organic/ecological style systems with material and shade palettes; keep style distinct from geometry and function. |
+| 0.12c | Scandinavian, Modernist, Japanese minimalist, Historic European, Brutalist, and Organic/ecological style systems with material and shade palettes; keep style distinct from geometry and function. Implemented in draft schema v4 with migration from v1–v3. |
 | 0.13 | Landscape studio: trees, flowers, vegetation, paths, outdoor furniture and public spaces. |
 | 0.14 | Living town: expand actual inhabitants' activities and connect custom building functions to validated simulation services. |
 
@@ -34,3 +34,5 @@ Architecture, physical collision, visual style and service behavior remain indep
 - M0.12b: each building is a base plus up to seven editable rectangles, with local cell offsets and quarter-unit elevation. Side/roof contact, no volume intersection, exact projected site protection and simple roof support are required. Save reusable geometry separately from placement and copy it independently. This is conceptual massing rather than structural analysis; material and style data are reserved for M0.12c.
 
 - M0.12b.1: form and building program are separate. Each added volume stores an optional use override; inherited volumes follow the base function, and newly attached volumes copy the selected volume’s override (if any). Save and duplicate program together with form. The optional use map is analytical, not a material palette. Separate services, occupancy and vertical circulation remain future simulation work.
+
+- M0.12c: six style collections render distinct window patterns, façade articulations and roof treatments in the modular massing envelope. The base stores architecture; attached volumes inherit or override it independently of use. Each style constrains façade, roof and trim material choices, with three named shades per material. Existing drafts migrate to original massing without restyling; saved templates retain all treatments. Flat modular roof envelopes remain; geometric roof forms, interiors and engineering are future work.
