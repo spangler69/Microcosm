@@ -80,7 +80,7 @@ function renderer(canvas,world=root.Microhabitat.world){const scale=1/world.cell
  function studioVolume(b){
   const {u,v,w,h,z,studioHeight:height,orientation=0}=b;
   const f=b.studioFeatures??{roofForm:'flat',roofSkin:'solid',openings:'style',entry:b.entrance===false?'none':'single',detail:'none'};
-  const rise=f.roofForm==='flat'?0:Math.min(.60,height*.30,Math.min(w,h)*.35),hh=height-rise,top=z+hh;
+  const rise=b.studioRoofRise??(f.roofForm==='flat'?0:Math.min(.60,height*.30,Math.min(w,h)*.35)),hh=height-rise,top=z+hh;
   const tint=b.studioUseColor,a=b.studioArchitecture,style=a?.style??'neutral',styled=style!=='neutral';
   const wallBase=styled?a.facade.color:'#dcd2bd',roofBase=styled?a.roof.color:'#eeeae0',accent=styled?a.accent.color:'#e6e1d2';
   // Use-map colors are an analytical layer, not saved material changes.

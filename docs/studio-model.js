@@ -100,6 +100,7 @@ function resolvedFeatures(b,v){
  if(v.z>0){f.entry='none';if(f.openings==='garage')f.openings='institution';}
  return {...f,covered};
 }
+const roofRise=(height,w,d,roofForm)=>roofForm==='flat'?0:Math.min(.60,height*.30,Math.min(w,d)*.35);
 function setFeatures(draft,id,volumeId,features){
  const next=normalizeFeatures(features);
  return volumeId==='base'?replace(draft,id,{features:next}):editVolume(draft,id,volumeId,{features:next});
@@ -297,7 +298,7 @@ function view(draft,showUses=false){
   const box=bounds(b),cp=worldParts(b),c=world.cellSize;
   return {...b,studioFunction:b.type,type:'studio',x:b.x+box.dx,y:b.y+box.dy,w:box.w,h:box.d,studioHeight:box.height,
    studioAnchor:[(b.x+b.w/2)*c,(b.y+b.d/2)*c],
-   studioParts:cp.map(v=>({id:v.id,u:v.x*c,v:v.y*c,w:v.w*c,h:v.d*c,z:v.z,studioHeight:v.height,orientation:b.orientation,studioUse:effectiveUse(b,v),studioUseColor:showUses?useColor(b,v):null,studioArchitecture:resolvedArchitecture(effectiveArchitecture(b,v)),studioFeatures:resolvedFeatures(b,v)}))};
+   studioParts:cp.map(v=>({id:v.id,u:v.x*c,v:v.y*c,w:v.w*c,h:v.d*c,z:v.z,studioHeight:v.height,orientation:b.orientation,studioUse:effectiveUse(b,v),studioUseColor:showUses?useColor(b,v):null,studioArchitecture:resolvedArchitecture(effectiveArchitecture(b,v)),studioFeatures:resolvedFeatures(b,v),studioRoofRise:roofRise(v.height,v.w*c,v.d*c,resolvedFeatures(b,v).roofForm)}))};
  });
  const occupied=new Set();for(const b of clean.buildings)for(const v of worldParts(b))for(let y=v.y;y<v.y+v.d;y++)for(let x=v.x;x<v.x+v.w;x++)occupied.add(world.at(x,y));
  return {...world,buildings,site:()=>Array.from({length:world.area},(_,k)=>{const [x,y]=world.xy(k);return x===0||y===0||x===world.width-1||y===world.height-1||(world.water(x,y)&&!world.bridges.includes(y))||occupied.has(k)?1:2;})};
@@ -310,6 +311,6 @@ function history(draft){
   undo(){if(!past.length)return false;future.push(current);current=past.pop();return true;},
   redo(){if(!future.length)return false;past.push(current);current=future.pop();return true;}};
 }
-root.MicroStudio={VERSION,KIND,LIMIT,MAX_VOLUMES,MAX_TEMPLATES,MAX_TOTAL,MAX_SPAN,MAX_TOP,catalog,materials,styles,roles,defaultArchitecture,normalizeArchitecture,effectiveArchitecture,resolvedArchitecture,shade,setArchitecture,featureOptions,featureRoles,defaultFeatures,normalizeFeatures,resolvedFeatures,setFeatures,useColors,effectiveUse,uses,useColor,base,reserved,initial,normalize,template,labelForChoice,candidate,place,replace,rotate,remove,clear,parts,bounds,worldParts,addVolume,editVolume,removeVolume,saveTemplate,removeTemplate,view,history};
+root.MicroStudio={VERSION,KIND,LIMIT,MAX_VOLUMES,MAX_TEMPLATES,MAX_TOTAL,MAX_SPAN,MAX_TOP,catalog,materials,styles,roles,defaultArchitecture,normalizeArchitecture,effectiveArchitecture,resolvedArchitecture,shade,setArchitecture,featureOptions,featureRoles,defaultFeatures,normalizeFeatures,resolvedFeatures,roofRise,setFeatures,useColors,effectiveUse,uses,useColor,base,reserved,initial,normalize,template,labelForChoice,candidate,place,replace,rotate,remove,clear,parts,bounds,worldParts,addVolume,editVolume,removeVolume,saveTemplate,removeTemplate,view,history};
 if(typeof module!=='undefined')module.exports=root.MicroStudio;
 })(globalThis);

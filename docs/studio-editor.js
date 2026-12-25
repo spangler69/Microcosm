@@ -58,8 +58,8 @@ function featureControls(){
  const parts=S.parts(b),v=parts.find(p=>p.id===selectedVolume)??parts[0],select=$('featureVolume');
  select.replaceChildren(...parts.map(p=>option(p.id,p.name)));select.value=v.id;
  $('featureScope').textContent=S.catalog[S.effectiveUse(b,v)].label;
- const effective=S.resolvedFeatures(b,v);
- for(const role of S.featureRoles){const el=$('feature-'+role);el.value=v.features[role];el.options[0].textContent='Automatic · '+S.featureOptions[role][effective[role]];}
+ const effective=S.resolvedFeatures(b,v),automatic=S.resolvedFeatures(b,{...v,features:S.defaultFeatures()});
+ for(const role of S.featureRoles){const el=$('feature-'+role);el.value=v.features[role];el.options[0].textContent='Automatic · '+S.featureOptions[role][automatic[role]];}
  $('featureNote').textContent=(effective.covered?'An upper volume needs a flat solid supporting roof here. Roof choice is retained for when the top is exposed. ':'Roof shapes fit inside the volume height. ')+(v.z>0?'Upper volumes have no ground-level entrance.':'Features can be changed independently of style and use.');
 }
 $('featureVolume').onchange=()=>{selectedVolume=$('featureVolume').value;volumeControls();drawOverlay();};
@@ -199,9 +199,20 @@ function drawPlan(){
 }
 function drawBase(){if(!renderer)return;if(viewMode==='perspective')renderer.draw(blankScene,0,0,-1,0,false,false,{weather:'clear',motion:false});else drawPlan();}
 function buildingGround(b){return viewMode==='perspective'?renderer.groundHeight(b.x+b.w/2,b.y+b.d/2):0;}
+// Match the actual roof planes for picking and highlighting without changing
+// the conservative validated site footprint or nominal massing height.
+function volumeSurfaces(b,v){
+ const z=buildingGround(b)+v.z,f=S.resolvedFeatures(b,v),rise=S.roofRise(v.height,v.w*world.cellSize,v.d*world.cellSize,f.roofForm),eave=z+v.height-rise;
+ const swap=b.orientation%180!==0,A=swap?v.d:v.w,B=swap?v.w:v.d;
+ const Q=(a,c,h)=>swap?project(v.x+c,v.y+a,h):project(v.x+a,v.y+c,h);
+ const R=(a,c)=>Q(a,c,eave+(rise===0?0:f.roofForm==='gable'?rise*(1-Math.abs(2*c/B-1)):rise*c/B));
+ const cuts=f.roofForm==='gable'&&rise>0?[0,B/2,B]:[0,B],roof=cuts.slice(0,-1).map((c,i)=>[R(0,c),R(A,c),R(A,cuts[i+1]),R(0,cuts[i+1])]);
+ const walls=[...[0,B].map(c=>[Q(0,c,z),Q(A,c,z),R(A,c),R(0,c)]),...[0,A].map(a=>[Q(a,0,z),Q(a,B,z),...cuts.slice().reverse().map(c=>R(a,c))])];
+ return {foot:rect(v,z),roof,walls};
+}
 function hitPolygons(b,v){
- const z=buildingGround(b)+v.z,foot=rect(v,z),roof=rect(v,z+v.height);if(viewMode==='plan')return [foot];
- return [roof,...foot.map((p,i)=>[p,foot[(i+1)%4],roof[(i+1)%4],roof[i]])];
+ if(viewMode==='plan')return [rect(v)];
+ const surfaces=volumeSurfaces(b,v);return [...surfaces.roof,...surfaces.walls];
 }
 function contains(point,poly){let inside=false;const [x,y]=point;for(let i=0,j=poly.length-1;i<poly.length;j=i++){
  const [a,b]=poly[i],[c,d]=poly[j];if(((b>y)!==(d>y))&&(x<(c-a)*(y-b)/(d-b)+a))inside=!inside;
@@ -212,9 +223,9 @@ function pick(point){
  return null;
 }
 function outline(b,v,edge,fill,width){
- const z=buildingGround(b)+v.z,foot=rect(v,z),roof=rect(v,z+v.height);
- if(viewMode==='plan'){poly(ox,foot,fill,edge,width);return;}
- poly(ox,foot,null,edge,width);poly(ox,roof,fill,edge,width);for(let i=0;i<4;i++)line(ox,[foot[i],roof[i]],edge,Math.max(1,width-1));
+ if(viewMode==='plan'){poly(ox,rect(v),fill,edge,width);return;}
+ const surfaces=volumeSurfaces(b,v);for(const wall of surfaces.walls)poly(ox,wall,null,edge,Math.max(1,width-1));
+ for(const roof of surfaces.roof)poly(ox,roof,fill,edge,width);
 }
 function drawOverlay(){
  ox.clearRect(0,0,WIDTH,HEIGHT);if(!renderer)return;const b=byId();

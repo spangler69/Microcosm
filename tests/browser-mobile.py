@@ -166,6 +166,7 @@ try:
   studio.locator('#featureAuto').click();studio.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
   assert studio.locator('#model').evaluate('(c)=>c.toDataURL()')==glazed
   studio.locator('#feature-roofForm').select_option('shed');studio.locator('#feature-detail').select_option('planter');studio.locator('#featureForm button[type=submit]').click()
+  assert 'Gabled' in studio.locator('#feature-roofForm option').first.inner_text() # true auto default despite explicit shed
   features=studio.evaluate("JSON.parse(localStorage.getItem('microcosm-studio-draft-v5'))")
   assert features['buildings'][-1]['type']=='greenhouse' and features['buildings'][-1]['features']['roofForm']=='shed' and features['buildings'][-1]['architecture']['style']=='japanese'
   studio.locator('#templateName').fill('Glazed garden');studio.locator('#saveTemplateForm button').click();studio.locator('#autoAdd').click();assert studio.locator('#count').inner_text()=='5 / 96'

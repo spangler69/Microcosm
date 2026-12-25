@@ -124,6 +124,7 @@ const greenhouse=S.place(bare,'add',{x:3,y:3,type:'greenhouse',style:'japanese'}
 assert.deepEqual(S.resolvedFeatures(gb,S.parts(gb)[0]),{roofForm:'gable',roofSkin:'glass',openings:'glass',entry:'double',detail:'beds',covered:false});
 const gOld=S.setFeatures(greenhouse.draft,gid,'base',{roofForm:'flat',roofSkin:'solid',openings:'style',entry:'single',detail:'none'});
 assert.deepEqual(S.view(gOld).site(),S.view(greenhouse.draft).site());assert.deepEqual(S.bounds(gOld.buildings[0]),S.bounds(gb));
+assert.equal(S.roofRise(1.25,2,2,'flat'),0);assert.equal(S.roofRise(1.25,2,2,'gable'),.375);assert.equal(S.view(greenhouse.draft).buildings[0].studioParts[0].studioRoofRise,.375);
 assert.deepEqual(S.uses(gOld.buildings[0]),S.uses(gb));assert.deepEqual(gOld.buildings[0].architecture,gb.architecture);
 const gTop=S.addVolume(greenhouse.draft,gid,'floor');const g2=gTop.draft.buildings[0];assert.equal(S.resolvedFeatures(g2,S.parts(g2)[0]).roofForm,'flat');
 assert.equal(S.resolvedFeatures(g2,S.parts(g2)[0]).roofSkin,'solid');assert.equal(S.resolvedFeatures(g2,g2.volumes[0]).roofForm,'gable');
