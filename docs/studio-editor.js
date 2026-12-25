@@ -1,6 +1,6 @@
-/* M0.12c — browser UI for the separate Studio draft. No simulation clock is started. */
+/* M0.12d — browser UI for the separate Studio draft. No simulation clock is started. */
 (()=>{'use strict';
-const S=MicroStudio,W=MicroWorld,$=id=>document.getElementById(id),model=$('model'),overlay=$('overlay'),ctx=model.getContext('2d'),ox=overlay.getContext('2d'),STORE='microcosm-studio-draft-v4',LEGACY_STORES=['microcosm-studio-draft-v3','microcosm-studio-draft-v1'];
+const S=MicroStudio,W=MicroWorld,$=id=>document.getElementById(id),model=$('model'),overlay=$('overlay'),ctx=model.getContext('2d'),ox=overlay.getContext('2d'),STORE='microcosm-studio-draft-v5',LEGACY_STORES=['microcosm-studio-draft-v4','microcosm-studio-draft-v3','microcosm-studio-draft-v1'];
 const WIDTH=model.width,HEIGHT=model.height,blankScene={people:[]};
 let draft,history,selected=null,selectedVolume="base",mode='select',viewMode='perspective',showUses=false,renderer,world,preview=null,pointer=null,framePending=false,planZoom=1,planPan=[0,0],saveAvailable=true;
 let savedTemplates=[];
@@ -51,6 +51,22 @@ $('style').onchange=()=>{const v=$('style').value;materialControls(v==='inherit'
 for(const role of S.roles)$(role).onchange=materialSwatches;
 $('architectureForm').onsubmit=e=>{e.preventDefault();safe(()=>commit(S.setArchitecture(draft,selected,selectedVolume,styleConfig()),selected,'Applied architectural style.',selectedVolume));};
 $('styleAll').onclick=()=>safe(()=>commit(S.setArchitecture(draft,selected,selectedVolume,styleConfig(),true),selected,'Applied architecture to the entire building.',selectedVolume));
+// Features follow use by default, independently of the architecture palette.
+for(const role of S.featureRoles){const el=$('feature-'+role);for(const [id,label] of Object.entries(S.featureOptions[role]))el.append(option(id,label));}
+function featureControls(){
+ const b=byId();$('featurePanel').hidden=!b;if(!b)return;
+ const parts=S.parts(b),v=parts.find(p=>p.id===selectedVolume)??parts[0],select=$('featureVolume');
+ select.replaceChildren(...parts.map(p=>option(p.id,p.name)));select.value=v.id;
+ $('featureScope').textContent=S.catalog[S.effectiveUse(b,v)].label;
+ const effective=S.resolvedFeatures(b,v);
+ for(const role of S.featureRoles){const el=$('feature-'+role);el.value=v.features[role];el.options[0].textContent='Automatic · '+S.featureOptions[role][effective[role]];}
+ $('featureNote').textContent=(effective.covered?'An upper volume needs a flat solid supporting roof here. Roof choice is retained for when the top is exposed. ':'Roof shapes fit inside the volume height. ')+(v.z>0?'Upper volumes have no ground-level entrance.':'Features can be changed independently of style and use.');
+}
+$('featureVolume').onchange=()=>{selectedVolume=$('featureVolume').value;volumeControls();drawOverlay();};
+$('featureForm').onsubmit=e=>{e.preventDefault();safe(()=>commit(S.setFeatures(draft,selected,selectedVolume,Object.fromEntries(S.featureRoles.map(role=>[role,$('feature-'+role).value]))),selected,'Applied architectural features.',selectedVolume));};
+$('featureAuto').onclick=()=>safe(()=>commit(S.setFeatures(draft,selected,selectedVolume,S.defaultFeatures()),selected,'Restored automatic features for this volume.',selectedVolume));
+$('featureOriginal').onclick=()=>safe(()=>commit(S.setFeatures(draft,selected,selectedVolume,{roofForm:'flat',roofSkin:'solid',openings:'style',entry:'single',detail:'none'}),selected,'Restored original massing features.',selectedVolume));
+$('featureFocus').onclick=()=>$('focusVolume').click();
 function useDescription(b){const labels=S.uses(b).map(id=>S.catalog[id].label);return labels.length===1?labels[0]:'Mixed use: '+labels.join(' + ');}
 function useSwatch(color){const sw=document.createElement('i');sw.className='use-swatch';sw.style.backgroundColor=color;sw.setAttribute('aria-hidden','true');return sw;}
 function useLegend(){
@@ -69,14 +85,14 @@ function templateControls(){
  if(!draft.templates.length){const p=document.createElement('p');p.className='muted';p.textContent='No saved designs yet.';list.append(p);}
 }
 function volumeControls(){
- const b=byId();$('volumePanel').hidden=!b;if(!b){architectureControls();return;}
+ const b=byId();$('volumePanel').hidden=!b;if(!b){architectureControls();featureControls();return;}
  const parts=S.parts(b);if(!parts.some(v=>v.id===selectedVolume))selectedVolume='base';
  const list=$('volumeList');list.replaceChildren();$('volumeCount').textContent=parts.length+' / '+S.MAX_VOLUMES;
  for(const v of parts){const bt=document.createElement('button'),name=document.createElement('strong'),detail=document.createElement('span'),use=document.createElement('span');bt.type='button';bt.dataset.volume=v.id;bt.setAttribute('aria-pressed',String(v.id===selectedVolume));name.textContent=v.name;use.className='volume-use';use.append(useSwatch(S.useColor(b,v)),S.catalog[S.effectiveUse(b,v)].label+(v.id!=='base'&&v.use===null?' (inherited)':''));detail.textContent=v.w+' × '+v.d+' cells · '+v.height+' high · z '+v.z+' · '+S.styles[S.effectiveArchitecture(b,v).style].label;bt.append(name,use,detail);bt.onclick=()=>{selectedVolume=v.id;volumeControls();drawOverlay();};list.append(bt);}
  const v=parts.find(v=>v.id===selectedVolume);$('baseNote').hidden=v.id!=='base';$('volumeForm').hidden=v.id==='base';$('addWing').disabled=$('addUpper').disabled=$('addFloor').disabled=parts.length>=S.MAX_VOLUMES;
  $('volumeUse').options[0].textContent='Inherit: '+S.catalog[b.type].label;
  if(v.id!=='base')for(const [id,value] of Object.entries({volumeName:v.name,volumeUse:v.use??'',volumeDX:v.dx,volumeDY:v.dy,volumeZ:v.z,volumeW:v.w,volumeD:v.d,volumeHeight:v.height}))$(id).value=value;
- architectureControls();
+ architectureControls();featureControls();
 }
 function coordinateLimits(){const max=S.base(draft.preset,draft.extent).width-2;for(const id of ['x','y','placeX','placeY'])$(id).max=max;}
 function siteControls(){
@@ -175,7 +191,11 @@ function drawPlan(){
  for(let y=0;y<d;y++)for(let x=0;x<d;x++){const k=world.at(x,y);ctx.fillStyle=world.water(x,y)?'#a2c7c8':x===0||y===0||x===d-1||y===d-1?'#cbcaba':protectedCells.services.has(k)?'#b3c4a6':protectedCells.starts.has(k)?'#d8d0ac':'#e6e7d8';ctx.fillRect(p.left+x*n,p.top+y*n,n,n);ctx.strokeStyle='#c8cfc0';ctx.lineWidth=.65;ctx.strokeRect(p.left+x*n,p.top+y*n,n,n);}
  for(const route of world.walkways)line(ctx,route.map(([x,y])=>project(x+.5,y+.5)),'#939c82',Math.max(2,n*.23));
  for(const s of world.preferenceSites){const [x,y]=world.xy(s.k);const q=project(x+.5,y+.5);ctx.fillStyle='#456954';ctx.beginPath();ctx.arc(q[0],q[1],n*.2,0,Math.PI*2);ctx.fill();}
- for(const [i,b] of draft.buildings.entries()){for(const v of S.worldParts(b).sort((a,b)=>a.z-b.z))poly(ctx,rect(v),showUses?S.useColor(b,v):S.effectiveArchitecture(b,v).style==='neutral'?(v.z?'#e4dfc9':'#d4c7aa'):S.shade(S.effectiveArchitecture(b,v).roof).color,'#9b937b',1.5);const q=project(b.x+b.w/2,b.y+b.d/2);ctx.fillStyle='#43584a';ctx.font='600 '+Math.max(11,Math.min(22,n*.55))+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),...q);}
+ for(const [i,b] of draft.buildings.entries()){for(const v of S.worldParts(b).sort((a,b)=>a.z-b.z)){
+  const f=S.resolvedFeatures(b,v),color=showUses?S.useColor(b,v):f.roofSkin==='glass'?'#9fcbc0':S.effectiveArchitecture(b,v).style==='neutral'?(v.z?'#e4dfc9':'#d4c7aa'):S.shade(S.effectiveArchitecture(b,v).roof).color;
+  poly(ctx,rect(v),color,'#9b937b',1.5);
+  if(!showUses&&f.roofForm==='gable'){const a=b.orientation%180===0?[[v.x,v.y+v.d/2],[v.x+v.w,v.y+v.d/2]]:[[v.x+v.w/2,v.y],[v.x+v.w/2,v.y+v.d]];line(ctx,a.map(([x,y])=>project(x,y)),'#6f8277',1.6);}
+ }const q=project(b.x+b.w/2,b.y+b.d/2);ctx.fillStyle='#43584a';ctx.font='600 '+Math.max(11,Math.min(22,n*.55))+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),...q);}
 }
 function drawBase(){if(!renderer)return;if(viewMode==='perspective')renderer.draw(blankScene,0,0,-1,0,false,false,{weather:'clear',motion:false});else drawPlan();}
 function buildingGround(b){return viewMode==='perspective'?renderer.groundHeight(b.x+b.w/2,b.y+b.d/2):0;}

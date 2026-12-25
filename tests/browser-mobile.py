@@ -30,7 +30,7 @@ try:
   assert studio.locator('#height').input_value()=='4';assert 'Courtyard apartments' in studio.locator('#buildingList').inner_text()
   studio.locator('#plan').click()
   # Find a valid duplicate location using the same checked model, then actually tap the plan.
-  cell=studio.evaluate('''()=>{const d=JSON.parse(localStorage.getItem('microcosm-studio-draft-v4')),id=d.buildings.at(-1).id;for(let y=1;y<31;y++)for(let x=1;x<31;x++)try{MicroStudio.place(d,'duplicate',{id,x,y});return [x,y];}catch(_){}throw Error('no duplicate position');}''')
+  cell=studio.evaluate('''()=>{const d=JSON.parse(localStorage.getItem('microcosm-studio-draft-v5')),id=d.buildings.at(-1).id;for(let y=1;y<31;y++)for(let x=1;x<31;x++)try{MicroStudio.place(d,'duplicate',{id,x,y});return [x,y];}catch(_){}throw Error('no duplicate position');}''')
   studio.locator('#duplicate').click()
   stage=studio.locator('#overlay');stage.scroll_into_view_if_needed();bounds=stage.bounding_box();n=880*.88/32
   stage.tap(position={'x':((1400-32*n)/2+(cell[0]+.5)*n)*bounds['width']/1400,'y':((880-32*n)/2+(cell[1]+.5)*n)*bounds['height']/880})
@@ -60,16 +60,16 @@ try:
   studio.locator('#redo').click();assert studio.locator('#count').inner_text()=='2 / 96'
   studio.locator('#perspective').click();studio.locator('#turnRight').click();studio.locator('#resetCamera').click()
   with studio.expect_download() as modular_download: studio.locator('#export').click()
-  modular=json.loads(Path(modular_download.value.path()).read_text());assert modular['version']==4 and len(modular['templates'])==1 and all(len(b['volumes'])==2 for b in modular['buildings'])
+  modular=json.loads(Path(modular_download.value.path()).read_text());assert modular['version']==5 and len(modular['templates'])==1 and all(len(b['volumes'])==2 for b in modular['buildings'])
   studio.reload();studio.wait_for_function("document.getElementById('count').textContent==='2 / 96'");assert studio.locator('#templateCount').inner_text()=='1 / 32';assert studio.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
   # Upgrade a genuine shape of the previous draft, preserving its backup and templates.
   v2=json.loads(json.dumps(modular));v2['version']=2
   for building in v2['buildings']+v2['templates']:
-   building.pop('architecture')
-   for volume in building['volumes']: volume.pop('use');volume.pop('architecture')
-  studio.evaluate("""d=>{localStorage.setItem('microcosm-studio-draft-v1',JSON.stringify(d));localStorage.removeItem('microcosm-studio-draft-v4')}""",v2)
+   building.pop('architecture');building.pop('features')
+   for volume in building['volumes']: volume.pop('use');volume.pop('architecture');volume.pop('features')
+  studio.evaluate("""d=>{localStorage.setItem('microcosm-studio-draft-v1',JSON.stringify(d));localStorage.removeItem('microcosm-studio-draft-v5')}""",v2)
   studio.reload();studio.wait_for_function("document.getElementById('count').textContent==='2 / 96'")
-  migrated=studio.evaluate("JSON.parse(localStorage.getItem('microcosm-studio-draft-v4'))");assert migrated==modular
+  migrated=studio.evaluate("JSON.parse(localStorage.getItem('microcosm-studio-draft-v5'))");assert migrated==modular
   assert studio.evaluate("JSON.parse(localStorage.getItem('microcosm-studio-draft-v1'))")==v2
   # Exact same-footprint café + apartments, copied upper program, and independent side use.
   studio.locator('#clear').click();studio.locator('#addType').select_option('cafe');studio.locator('#add').click()
@@ -97,7 +97,7 @@ try:
   studio.locator('#undo').click();assert studio.locator('#count').inner_text()=='1 / 96'
   studio.locator('#redo').click();assert studio.locator('#count').inner_text()=='2 / 96'
   with studio.expect_download() as mixed_download: studio.locator('#export').click()
-  mixed=json.loads(Path(mixed_download.value.path()).read_text());assert mixed['version']==4
+  mixed=json.loads(Path(mixed_download.value.path()).read_text());assert mixed['version']==5
   for building in mixed['buildings']:
    assert building['type']=='cafe' and [v['use'] for v in building['volumes']]==['apartment','apartment','store']
   assert [v['use'] for v in mixed['templates'][-1]['volumes']]==['apartment','apartment','store']
@@ -108,11 +108,11 @@ try:
   # Upgrade a mixed-use v3 draft without restyling or changing program.
   v3=json.loads(json.dumps(mixed));v3['version']=3
   for building in v3['buildings']+v3['templates']:
-   building.pop('architecture')
-   for volume in building['volumes']: volume.pop('architecture')
-  studio.evaluate("d=>{localStorage.setItem('microcosm-studio-draft-v3',JSON.stringify(d));localStorage.removeItem('microcosm-studio-draft-v4')}",v3)
+   building.pop('architecture');building.pop('features')
+   for volume in building['volumes']: volume.pop('architecture');volume.pop('features')
+  studio.evaluate("d=>{localStorage.setItem('microcosm-studio-draft-v3',JSON.stringify(d));localStorage.removeItem('microcosm-studio-draft-v5')}",v3)
   studio.reload();studio.wait_for_function("document.getElementById('count').textContent==='2 / 96'")
-  assert studio.evaluate("JSON.parse(localStorage.getItem('microcosm-studio-draft-v4'))")==mixed
+  assert studio.evaluate("JSON.parse(localStorage.getItem('microcosm-studio-draft-v5'))")==mixed
   assert studio.evaluate("JSON.parse(localStorage.getItem('microcosm-studio-draft-v3'))")==v3
   studio.locator('#buildingList button').first.click();studio.locator('#styleVolume').select_option('base');studio.locator('#focusVolume').click()
   studio.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
@@ -123,14 +123,14 @@ try:
   assert studio.locator('#model').evaluate('(c)=>c.toDataURL()')!=original
   studio.locator('#styleVolume').select_option('volume-1');assert studio.locator('#style').input_value()=='inherit'
   studio.locator('#style').select_option('scandinavian');studio.locator('#facade').select_option('timber:2');studio.locator('#architectureForm button[type=submit]').click()
-  styled=studio.evaluate("JSON.parse(localStorage.getItem('microcosm-studio-draft-v4'))")
+  styled=studio.evaluate("JSON.parse(localStorage.getItem('microcosm-studio-draft-v5'))")
   assert styled['buildings'][0]['architecture']=={'style':'historic','facade':'brick:2','roof':'slate:1','accent':'stone:1'}
   assert styled['buildings'][0]['volumes'][0]['architecture']['style']=='scandinavian'
   assert styled['buildings'][0]['volumes'][0]['architecture']['facade']=='timber:2'
   assert [v['use'] for v in styled['buildings'][0]['volumes']]==['apartment','apartment','store']
   assert styled['buildings'][0]['volumes'][1]['architecture'] is None
-  studio.locator('#styleAll').click();assert studio.evaluate("JSON.parse(localStorage.getItem('microcosm-studio-draft-v4')).buildings[0].volumes.every(v=>v.architecture===null)")
-  studio.locator('#undo').click();assert studio.evaluate("JSON.parse(localStorage.getItem('microcosm-studio-draft-v4'))")==styled
+  studio.locator('#styleAll').click();assert studio.evaluate("JSON.parse(localStorage.getItem('microcosm-studio-draft-v5')).buildings[0].volumes.every(v=>v.architecture===null)")
+  studio.locator('#undo').click();assert studio.evaluate("JSON.parse(localStorage.getItem('microcosm-studio-draft-v5'))")==styled
   studio.locator('#templateName').fill('Masonry café with timber apartments');studio.locator('#saveTemplateForm button').click()
   studio.locator('#autoAdd').click();assert studio.locator('#count').inner_text()=='3 / 96'
   with studio.expect_download() as styled_download: studio.locator('#export').click()
@@ -138,12 +138,45 @@ try:
   assert styled_export['buildings'][-1]['architecture']==styled['buildings'][0]['architecture']
   assert styled_export['buildings'][-1]['volumes']==styled['buildings'][0]['volumes']
   studio.reload();studio.wait_for_function("document.getElementById('count').textContent==='3 / 96'")
-  assert studio.evaluate("JSON.parse(localStorage.getItem('microcosm-studio-draft-v4'))")==styled_export
+  assert studio.evaluate("JSON.parse(localStorage.getItem('microcosm-studio-draft-v5'))")==styled_export
   studio.locator('#file').set_input_files(str(styled_download.value.path()));studio.wait_for_function("document.getElementById('count').textContent==='3 / 96'")
   assert studio.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
   studio.locator('#buildingList button').first.click();studio.locator('#styleVolume').select_option('volume-1');studio.locator('#focusVolume').click()
   studio.screenshot(path='/tmp/microcosm-studio-architecture-mobile.png')
   print('PASS mobile architectural style and shade controls, appearance change, focus, independent mixed use, inheritance, whole-building apply/undo, v3 migration and styled template round-trip',flush=True)
+  # Real schema-v4 styled mixed-use draft retains everything except the new auto defaults.
+  v4=json.loads(json.dumps(styled_export));v4['version']=4
+  for building in v4['buildings']+v4['templates']:
+   building.pop('features')
+   for volume in building['volumes']: volume.pop('features')
+  studio.evaluate("d=>{localStorage.setItem('microcosm-studio-draft-v4',JSON.stringify(d));localStorage.removeItem('microcosm-studio-draft-v5')}",v4)
+  studio.reload();studio.wait_for_function("document.getElementById('count').textContent==='3 / 96'")
+  assert studio.evaluate("JSON.parse(localStorage.getItem('microcosm-studio-draft-v5'))")==styled_export
+  assert studio.evaluate("JSON.parse(localStorage.getItem('microcosm-studio-draft-v4'))")==v4
+  # Add greenhouse and check real graphical changes, selections and persistence.
+  studio.locator('#addType').select_option('greenhouse');studio.locator('#addStyle').select_option('japanese');studio.locator('#autoAdd').click()
+  assert studio.locator('#count').inner_text()=='4 / 96'
+  assert 'Gabled' in studio.locator('#feature-roofForm option').first.inner_text()
+  assert 'Glazed roof' in studio.locator('#feature-roofSkin option').first.inner_text()
+  assert 'Full-height glazing' in studio.locator('#feature-openings option').first.inner_text()
+  studio.locator('#featureFocus').click();studio.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+  glazed=studio.locator('#model').evaluate('(c)=>c.toDataURL()')
+  studio.locator('#featureOriginal').click();studio.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+  assert studio.locator('#model').evaluate('(c)=>c.toDataURL()')!=glazed
+  studio.locator('#featureAuto').click();studio.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+  assert studio.locator('#model').evaluate('(c)=>c.toDataURL()')==glazed
+  studio.locator('#feature-roofForm').select_option('shed');studio.locator('#feature-detail').select_option('planter');studio.locator('#featureForm button[type=submit]').click()
+  features=studio.evaluate("JSON.parse(localStorage.getItem('microcosm-studio-draft-v5'))")
+  assert features['buildings'][-1]['type']=='greenhouse' and features['buildings'][-1]['features']['roofForm']=='shed' and features['buildings'][-1]['architecture']['style']=='japanese'
+  studio.locator('#templateName').fill('Glazed garden');studio.locator('#saveTemplateForm button').click();studio.locator('#autoAdd').click();assert studio.locator('#count').inner_text()=='5 / 96'
+  with studio.expect_download() as feature_download: studio.locator('#export').click()
+  feature_export=json.loads(Path(feature_download.value.path()).read_text());assert feature_export['buildings'][-1]['features']==features['buildings'][-1]['features']
+  studio.reload();studio.wait_for_function("document.getElementById('count').textContent==='5 / 96'")
+  assert studio.evaluate("JSON.parse(localStorage.getItem('microcosm-studio-draft-v5'))")==feature_export
+  studio.locator('#file').set_input_files(str(feature_download.value.path()));studio.wait_for_function("document.getElementById('count').textContent==='5 / 96'")
+  studio.locator('#buildingList button').last.click();studio.locator('#featureFocus').click();studio.screenshot(path='/tmp/microcosm-studio-greenhouse-mobile.png')
+  assert studio.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+  print('PASS mobile functional greenhouse defaults, actual rendering change, editable roof and detail, v4 migration, reuse, import/export and storage',flush=True)
   studio.locator('#file').set_input_files(old_export);studio.wait_for_function("document.getElementById('count').textContent==='7 / 96'")
   print('PASS mobile modular volumes, roof attachment, precision editing, reusable designs, undo/redo, export and reload',flush=True)
   studio.screenshot(path='/tmp/microcosm-studio-mobile.png');studio.close();print('PASS mobile Studio: editable height/function, real plan touch placement, history, camera, export/import and local restore',flush=True)

@@ -2,13 +2,13 @@
 
 A living architectural world and general-purpose distributed computing laboratory, powered by independent emulated WDC 65C02 computers.
 
-## Current baseline: M0.12c — Architecture & materials
+## Current baseline: M0.12d — Function-specific architecture
 
 [**Open Microcosm Studio**](https://spangler69.github.io/Microcosm/studio.html) · [Design brief](https://spangler69.github.io/Microcosm/studio-design-brief.html)
 
-M0.12c extends the separate paused architectural draft over the M0.11c Habitat. Compose buildings from a base rectangle and attached or stacked volumes; edit each volume, rotate, move or duplicate the entire composition, and save building designs for reuse. Assign each volume its own function, stack full-width floors, and optionally color the model by function. Choose six architectural styles and style-specific façade, roof and trim materials and shades for the whole building or any individual volume. Older drafts retain original massing. Perspective/plan views, undo/redo and versioned JSON import/export remain available. The six legacy architectural structures remain unchanged in the running Habitat. New building functions are design labels until later simulation integration.
+M0.12d extends the separate paused architectural draft over the M0.11c Habitat. Compose buildings from a base rectangle and attached or stacked volumes; edit each volume, rotate, move or duplicate the entire composition, and save building designs for reuse. Assign each volume its own function, stack full-width floors, and optionally color the model by function. Choose six architectural styles and style-specific façade, roof and trim materials and shades for the whole building or any individual volume. Function-specific glazing, roof forms, entries and façade features make each volume recognizable by use; independently override any feature. Older drafts retain geometry, use, style and materials, and adopt automatic functional details. Perspective/plan views, undo/redo and versioned JSON import/export remain available. The six legacy architectural structures remain unchanged in the running Habitat. New building functions are design labels until later simulation integration.
 
-See [release notes](release-notes/M0.12c.md) and [Studio design direction](studio/design-direction.md).
+See [release notes](release-notes/M0.12d.md) and [Studio design direction](studio/design-direction.md).
 
 - Habitat: autonomous inhabitants, learned preferences, spatial navigation, recreational walking and resumable intentions.
 - Observatory: general-purpose processor, memory, instruction and communication telemetry.

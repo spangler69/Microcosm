@@ -3,10 +3,10 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f0eee5"><meta name="description" content="Design a small architectural town in Microcosm Studio.">
 <title>Microcosm Studio · Town editor</title>
-<link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./studio.css">
-<script defer src="./world.js"></script><script defer src="./habitat-renderer.js"></script><script defer src="./studio-model.js"></script><script defer src="./studio-editor.js"></script>
+<link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./studio.css?v=012d">
+<script defer src="./world.js"></script><script defer src="./habitat-renderer.js?v=012d"></script><script defer src="./studio-model.js?v=012d"></script><script defer src="./studio-editor.js?v=012d"></script>
 </head><body><main>
-<header class="pagehead"><div><p class="kicker">Microcosm Studio / M0.12c</p><h1>Town editor</h1><p class="intro">Shape a small town in a paused architectural model.</p></div><nav aria-label="Project"><a id="habitat" href="./index.html#expanded">Living Habitat ↗</a><a href="./studio-design-brief.html">Design brief ↗</a><a id="plans" href="./world-plans.html#expanded">World plans ↗</a></nav></header>
+<header class="pagehead"><div><p class="kicker">Microcosm Studio / M0.12d</p><h1>Town editor</h1><p class="intro">Shape a small town in a paused architectural model.</p></div><nav aria-label="Project"><a id="habitat" href="./index.html#expanded">Living Habitat ↗</a><a href="./studio-design-brief.html">Design brief ↗</a><a id="plans" href="./world-plans.html#expanded">World plans ↗</a></nav></header>
 <div class="sitebar" aria-label="Site and document">
  <label>Site <select id="preset"><option value="expanded">Expanded river campus · 32 × 32</option><option value="campus">Fine-grid campus · 32 × 32</option><option value="original">River habitat · 16 × 16</option><option value="mirrored">Mirrored habitat · 16 × 16</option></select></label>
  <label>Extent <select id="extent"><option value="16">16 × 16 units</option><option value="24">24 × 24 units</option><option value="32">32 × 32 units</option></select></label>
@@ -59,6 +59,20 @@
    </form>
    <p class="muted">Inherited volumes follow the base style. Applying to the entire building replaces individual volume overrides.</p>
   </section>
+  <section class="panel feature-panel" id="featurePanel" hidden>
+   <div class="section-heading"><h2>Architectural features</h2><span id="featureScope" class="muted"></span></div>
+   <form id="featureForm">
+    <label>Volume <select id="featureVolume"></select></label>
+    <div class="fields two"><label>Roof shape<select id="feature-roofForm"></select></label><label>Roof finish<select id="feature-roofSkin"></select></label></div>
+    <label>Window / glazing pattern<select id="feature-openings"></select></label>
+    <label>Entrance type<select id="feature-entry"></select></label>
+    <label>Façade detail<select id="feature-detail"></select></label>
+    <button type="submit" class="primary">Apply features</button>
+    <div class="fields two"><button id="featureAuto" type="button">Use defaults</button><button id="featureOriginal" type="button">Original massing</button></div>
+    <button id="featureFocus" type="button">Focus volume in model</button>
+    <p class="muted" id="featureNote"></p>
+   </form>
+  </section>
   <section class="panel" id="volumePanel" hidden>
    <div class="section-heading"><h2>Building volumes</h2><span id="volumeCount" class="muted"></span></div>
    <div id="volumeList" class="building-list" aria-label="Volumes in selected building"></div>
@@ -84,5 +98,5 @@
  </aside>
 </div>
 
-<footer><p><strong>Design draft only.</strong> Paths, water, activity courts and inhabitant starts are protected. Each volume may have a different function. Functions describe design intent for now, not running services. The original living Habitat remains unchanged. Designs are saved locally in this browser and can be exported as JSON.</p><p>Dimensions use relative world units, not metres. Volumes are conceptual masses, not structural calculations. Architectural style and materials do not change massing or function. Landscape design and new inhabitant activities follow in later milestones.</p></footer>
+<footer><p><strong>Design draft only.</strong> Paths, water, activity courts and inhabitant starts are protected. Each volume may have a different function. Functions describe design intent for now, not running services. The original living Habitat remains unchanged. Designs are saved locally in this browser and can be exported as JSON.</p><p>Dimensions use relative world units, not metres. Volumes are conceptual masses, not structural calculations. Style and features do not change validated footprints, volume heights or function. Landscape design and new inhabitant activities follow in later milestones.</p></footer>
 </main></body></html>

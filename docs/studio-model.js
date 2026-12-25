@@ -1,7 +1,7 @@
-/* M0.12c — versioned architectural drafts. No guest firmware or live-map mutation. */
+/* M0.12d — versioned architectural drafts. No guest firmware or live-map mutation. */
 (function(root){'use strict';
 const W=root.MicroWorld||(typeof module!=='undefined'?require('./world.js'):null);
-const VERSION=4,KIND='microcosm-studio',LIMIT=96,MAX_VOLUMES=8,MAX_TEMPLATES=32,MAX_TOTAL=384,MAX_SPAN=12,MAX_TOP=12,copy=o=>JSON.parse(JSON.stringify(o)),cache=new Map();
+const VERSION=5,KIND='microcosm-studio',LIMIT=96,MAX_VOLUMES=8,MAX_TEMPLATES=32,MAX_TOTAL=384,MAX_SPAN=12,MAX_TOP=12,copy=o=>JSON.parse(JSON.stringify(o)),cache=new Map();
 const catalog=Object.freeze(Object.fromEntries([
  ['house','House','Residential',2,2,1.25],['apartment','Apartment','Residential',3,2,3],
  ['store','Store','Retail & hospitality',2,2,1],['cafe','Restaurant / café','Retail & hospitality',2,2,1],
@@ -64,6 +64,46 @@ function setArchitecture(draft,id,volumeId,architecture,all=false){
  }
  return editVolume(draft,id,volumeId,{architecture:architecture===null?null:normalizeArchitecture(architecture)});
 }
+// Function-responsive features are separate from geometry, use and style. Auto
+// resolves from EACH volume's effective use. Explicit selections stay put.
+const featureOptions=Object.freeze({
+ roofForm:Object.freeze({auto:'Automatic',flat:'Flat',gable:'Gabled',shed:'Single slope'}),
+ roofSkin:Object.freeze({auto:'Automatic',solid:'Style material',glass:'Glazed roof'}),
+ openings:Object.freeze({auto:'Automatic',style:'Style windows',glass:'Full-height glazing',shop:'Storefront glazing',residential:'Residential windows',institution:'Public building windows',garage:'Garage bays'}),
+ entry:Object.freeze({auto:'Automatic',single:'Single entrance',double:'Double entrance',garage:'Vehicle bay doors',none:'No entrance'}),
+ detail:Object.freeze({auto:'Automatic',none:'No extra detail',balcony:'Recessed balconies',awning:'Canopy / awning',planter:'Window planters',beds:'Planting beds',sign:'Building sign'})
+});
+const featureRoles=Object.freeze(Object.keys(featureOptions));
+function defaultFeatures(){return Object.fromEntries(featureRoles.map(k=>[k,'auto']));}
+function normalizeFeatures(f){
+ assert(f&&typeof f==='object'&&!Array.isArray(f),'Invalid architectural features.');
+ const clean={};for(const k of featureRoles){assert(typeof f[k]==='string'&&Object.hasOwn(featureOptions[k],f[k]),'Unknown '+k+' feature.');clean[k]=f[k];}return clean;
+}
+const functionFeatures=Object.freeze({
+ house:['house','solid','residential','single','planter'],apartment:['flat','solid','residential','single','balcony'],
+ store:['flat','solid','shop','double','sign'],cafe:['flat','solid','shop','double','awning'],market:['flat','solid','shop','double','awning'],
+ office:['flat','solid','institution','double','none'],hospital:['flat','solid','institution','double','sign'],
+ school:['house','solid','institution','double','sign'],police:['flat','solid','institution','double','sign'],fire:['flat','solid','garage','garage','sign'],
+ library:['house','solid','institution','double','sign'],community:['house','solid','institution','double','sign'],
+ research:['flat','solid','glass','double','none'],water:['flat','solid','glass','single','none'],
+ observatory:['flat','solid','institution','single','sign'],greenhouse:['gable','glass','glass','double','beds'],
+ retreat:['house','solid','glass','single','planter']
+});
+function roofSupported(b,v){return parts(b).some(p=>p.id!==v.id&&p.z===v.z+v.height&&overlap(v.dx,v.w,p.dx,p.w)>0&&overlap(v.dy,v.d,p.dy,p.d)>0);}
+function resolvedFeatures(b,v){
+ const use=effectiveUse(b,v),style=effectiveArchitecture(b,v).style,defaults=functionFeatures[use].slice();
+ if(defaults[0]==='house')defaults[0]=['modernist','brutalist'].includes(style)?'flat':style==='organic'?'shed':'gable';
+ const f=Object.fromEntries(featureRoles.map((k,i)=>[k,v.features[k]==='auto'?defaults[i]:v.features[k]]));
+ const covered=roofSupported(b,v);if(covered){f.roofForm='flat';f.roofSkin='solid';}
+ // Only volume entrances at ground level; explicit choices on upper volumes
+ // remain saved for reuse but receive no exterior ground-level entrance.
+ if(v.z>0){f.entry='none';if(f.openings==='garage')f.openings='institution';}
+ return {...f,covered};
+}
+function setFeatures(draft,id,volumeId,features){
+ const next=normalizeFeatures(features);
+ return volumeId==='base'?replace(draft,id,{features:next}):editVolume(draft,id,volumeId,{features:next});
+}
 // Function-map colors describe program, not architectural materials or style.
 const useColors=Object.freeze({
  'Residential':'#78a8c4','Retail & hospitality':'#d8a16b','Workplaces':'#a497c6',
@@ -90,7 +130,7 @@ const cleanName=(v,max=64)=>{assert(typeof v==='string'&&v.trim().length>0&&v.tr
 const whole=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
 const quarter=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max&&Number.isInteger(v*4);
 const overlap=(a,l,b,m)=>Math.min(a+l,b+m)-Math.max(a,b);
-const parts=b=>[{id:'base',name:'Base volume',dx:0,dy:0,z:0,w:b.w,d:b.d,height:b.height,use:b.type,architecture:b.architecture},...(b.volumes||[])];
+const parts=b=>[{id:'base',name:'Base volume',dx:0,dy:0,z:0,w:b.w,d:b.d,height:b.height,use:b.type,architecture:b.architecture,features:b.features},...(b.volumes||[])];
 function bounds(b){const p=parts(b);const left=Math.min(...p.map(v=>v.dx)),right=Math.max(...p.map(v=>v.dx+v.w)),top=Math.min(...p.map(v=>v.dy)),bottom=Math.max(...p.map(v=>v.dy+v.d));return {dx:left,dy:top,w:right-left,d:bottom-top,height:Math.max(...p.map(v=>v.z+v.height))};}
 function worldParts(b){return parts(b).map(v=>({...v,x:b.x+v.dx,y:b.y+v.dy}));}
 function composition(raw,schema=VERSION){
@@ -114,11 +154,15 @@ function composition(raw,schema=VERSION){
   assert(use===null||typeof use==='string'&&Object.hasOwn(catalog,use),'Unknown volume function.');
   if(schema<4)assert(v.architecture===undefined||v.architecture===null,'Older designs cannot contain volume architecture.');
   const architecture=schema<4||v.architecture===null?null:normalizeArchitecture(v.architecture);
-  return {id,name:cleanName(v.name),dx,dy,z,w,d,height,use,architecture};
+  if(schema<5)assert(v.features===undefined||v.features===null,'Older designs cannot contain volume features.');
+  const features=schema<5?defaultFeatures():normalizeFeatures(v.features);
+  return {id,name:cleanName(v.name),dx,dy,z,w,d,height,use,architecture,features};
  });
  if(schema<4)assert(raw.architecture===undefined||raw.architecture===null,'Older designs cannot contain architecture.');
  const architecture=schema<4?defaultArchitecture():normalizeArchitecture(raw.architecture);
- const body={type,w,d,height,orientation,architecture,volumes},p=parts(body),box=bounds(body);
+ if(schema<5)assert(raw.features===undefined||raw.features===null,'Older designs cannot contain features.');
+ const features=schema<5?defaultFeatures():normalizeFeatures(raw.features);
+ const body={type,w,d,height,orientation,architecture,features,volumes},p=parts(body),box=bounds(body);
  assert(box.w<=MAX_SPAN&&box.d<=MAX_SPAN,'The composition must fit within '+MAX_SPAN+' × '+MAX_SPAN+' grid cells.');
  const links=p.map(()=>[]);
  for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++){
@@ -137,13 +181,13 @@ function initial(preset='expanded',extent=W.presets[preset]?.extent??16,empty=fa
  const world=base(preset,extent);
  const buildings=empty?[]:world.buildings.map(b=>{
   const type=b.type==='residence'?'house':b.type;
-  return {id:b.id,name:b.name,type,x:b.x,y:b.y,w:b.w,d:b.h,height:catalog[type].height*world.extent/(W.presets[preset].extent??16),orientation:0,architecture:defaultArchitecture(),volumes:[]};
+  return {id:b.id,name:b.name,type,x:b.x,y:b.y,w:b.w,d:b.h,height:catalog[type].height*world.extent/(W.presets[preset].extent??16),orientation:0,architecture:defaultArchitecture(),features:defaultFeatures(),volumes:[]};
  });
  for(const b of buildings)b.height=Math.max(.5,Math.round(b.height*4)/4);
  return normalize({kind:KIND,version:VERSION,preset,extent,buildings,templates});
 }
 function normalize(draft){
- assert(draft&&typeof draft==='object'&&draft.kind===KIND&&[1,2,3,VERSION].includes(draft.version),'Not a supported Microcosm Studio design file.');
+ assert(draft&&typeof draft==='object'&&draft.kind===KIND&&[1,2,3,4,VERSION].includes(draft.version),'Not a supported Microcosm Studio design file.');
  const legacy=draft.version===1,world=base(draft.preset,draft.extent);
  assert(Array.isArray(draft.buildings)&&draft.buildings.length<=LIMIT,'A design may have at most '+LIMIT+' buildings.');
  const {paths,services,starts}=reserved(world),occupied=new Set(),ids=new Set(),clean=[];let total=0;
@@ -188,7 +232,7 @@ function nextId(draft){let i=1;const ids=new Set(draft.buildings.map(b=>b.id));w
 function labelForChoice(draft,choice){if(Object.hasOwn(catalog,choice))return catalog[choice].label;const t=draft.templates.find(t=>'template:'+t.id===choice);return t?.name??'saved design';}
 function template(draft,choice,style='neutral'){
  let b,label;
- if(typeof choice==='string'&&Object.hasOwn(catalog,choice)){const c=catalog[choice];label=c.label;b={type:choice,w:c.w,d:c.d,height:c.height,orientation:0,architecture:defaultArchitecture(style),volumes:[]};}
+ if(typeof choice==='string'&&Object.hasOwn(catalog,choice)){const c=catalog[choice];label=c.label;b={type:choice,w:c.w,d:c.d,height:c.height,orientation:0,architecture:defaultArchitecture(style),features:defaultFeatures(),volumes:[]};}
  else {const t=draft.templates.find(t=>'template:'+t.id===choice);assert(t,'Choose a building type or saved design.');label=t.name;b=composition(t);}
  let i=1;const names=new Set(draft.buildings.map(b=>b.name));while(names.has(label+' '+i))i++;
  return {id:nextId(draft),name:label+' '+i,...b};
@@ -227,7 +271,7 @@ function addVolume(draft,id,kind='wing',parent='base'){
    for(const [dx,dy] of [[anchor.dx+anchor.w,anchor.dy],[anchor.dx-w,anchor.dy],[anchor.dx,anchor.dy+anchor.d],[anchor.dx,anchor.dy-d]])proposals.push({id:volumeId,name,dx,dy,w,d,z,height});
   }
  }else throw Error('Choose a wing or an upper volume.');
- for(const v of proposals)try{return {draft:replace(draft,id,{volumes:[...b.volumes,{...v,use:anchor.id==='base'?null:anchor.use,architecture:anchor.id==='base'?null:anchor.architecture}]}),volume:volumeId};}catch(_){}
+ for(const v of proposals)try{return {draft:replace(draft,id,{volumes:[...b.volumes,{...v,use:anchor.id==='base'?null:anchor.use,architecture:anchor.id==='base'?null:anchor.architecture,features:defaultFeatures()}]}),volume:volumeId};}catch(_){}
  throw Error(kind==='floor'?'No valid full-floor position on the selected roof.':kind==='upper'?'No valid roof position for another volume.':'No available attached wing position. Choose another volume or move the building.');
 }
 function editVolume(draft,id,volumeId,patch){
@@ -253,7 +297,7 @@ function view(draft,showUses=false){
   const box=bounds(b),cp=worldParts(b),c=world.cellSize;
   return {...b,studioFunction:b.type,type:'studio',x:b.x+box.dx,y:b.y+box.dy,w:box.w,h:box.d,studioHeight:box.height,
    studioAnchor:[(b.x+b.w/2)*c,(b.y+b.d/2)*c],
-   studioParts:cp.map(v=>({id:v.id,u:v.x*c,v:v.y*c,w:v.w*c,h:v.d*c,z:v.z,studioHeight:v.height,orientation:b.orientation,studioUse:effectiveUse(b,v),studioUseColor:showUses?useColor(b,v):null,studioArchitecture:resolvedArchitecture(effectiveArchitecture(b,v))}))};
+   studioParts:cp.map(v=>({id:v.id,u:v.x*c,v:v.y*c,w:v.w*c,h:v.d*c,z:v.z,studioHeight:v.height,orientation:b.orientation,studioUse:effectiveUse(b,v),studioUseColor:showUses?useColor(b,v):null,studioArchitecture:resolvedArchitecture(effectiveArchitecture(b,v)),studioFeatures:resolvedFeatures(b,v)}))};
  });
  const occupied=new Set();for(const b of clean.buildings)for(const v of worldParts(b))for(let y=v.y;y<v.y+v.d;y++)for(let x=v.x;x<v.x+v.w;x++)occupied.add(world.at(x,y));
  return {...world,buildings,site:()=>Array.from({length:world.area},(_,k)=>{const [x,y]=world.xy(k);return x===0||y===0||x===world.width-1||y===world.height-1||(world.water(x,y)&&!world.bridges.includes(y))||occupied.has(k)?1:2;})};
@@ -266,6 +310,6 @@ function history(draft){
   undo(){if(!past.length)return false;future.push(current);current=past.pop();return true;},
   redo(){if(!future.length)return false;past.push(current);current=future.pop();return true;}};
 }
-root.MicroStudio={VERSION,KIND,LIMIT,MAX_VOLUMES,MAX_TEMPLATES,MAX_TOTAL,MAX_SPAN,MAX_TOP,catalog,materials,styles,roles,defaultArchitecture,normalizeArchitecture,effectiveArchitecture,resolvedArchitecture,shade,setArchitecture,useColors,effectiveUse,uses,useColor,base,reserved,initial,normalize,template,labelForChoice,candidate,place,replace,rotate,remove,clear,parts,bounds,worldParts,addVolume,editVolume,removeVolume,saveTemplate,removeTemplate,view,history};
+root.MicroStudio={VERSION,KIND,LIMIT,MAX_VOLUMES,MAX_TEMPLATES,MAX_TOTAL,MAX_SPAN,MAX_TOP,catalog,materials,styles,roles,defaultArchitecture,normalizeArchitecture,effectiveArchitecture,resolvedArchitecture,shade,setArchitecture,featureOptions,featureRoles,defaultFeatures,normalizeFeatures,resolvedFeatures,setFeatures,useColors,effectiveUse,uses,useColor,base,reserved,initial,normalize,template,labelForChoice,candidate,place,replace,rotate,remove,clear,parts,bounds,worldParts,addVolume,editVolume,removeVolume,saveTemplate,removeTemplate,view,history};
 if(typeof module!=='undefined')module.exports=root.MicroStudio;
 })(globalThis);
