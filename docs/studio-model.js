@@ -1,7 +1,7 @@
-/* M0.12d — versioned architectural drafts. No guest firmware or live-map mutation. */
+/* M0.13a — versioned architectural drafts. No guest firmware or live-map mutation. */
 (function(root){'use strict';
 const W=root.MicroWorld||(typeof module!=='undefined'?require('./world.js'):null);
-const VERSION=5,KIND='microcosm-studio',LIMIT=96,MAX_VOLUMES=8,MAX_TEMPLATES=32,MAX_TOTAL=384,MAX_SPAN=12,MAX_TOP=12,copy=o=>JSON.parse(JSON.stringify(o)),cache=new Map();
+const VERSION=6,KIND='microcosm-studio',LIMIT=96,MAX_VOLUMES=8,MAX_TEMPLATES=32,MAX_TOTAL=384,MAX_SPAN=12,MAX_TOP=12,copy=o=>JSON.parse(JSON.stringify(o)),cache=new Map();
 const catalog=Object.freeze(Object.fromEntries([
  ['house','House','Residential',2,2,1.25],['apartment','Apartment','Residential',3,2,3],
  ['store','Store','Retail & hospitality',2,2,1],['cafe','Restaurant / café','Retail & hospitality',2,2,1],
@@ -178,6 +178,65 @@ function composition(raw,schema=VERSION){
  assert(seen.size===p.length,'Every volume must connect to the base by a shared wall or roof.');
  return body;
 }
+// Planting is a separate, visual design layer. Ground anchors use quarter
+// cells, with independent physical height and spread scales. Canopies may
+// overhang the water, but roots cannot be placed on water or protected paths.
+const MAX_PLANTS=160;
+const plantCatalog=Object.freeze(Object.fromEntries([
+ ['deciduous','Deciduous tree',1.45,.60,[['Sage green','#84966c'],['Deep green','#527b60'],['Autumn gold','#bca26b']]],
+ ['birch','Birch grove',1.70,.43,[['Spring green','#a2b783'],['Silver green','#859f8a'],['Golden leaves','#c5ae72']]],
+ ['pine','Evergreen',1.65,.48,[['Pine green','#537b65'],['Blue spruce','#779b96'],['Dark forest','#3c6656']]],
+ ['blossom','Flowering tree',1.25,.60,[['Blush pink','#d5a6b1'],['Cream blossom','#e4d6ba'],['Lavender','#b0a0bf']]],
+ ['willow','River willow',1.55,.72,[['Soft olive','#a7b47c'],['Sage green','#849e75'],['Golden willow','#baa768']]],
+ ['shrub','Shrub',.45,.38,[['Sage green','#8f9e76'],['Deep green','#587d60'],['Burgundy','#985f73']]],
+ ['hedge','Hedge',.48,.55,[['Boxwood','#67895f'],['Silvery green','#9bac92'],['Golden green','#b4b67b']]],
+ ['flower','Flower bed',.24,.44,[['Rose pink','#d497ab'],['Lavender','#aca0cd'],['Sunflower gold','#d4ba64']]],
+ ['grass','Ornamental grasses',.38,.35,[['Soft gold','#c1b586'],['Silver grass','#a9b9aa'],['Copper grass','#ba9272']]],
+ ['reed','Shoreline reeds',.52,.32,[['Reed green','#8e9c65'],['Golden reeds','#b8aa74'],['Blue-green','#829d91']]]
+].map(([id,label,height,spread,shades])=>[id,Object.freeze({label,height,spread,shades:Object.freeze(shades.map(([label,color])=>Object.freeze({label,color})))})])));
+const defaultLandscape=()=>({natural:true,plants:[]});
+function normalizeLandscape(raw,world,occupied,protectedCells){
+ assert(raw&&typeof raw==='object'&&!Array.isArray(raw)&&typeof raw.natural==='boolean'&&Array.isArray(raw.plants)&&raw.plants.length<=MAX_PLANTS,'Invalid planting design or planting limit exceeded.');
+ const ids=new Set(),positions=new Set(),plants=[];
+ for(const p of raw.plants){
+  assert(p&&validId(p.id)&&!ids.has(p.id),'Plant identifiers must be unique.');ids.add(p.id);
+  assert(typeof p.type==='string'&&Object.hasOwn(plantCatalog,p.type),'Unknown plant type.');
+  const {id,type,x,y,size,spread,shade,density,orientation}=p;
+  assert(quarter(x,1.25,world.width-1.25)&&quarter(y,1.25,world.height-1.25),'Plant anchors must use quarter cells inside the site.');
+  assert(quarter(size,.5,1.75)&&quarter(spread,.5,1.75),'Plant height and spread scales must be 0.5–1.75.');
+  assert(whole(shade,0,2)&&whole(density,1,3)&&[0,90].includes(orientation),'Invalid plant shade, density or direction.');
+  const cell=world.at(Math.floor(x),Math.floor(y)),key=x+','+y;
+  assert(!positions.has(key),'A planting already occupies that anchor.');positions.add(key);
+  assert(!world.water(Math.floor(x),Math.floor(y))&&Math.abs(x-world.river(y))>world.riverWidth+.05,'Plant roots must be on land, beside rather than in the river.');
+  assert(!occupied.has(cell),'That planting anchor is inside a building footprint.');
+  assert(!protectedCells.paths.has(cell)&&!protectedCells.services.has(cell)&&!protectedCells.starts.has(cell),'That planting overlaps a protected path, court or start.');
+  plants.push({id,type,x,y,size,spread,shade,density,orientation});
+ }
+ return {natural:raw.natural,plants};
+}
+function nextPlantId(draft){const ids=new Set(draft.landscape.plants.map(p=>p.id));let i=1;while(ids.has('plant-'+i))i++;return 'plant-'+i;}
+function plantCandidate(draft,config,id=null){return {...config,id:id??nextPlantId(draft)};}
+function setPlant(draft,config,id=null){
+ if(id!==null)assert(draft.landscape.plants.some(p=>p.id===id),'Select a planting first.');
+ const p=plantCandidate(draft,config,id);
+ return {draft:normalize({...draft,landscape:{...draft.landscape,plants:id===null?[...draft.landscape.plants,p]:draft.landscape.plants.map(q=>q.id===id?p:q)}}),selected:p.id};
+}
+function removePlant(draft,id){assert(draft.landscape.plants.some(p=>p.id===id),'Select a planting first.');return normalize({...draft,landscape:{...draft.landscape,plants:draft.landscape.plants.filter(p=>p.id!==id)}});}
+const setNatural=(draft,natural)=>normalize({...draft,landscape:{...draft.landscape,natural}});
+const clearPlants=draft=>normalize({...draft,landscape:{...draft.landscape,plants:[]}});
+function riverDistance(world,x,y){return Math.max(0,Math.abs(x-world.river(y))-world.riverWidth);}
+function shorePlant(draft,config,id=null){
+ const world=base(draft.preset,draft.extent),p=reserved(world),occ=new Set();
+ for(const b of draft.buildings)for(const v of worldParts(b))for(let y=v.y;y<v.y+v.d;y++)for(let x=v.x;x<v.x+v.w;x++)occ.add(world.at(x,y));
+ const taken=new Set(draft.landscape.plants.filter(p=>p.id!==id).map(p=>p.x+','+p.y)),choices=[];
+ for(let y=1.25;y<=world.height-1.25;y+=.5)for(let x=1.25;x<=world.width-1.25;x+=.5){
+  const k=world.at(Math.floor(x),Math.floor(y)),distance=riverDistance(world,x,y);
+  if(distance>2.5||distance<=.05||world.water(Math.floor(x),Math.floor(y))||taken.has(x+','+y)||occ.has(k)||p.paths.has(k)||p.services.has(k)||p.starts.has(k))continue;
+  choices.push({x,y,distance,center:Math.abs(y-world.height/2)});
+ }
+ choices.sort((a,b)=>a.distance-b.distance||a.center-b.center||a.y-b.y||a.x-b.x);
+ assert(choices.length,'No available riverbank planting location.');return setPlant(draft,{...config,x:choices[0].x,y:choices[0].y},id);
+}
 function initial(preset='expanded',extent=W.presets[preset]?.extent??16,empty=false,templates=[]){
  const world=base(preset,extent);
  const buildings=empty?[]:world.buildings.map(b=>{
@@ -185,10 +244,10 @@ function initial(preset='expanded',extent=W.presets[preset]?.extent??16,empty=fa
   return {id:b.id,name:b.name,type,x:b.x,y:b.y,w:b.w,d:b.h,height:catalog[type].height*world.extent/(W.presets[preset].extent??16),orientation:0,architecture:defaultArchitecture(),features:defaultFeatures(),volumes:[]};
  });
  for(const b of buildings)b.height=Math.max(.5,Math.round(b.height*4)/4);
- return normalize({kind:KIND,version:VERSION,preset,extent,buildings,templates});
+ return normalize({kind:KIND,version:VERSION,preset,extent,buildings,templates,landscape:defaultLandscape()});
 }
 function normalize(draft){
- assert(draft&&typeof draft==='object'&&draft.kind===KIND&&[1,2,3,4,VERSION].includes(draft.version),'Not a supported Microcosm Studio design file.');
+ assert(draft&&typeof draft==='object'&&draft.kind===KIND&&[1,2,3,4,5,VERSION].includes(draft.version),'Not a supported Microcosm Studio design file.');
  const legacy=draft.version===1,world=base(draft.preset,draft.extent);
  assert(Array.isArray(draft.buildings)&&draft.buildings.length<=LIMIT,'A design may have at most '+LIMIT+' buildings.');
  const {paths,services,starts}=reserved(world),occupied=new Set(),ids=new Set(),clean=[];let total=0;
@@ -221,7 +280,9 @@ function normalize(draft){
  if(legacy)assert(draft.templates===undefined||Array.isArray(draft.templates)&&!draft.templates.length,'Version 1 cannot contain saved designs.');
  const source=legacy?[]:draft.templates;assert(Array.isArray(source)&&source.length<=MAX_TEMPLATES,'The design library may contain at most '+MAX_TEMPLATES+' templates.');
  const templateIds=new Set(),templates=source.map(t=>{assert(t&&validId(t.id)&&!templateIds.has(t.id),'Template identifiers must be valid and unique.');templateIds.add(t.id);return {id:t.id,name:cleanName(t.name,56),...composition(t,draft.version)};});
- return {kind:KIND,version:VERSION,preset:draft.preset,extent:draft.extent,buildings:clean,templates};
+ if(draft.version<6)assert(draft.landscape===undefined||draft.landscape===null,'Older designs cannot contain a planting layer.');
+ const landscape=normalizeLandscape(draft.version<6?defaultLandscape():draft.landscape,world,occupied,{paths,services,starts});
+ return {kind:KIND,version:VERSION,preset:draft.preset,extent:draft.extent,buildings:clean,templates,landscape};
 }
 function requireBuilding(draft,id){const b=draft.buildings.find(b=>b.id===id);assert(b,'Select a building first.');return b;}
 function replace(draft,id,patch){
@@ -301,7 +362,10 @@ function view(draft,showUses=false){
    studioParts:cp.map(v=>({id:v.id,u:v.x*c,v:v.y*c,w:v.w*c,h:v.d*c,z:v.z,studioHeight:v.height,orientation:b.orientation,studioUse:effectiveUse(b,v),studioUseColor:showUses?useColor(b,v):null,studioArchitecture:resolvedArchitecture(effectiveArchitecture(b,v)),studioFeatures:resolvedFeatures(b,v),studioRoofRise:roofRise(v.height,v.w*c,v.d*c,resolvedFeatures(b,v).roofForm)}))};
  });
  const occupied=new Set();for(const b of clean.buildings)for(const v of worldParts(b))for(let y=v.y;y<v.y+v.d;y++)for(let x=v.x;x<v.x+v.w;x++)occupied.add(world.at(x,y));
- return {...world,buildings,site:()=>Array.from({length:world.area},(_,k)=>{const [x,y]=world.xy(k);return x===0||y===0||x===world.width-1||y===world.height-1||(world.water(x,y)&&!world.bridges.includes(y))||occupied.has(k)?1:2;})};
+ const studioLandscape={natural:clean.landscape.natural,plants:clean.landscape.plants.map(p=>{
+  const spec=plantCatalog[p.type];return {...p,u:p.x*world.cellSize,v:p.y*world.cellSize,h:spec.height*p.size,radius:spec.spread*p.spread,color:spec.shades[p.shade].color};
+ })};
+ return {...world,buildings,studioLandscape,site:()=>Array.from({length:world.area},(_,k)=>{const [x,y]=world.xy(k);return x===0||y===0||x===world.width-1||y===world.height-1||(world.water(x,y)&&!world.bridges.includes(y))||occupied.has(k)?1:2;})};
 }
 function history(draft){
  let current=normalize(draft),past=[],future=[];
@@ -311,6 +375,6 @@ function history(draft){
   undo(){if(!past.length)return false;future.push(current);current=past.pop();return true;},
   redo(){if(!future.length)return false;past.push(current);current=future.pop();return true;}};
 }
-root.MicroStudio={VERSION,KIND,LIMIT,MAX_VOLUMES,MAX_TEMPLATES,MAX_TOTAL,MAX_SPAN,MAX_TOP,catalog,materials,styles,roles,defaultArchitecture,normalizeArchitecture,effectiveArchitecture,resolvedArchitecture,shade,setArchitecture,featureOptions,featureRoles,defaultFeatures,normalizeFeatures,resolvedFeatures,roofRise,setFeatures,useColors,effectiveUse,uses,useColor,base,reserved,initial,normalize,template,labelForChoice,candidate,place,replace,rotate,remove,clear,parts,bounds,worldParts,addVolume,editVolume,removeVolume,saveTemplate,removeTemplate,view,history};
+root.MicroStudio={VERSION,KIND,MAX_PLANTS,plantCatalog,defaultLandscape,plantCandidate,setPlant,removePlant,setNatural,clearPlants,riverDistance,shorePlant,LIMIT,MAX_VOLUMES,MAX_TEMPLATES,MAX_TOTAL,MAX_SPAN,MAX_TOP,catalog,materials,styles,roles,defaultArchitecture,normalizeArchitecture,effectiveArchitecture,resolvedArchitecture,shade,setArchitecture,featureOptions,featureRoles,defaultFeatures,normalizeFeatures,resolvedFeatures,roofRise,setFeatures,useColors,effectiveUse,uses,useColor,base,reserved,initial,normalize,template,labelForChoice,candidate,place,replace,rotate,remove,clear,parts,bounds,worldParts,addVolume,editVolume,removeVolume,saveTemplate,removeTemplate,view,history};
 if(typeof module!=='undefined')module.exports=root.MicroStudio;
 })(globalThis);
