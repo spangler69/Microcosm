@@ -23,7 +23,7 @@ for(const [key,s] of Object.entries(S.styles))$('addStyle').append(option(key,s.
 for(const prefix of ['add','edit']){
  const [type,rise]=prefix==='add'?['addFoundation','addRise']:['foundation','rise'];
  for(const [id,label] of Object.entries(S.foundations))$(type).append(option(id,label));
- for(const n of [.5,.75,1,1.25,1.5])$(rise).append(option(String(n),n+' units'));$(rise).value='.75';$(rise).value='0.75';
+ for(const n of [.5,.75,1,1.25,1.5])$(rise).append(option(String(n),n+' units'));$(rise).value='0.75';
 }
 function foundationConfig(add=false){return {type:$(add?'addFoundation':'foundation').value,rise:+$(add?'addRise':'rise').value};}
 function foundationControls(add=false){
@@ -107,7 +107,7 @@ function choosePlant(id){
 function placePlant(x,y){safe(()=>{const result=S.setPlant(draft,plantConfig(x,y),selectedPlant);commit(result.draft,null,selectedPlant?'Updated planting.':'Added planting.','base',result.selected);});}
 $('plantType').onchange=()=>{plantShades();$('plantDirection').disabled=$('plantType').value!=='hedge';};
 $('plantForm').onsubmit=e=>{e.preventDefault();placePlant(+$('plantX').value,+$('plantY').value);};
-$('plantOnMap').onclick=()=>{if(mode==='plant'){setMode('select');return;}selected=null;selectedSurface=null;surfacePreview=null;selectedVolume='base';preview=null;plantPreview=null;mode='plant';modeControls();inspector();volumeControls();templateControls();listing();$('plantOnMap').textContent='Cancel map placement';drawOverlay();status('Tap an open land location for this planting.');if(matchMedia('(max-width:850px)').matches)$('stage').scrollIntoView({block:'center',behavior:'smooth'});};
+$('plantOnMap').onclick=()=>{if(mode==='plant'){setMode('select');return;}selected=null;selectedSurface=null;surfacePreview=null;selectedVolume='base';preview=null;plantPreview=null;mode='plant';modeControls();inspector();volumeControls();templateControls();listing();surfaceControls();$('plantOnMap').textContent='Cancel map placement';drawOverlay();status('Tap an open land location for this planting.');if(matchMedia('(max-width:850px)').matches)$('stage').scrollIntoView({block:'center',behavior:'smooth'});};
 $('plantByWater').onclick=()=>safe(()=>{const r=S.shorePlant(draft,plantConfig(),selectedPlant);commit(r.draft,null,'Placed planting beside the river.','base',r.selected);});
 $('plantNew').onclick=()=>choosePlant(null);
 $('plantRemove').onclick=()=>safe(()=>commit(S.removePlant(draft,selectedPlant),null,'Removed planting. Undo to restore.'));
@@ -123,7 +123,7 @@ function surfaceConfig(x=+$('surfaceX').value,y=+$('surfaceY').value){return {ty
 function surfaceControls(){
  const r=surfaceById();if(!r)selectedSurface=null;
  $('surfaceCount').textContent=draft.surfaces.length+' / '+S.MAX_SURFACES;
- $('surfaceRemove').disabled=!r;$('surfaceApply').textContent=r?'Apply surface changes':'Add surface here';$('surfaceOnMap').textContent=mode==='surface'?'Cancel map placement':r?'Move on model':'Place on model';$('surfaceByWater').textContent=r?'Move to river':'Place by river';
+ $('surfaceRemove').disabled=$('surfaceFocus').disabled=!r;$('surfaceApply').textContent=r?'Apply surface changes':'Add surface here';$('surfaceOnMap').textContent=mode==='surface'?'Cancel map placement':r?'Move on model':'Place on model';$('surfaceByWater').textContent=r?'Move to river':'Place by river';
  for(const id of ['surfaceX','surfaceY'])$(id).max=world.width-2;
  if(r){for(const [id,value] of Object.entries({surfaceType:r.type,surfaceX:r.x,surfaceY:r.y,surfaceW:r.w,surfaceD:r.d}))$(id).value=value;surfaceMaterials(r.material);}
  const list=$('surfaceList');list.replaceChildren();
@@ -136,6 +136,7 @@ $('surfaceForm').onsubmit=e=>{e.preventDefault();placeSurface(+$('surfaceX').val
 $('surfaceNew').onclick=()=>chooseSurface(null);
 $('surfaceRemove').onclick=()=>safe(()=>commit(S.removeSurface(draft,selectedSurface),null,'Removed surface. Undo to restore.'));
 $('surfaceOnMap').onclick=()=>{if(mode==='surface'){setMode('select');return;}selected=null;selectedPlant=null;selectedVolume='base';preview=plantPreview=surfacePreview=null;mode='surface';modeControls();inspector();volumeControls();listing();plantControls();$('surfaceOnMap').textContent='Cancel map placement';drawOverlay();status('Tap a valid grid location for the surface.');if(matchMedia('(max-width:850px)').matches)$('stage').scrollIntoView({block:'center',behavior:'smooth'});};
+$('surfaceFocus').onclick=()=>{const r=surfaceById();if(!r)return;setView('perspective');const fit=16/world.extent,span=(r.w+r.d)*world.cellSize,target=Math.min(2.6/fit,Math.max(.91,7/span/fit)),x=r.x+r.w/2,y=r.y+r.d/2;renderer.zoom(target/renderer.view().zoom);const q=renderer.projection(x,y,r.type==='deck'?.42:renderer.groundHeight(x,y));renderer.pan(WIDTH/2-q[0],HEIGHT*.48-q[1]);schedule();if(matchMedia('(max-width:850px)').matches)$('stage').scrollIntoView({block:'center',behavior:'smooth'});};
 $('surfaceByWater').onclick=()=>safe(()=>{
  const config=surfaceConfig(),cells=[],center=world.width/2;
  for(let y=1;y<world.height-config.d;y++)for(let x=1;x<world.width-config.w;x++){let wet=0,dist=Infinity;for(let j=0;j<config.d;j++)for(let i=0;i<config.w;i++){if(world.water(x+i,y+j))wet++;dist=Math.min(dist,S.riverDistance(world,x+i+.5,y+j+.5));}
@@ -178,7 +179,7 @@ function siteControls(){
  try{window.history.replaceState(null,'',hash);}catch(_){}
 }
 function modeControls(){
- const labels={select:'Select a building or planting',add:'Tap an open cell to add',move:'Tap the new location',duplicate:'Tap to place a copy',plant:'Tap land to plant',surface:'Tap a location for the surface'};
+ const labels={select:'Select a building, planting or surface',add:'Tap an open cell to add',move:'Tap the new location',duplicate:'Tap to place a copy',plant:'Tap land to plant',surface:'Tap a location for the surface'};
  $('modeLabel').textContent=labels[mode];$('placementPanel').hidden=mode==='select'||mode==='plant'||mode==='surface';
  if(mode!=='select'&&mode!=='plant'&&mode!=='surface'){$('placementTitle').textContent=mode==='add'?'Place a building':mode==='move'?'Move building':'Duplicate building';$('placementHint').textContent='Tap the map, or enter grid coordinates. Green is valid; red is blocked.';}
  $('add').textContent=mode==='add'?'Choose location…':'Place building';
