@@ -26,11 +26,11 @@ const other=d.buildings[0];bad({x:other.x,y:other.y,w:1,d:1},/overlap/);
 const river=w.xy(Array.from({length:w.area},(_,i)=>i).find(k=>{const [x,y]=w.xy(k);return y>0&&y<w.height-1&&w.water(x,y);}));bad({x:river[0],y:river[1],w:1,d:1},/river/);
 const reserved=S.reserved(w),freePath=[...reserved.paths].find(k=>!w.water(...w.xy(k)));const [px,py]=w.xy(freePath);bad({x:px,y:py,w:1,d:1},/path|bridge/);
 const baseCopy=S.clear(d);const site=[...reserved.services].find(k=>!reserved.paths.has(k));if(site!==undefined){const [x,y]=w.xy(site);assert.throws(()=>S.place(baseCopy,'add',{x,y,type:'house'}),/activity court|path|river/);}
-assert.throws(()=>S.normalize({...d,version:7}),/supported/);assert.throws(()=>S.normalize({...d,preset:'toString'}),/Unknown/);assert.throws(()=>S.normalize({...d,extent:100}),/Unknown/);
+assert.throws(()=>S.normalize({...d,version:8}),/supported/);assert.throws(()=>S.normalize({...d,preset:'toString'}),/Unknown/);assert.throws(()=>S.normalize({...d,extent:100}),/Unknown/);
 assert.deepEqual(signatures,Object.fromEntries(Object.entries(W.presets).map(([k,v])=>[k,W.compile(v).signature])));
 console.log('PASS rejected invalid or conflicting edits; baseline manifests unchanged');
 // M0.12b: migrate version 1, retain complete geometry and validate whole compositions.
-const legacy=JSON.parse(JSON.stringify(d));legacy.version=1;delete legacy.landscape;delete legacy.templates;for(const b of legacy.buildings){delete b.volumes;delete b.architecture;delete b.features;}
+const legacy=JSON.parse(JSON.stringify(d));legacy.version=1;delete legacy.landscape;delete legacy.surfaces;for(const b of [...legacy.buildings,...(legacy.templates||[])])delete b.foundation;delete legacy.templates;for(const b of legacy.buildings){delete b.volumes;delete b.architecture;delete b.features;}
 assert.deepEqual(S.normalize(legacy),d);
 const bare=S.initial('expanded',32,true),placed=S.place(bare,'add',{x:3,y:3,type:'house'}),cid=placed.selected;
 const wing=S.addVolume(placed.draft,cid,'wing'),upper=S.addVolume(wing.draft,cid,'upper','base'),composed=upper.draft,cb=composed.buildings[0];
@@ -55,7 +55,7 @@ assert.deepEqual(S.normalize(JSON.parse(JSON.stringify(saved.draft))),saved.draf
 assert.throws(()=>S.normalize({...saved.draft,version:1}),/Version 1/);
 console.log('PASS modular massing, exact projected footprint, roof support, collision and connectivity, four rotations, independent reusable templates, history and v1 migration');
 // M0.12b.1: explicit functions are independent of geometry and survive all operations.
-const legacy2=JSON.parse(JSON.stringify(saved.draft));legacy2.version=2;delete legacy2.landscape;
+const legacy2=JSON.parse(JSON.stringify(saved.draft));legacy2.version=2;delete legacy2.landscape;delete legacy2.surfaces;for(const b of [...legacy2.buildings,...(legacy2.templates||[])])delete b.foundation;
 for(const b of [...legacy2.buildings,...legacy2.templates]){delete b.architecture;delete b.features;for(const v of b.volumes){delete v.use;delete v.architecture;delete v.features;}}
 assert.deepEqual(S.normalize(legacy2),saved.draft);
 const ground=S.replace(placed.draft,cid,{type:'cafe',height:1.25,name:'Market Street'});
@@ -88,7 +88,7 @@ assert.equal(new Set(program.map(v=>v.studioUseColor)).size,2);assert(neutral.ev
 assert.deepEqual(S.view(mixed,true).site(),S.view(mixed).site());assert.deepEqual(S.initial('campus',16,true,mt.draft.templates).templates,mt.draft.templates);
 console.log('PASS v2 migration, mixed-use floors and wings, inherited/explicit program, full-floor footprints, invalid-function rejection, rotation, reuse, movement, undo and independent use visualization');
 // M0.12c: style, material shades and program stay independently configurable.
-const legacy3=JSON.parse(JSON.stringify(mt.draft));legacy3.version=3;delete legacy3.landscape;
+const legacy3=JSON.parse(JSON.stringify(mt.draft));legacy3.version=3;delete legacy3.landscape;delete legacy3.surfaces;for(const b of [...legacy3.buildings,...(legacy3.templates||[])])delete b.foundation;
 for(const b of [...legacy3.buildings,...legacy3.templates]){delete b.architecture;delete b.features;for(const v of b.volumes){delete v.architecture;delete v.features;}}
 assert.deepEqual(S.normalize(legacy3),mt.draft);
 const six=Object.keys(S.styles).filter(k=>k!=='neutral');assert.equal(six.length,6);
@@ -117,7 +117,7 @@ assert.deepEqual(S.normalize(JSON.parse(JSON.stringify(archSaved.draft))),archSa
 const colored=S.view(styled,true).buildings[0].studioParts;assert.equal(colored[1].studioArchitecture.style,'scandinavian');assert(colored[1].studioUseColor);
 console.log('PASS six styles, every permitted material shade, v3 migration, independent per-volume style/use, inheritance, whole-building update, template persistence, rotation and undo');
 // M0.12d: functional feature defaults, independent overrides, geometry invariants.
-const legacy4=JSON.parse(JSON.stringify(archSaved.draft));legacy4.version=4;delete legacy4.landscape;
+const legacy4=JSON.parse(JSON.stringify(archSaved.draft));legacy4.version=4;delete legacy4.landscape;delete legacy4.surfaces;for(const b of [...legacy4.buildings,...(legacy4.templates||[])])delete b.foundation;
 for(const b of [...legacy4.buildings,...legacy4.templates]){delete b.features;for(const v of b.volumes)delete v.features;}
 assert.deepEqual(S.normalize(legacy4),archSaved.draft);
 const greenhouse=S.place(bare,'add',{x:3,y:3,type:'greenhouse',style:'japanese'}),gid=greenhouse.selected,gb=greenhouse.draft.buildings[0];
@@ -142,7 +142,7 @@ for(const role of S.featureRoles){for(const id of Object.keys(S.featureOptions[r
 for(const type of Object.keys(S.catalog)){const x=S.replace(placed.draft,cid,{type}),b=x.buildings[0],r=S.resolvedFeatures(b,S.parts(b)[0]);assert(S.featureRoles.every(k=>r[k]!=='auto'));}
 console.log('PASS function-specific features for every building, greenhouse glazing, roof support, v4 migration, persistent independent overrides, geometry and program preservation, rotation, history and templates');
 // M0.13a: optional natural vegetation and user-defined planting layer.
-const legacy5=JSON.parse(JSON.stringify(fSaved.draft));legacy5.version=5;delete legacy5.landscape;
+const legacy5=JSON.parse(JSON.stringify(fSaved.draft));legacy5.version=5;delete legacy5.landscape;delete legacy5.surfaces;for(const b of [...legacy5.buildings,...(legacy5.templates||[])])delete b.foundation;
 assert.deepEqual(S.normalize(legacy5),fSaved.draft);
 const plantConfig={type:'willow',x:3.25,y:3.25,size:1.25,spread:1.5,shade:1,density:3,orientation:0};
 const plant=S.setPlant(bare,plantConfig),pid=plant.selected,planted=plant.draft;
@@ -163,6 +163,50 @@ assert.deepEqual(S.normalize(JSON.parse(JSON.stringify(noNatural))),noNatural);
 assert.deepEqual(S.clear(noNatural).landscape,noNatural.landscape);assert.equal(S.removePlant(noNatural,pid).landscape.plants.length,1);assert.equal(S.clearPlants(noNatural).landscape.plants.length,0);
 assert.equal(W.compile(W.presets.expanded).studioLandscape,undefined);
 console.log('PASS v5 migration, independent planting, quarter-cell anchors, protected water/building checks, riverbank auto-placement, height/spread/density/shade, natural toggle, history and persistence');
+// M0.13b — genuine v6 migration, separate foundations and surface layer.
+const v6=JSON.parse(JSON.stringify(noNatural));v6.version=6;delete v6.surfaces;for(const b of [...v6.buildings,...v6.templates])delete b.foundation;
+assert.deepEqual(S.normalize(v6),noNatural);
+const wetPlace=(draft,type,foundation,requireWet=true)=>{const w=S.base(draft.preset,draft.extent);for(let y=1;y<w.height-1;y++)for(let x=1;x<w.width-1;x++)try{const r=S.place(draft,'add',{x,y,type,foundation});const l=S.siteLayout(w,r.draft.buildings,r.draft.surfaces,r.draft.landscape.plants);if(!requireWet||l.waterCount.get(r.selected)>0)return r;}catch(_){}throw Error('No valid waterfront location');};
+let waterfront=S.initial('expanded',32,true);
+const floating=wetPlace(waterfront,'cafe',{type:'floating',rise:.75});waterfront=floating.draft;
+const fb=waterfront.buildings[0],fId=floating.selected;assert.equal(fb.foundation.type,'floating');
+let layout=S.siteLayout(w,waterfront.buildings,waterfront.surfaces,waterfront.landscape.plants);
+assert.equal(layout.waterCount.get(fId),4);assert(layout.access.has(fId));
+assert(layout.access.get(fId).cells.every(k=>layout.terrain[k]===2));
+assert(!w.water(...w.xy(layout.access.get(fId).landing)));
+assert.throws(()=>S.replace(waterfront,fId,{foundation:S.defaultFoundation()}),/river/);
+assert.throws(()=>S.replace(waterfront,fId,{x:3,y:3}),/Floating/);
+assert.throws(()=>S.replace(waterfront,fId,{foundation:{type:'piles',rise:3}}),/Pile height/);
+const overFloor=S.addVolume(waterfront,fId,'floor'),mixedWater=S.editVolume(overFloor.draft,fId,overFloor.volume,{use:'apartment'});
+const wf=S.setArchitecture(mixedWater,fId,'base',S.defaultArchitecture('modernist'));
+const reuse=S.saveTemplate(wf,fId,'Floating café and apartments');
+assert.equal(reuse.draft.templates[0].foundation.type,'floating');
+assert.equal(S.template(reuse.draft,'template:'+reuse.template).foundation.type,'floating');
+assert.equal(S.template(reuse.draft,'template:'+reuse.template,'neutral',S.defaultFoundation()).foundation.type,'ground');
+const pile=wetPlace(reuse.draft,'house',{type:'piles',rise:1.25});waterfront=pile.draft;
+const pId=pile.selected;
+layout=S.siteLayout(w,waterfront.buildings,waterfront.surfaces,waterfront.landscape.plants);
+assert(layout.waterCount.get(pId)>0);assert.equal(S.view(waterfront).buildings.find(b=>b.id===pId).studioFoundation.level,1.25);
+assert.equal(S.view(waterfront).buildings.find(b=>b.id===fId).studioFoundation.level,.28);
+const raisedOnLand=S.replace(placed.draft,cid,{foundation:{type:'piles',rise:.75}});assert.equal(S.view(raisedOnLand).buildings[0].studioFoundation.type,'piles');
+function surfFind(draft,type,wet){for(let y=1;y<w.height-1;y++)for(let x=1;x<w.width-1;x++)try{const r={type,material:type==='deck'?'timber':'stone',x,y,w:2,d:2};if(wet&&!Array.from({length:2},(_,j)=>Array.from({length:2},(_,i)=>w.water(x+i,y+j))).flat().some(Boolean))continue;return S.setSurface(draft,r);}catch(_){}throw Error('No valid surface');}
+const boardwalk=surfFind(waterfront,'deck',true);waterfront=boardwalk.draft;
+const paving=surfFind(waterfront,'paving',false);waterfront=paving.draft;
+assert.equal(S.view(waterfront).studioSurfaces.length,2);
+const board=waterfront.surfaces[0];for(let y=board.y;y<board.y+board.d;y++)for(let x=board.x;x<board.x+board.w;x++)assert.equal(S.view(waterfront).site()[w.at(x,y)],2);
+assert.throws(()=>S.setSurface(waterfront,{...board,type:'paving',material:'stone'},board.id),/water|land/);
+assert.throws(()=>S.setSurface(waterfront,{type:'paving',material:'stone',x:fb.x,y:fb.y,w:1,d:1}),/building|land/);
+assert.throws(()=>S.setPlant(waterfront,{...plantConfig,x:paving.draft.surfaces[1].x+.25,y:paving.draft.surfaces[1].y+.25}),/footprint/);
+const landSurface=waterfront.surfaces[1];const movedSurface=S.setSurface(waterfront,{...landSurface,material:'brick'},landSurface.id).draft;
+assert.equal(movedSurface.surfaces[1].material,'brick');
+const groundHistory=S.history(waterfront);groundHistory.commit(movedSurface);groundHistory.undo();assert.deepEqual(groundHistory.current,waterfront);groundHistory.redo();assert.deepEqual(groundHistory.current,movedSurface);
+assert.deepEqual(S.normalize(JSON.parse(JSON.stringify(waterfront))),waterfront);
+assert.equal(S.removeSurface(waterfront,landSurface.id).surfaces.length,1);
+const ww=S.base('expanded',32);let isolated=null;
+for(let y=2;y<30&&!isolated;y++)for(let x=2;x<30&&!isolated;x++)if(ww.water(x,y)&&[0,1,2,3].every(dir=>{const k=ww.neighbor(ww.at(x,y),dir);return ww.water(...ww.xy(k));})&&!ww.bridges.includes(y)&&!ww.bridges.includes(y-1)&&!ww.bridges.includes(y+1))isolated={type:'deck',material:'timber',x,y,w:1,d:1};
+assert(isolated);assert.throws(()=>S.setSurface(bare,isolated),/connect|protected/);
+assert.equal(W.compile(W.presets.expanded).studioSurfaces,undefined);
+console.log('PASS v6 migration, pile and floating foundations, protected ground and river, explicit shore connectivity, mixed-use template reuse, boardwalks, paving, history and JSON round-trip');
 // Test the actual shared renderer using a finite-coordinate Canvas oracle.
 const finite=(...args)=>{for(const v of args)if(typeof v==='number')assert(Number.isFinite(v),'non-finite rendering coordinate');};
 const gradient=()=>({addColorStop:finite});let polygons=0;
@@ -193,3 +237,6 @@ const plantRenderer=context.HabitatRenderer.renderer(canvas(),S.view(botanic));
 for(let i=0;i<4;i++){plantRenderer.draw({people:[]},0,0,-1,0,false,false,{weather:'clear',motion:false});plantRenderer.rotate(1);}
 const useRenderer=context.HabitatRenderer.renderer(canvas(),S.view(mixed,true));for(let n=0;n<4;n++){useRenderer.draw({people:[]},0,0,-1,0,false,false,{weather:'clear',motion:false});useRenderer.rotate(1);}
 console.log('PASS shared renderer draws tall architectural masses with finite geometry; inverse projection and camera preservation across edits');
+
+for(const design of [waterfront,raisedOnLand]){const r=context.HabitatRenderer.renderer(canvas(),S.view(design));for(let i=0;i<4;i++){r.draw({people:[]},0,0,-1,0,false,false,{weather:'clear',motion:false});r.rotate(1);}}
+console.log('PASS raised and floating foundations, gangways, paving and boardwalk finite perspective rendering in four rotations');

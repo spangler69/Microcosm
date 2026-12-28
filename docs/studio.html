@@ -3,10 +3,10 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f0eee5"><meta name="description" content="Design a small architectural town in Microcosm Studio.">
 <title>Microcosm Studio · Town editor</title>
-<link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./studio.css?v=013a">
-<script defer src="./world.js"></script><script defer src="./habitat-renderer.js?v=013a"></script><script defer src="./studio-model.js?v=013a"></script><script defer src="./studio-editor.js?v=013a"></script>
+<link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./studio.css?v=013b">
+<script defer src="./world.js"></script><script defer src="./habitat-renderer.js?v=013b"></script><script defer src="./studio-model.js?v=013b"></script><script defer src="./studio-editor.js?v=013b"></script>
 </head><body><main>
-<header class="pagehead"><div><p class="kicker">Microcosm Studio / M0.13a</p><h1>Town editor</h1><p class="intro">Shape a small town in a paused architectural model.</p></div><nav aria-label="Project"><a id="habitat" href="./index.html#expanded">Living Habitat ↗</a><a href="./studio-design-brief.html">Design brief ↗</a><a id="plans" href="./world-plans.html#expanded">World plans ↗</a></nav></header>
+<header class="pagehead"><div><p class="kicker">Microcosm Studio / M0.13b</p><h1>Town editor</h1><p class="intro">Shape a small town in a paused architectural model.</p></div><nav aria-label="Project"><a id="habitat" href="./index.html#expanded">Living Habitat ↗</a><a href="./studio-design-brief.html">Design brief ↗</a><a id="plans" href="./world-plans.html#expanded">World plans ↗</a></nav></header>
 <div class="sitebar" aria-label="Site and document">
  <label>Site <select id="preset"><option value="expanded">Expanded river campus · 32 × 32</option><option value="campus">Fine-grid campus · 32 × 32</option><option value="original">River habitat · 16 × 16</option><option value="mirrored">Mirrored habitat · 16 × 16</option></select></label>
  <label>Extent <select id="extent"><option value="16">16 × 16 units</option><option value="24">24 × 24 units</option><option value="32">32 × 32 units</option></select></label>
@@ -25,7 +25,8 @@
  <aside class="tools" aria-label="Design controls">
   <section class="panel add-panel"><div class="section-heading"><h2>Add a building</h2><span id="count"></span></div>
    <label>Building type or saved design <select id="addType"></select></label><label>Initial architectural style <select id="addStyle"></select></label>
-   <div class="actions"><button id="add" type="button" class="primary">Place building</button><button id="autoAdd" type="button">Auto place</button><button id="riverAdd" type="button">Place by river</button></div>
+   <div class="fields two"><label>Foundation <select id="addFoundation"></select></label><label id="addRiseLabel" hidden>Pile height <select id="addRise"></select></label></div>
+   <div class="actions"><button id="add" type="button" class="primary">Place building</button><button id="autoAdd" type="button">Auto place</button><button id="riverAdd" type="button">Place by river</button><button id="waterAdd" type="button" hidden>Place over water</button></div>
   </section>
   <section id="placementPanel" class="panel placement" hidden><div class="section-heading"><h2 id="placementTitle">Placement</h2><button id="cancel" type="button">Cancel</button></div><p id="placementHint" class="muted"></p>
    <form id="placeForm"><div class="fields two"><label>Grid X<input id="placeX" type="number" min="1" max="30" step="1" value="1" required></label><label>Grid Y<input id="placeY" type="number" min="1" max="30" step="1" value="1" required></label></div><button type="submit" class="primary">Place at coordinates</button></form>
@@ -48,6 +49,20 @@
    <button id="plantClear" type="button" class="quiet danger" disabled>Clear custom plantings</button>
    <p class="muted">Plant on open land, including riverbanks. Roots stay clear of buildings, paths and water. Canopies can overhang the river. Existing natural vegetation is optional.</p>
   </details>
+  <details class="panel planting-panel" id="surfacePanel">
+   <summary><strong>Ground &amp; waterfront</strong><span id="surfaceCount" class="muted">0 / 48</span></summary>
+   <form id="surfaceForm">
+    <label>Surface type<select id="surfaceType"></select></label>
+    <label>Material<select id="surfaceMaterial"></select></label>
+    <div class="fields two"><label>Width (cells)<input id="surfaceW" type="number" min="1" max="8" step="1" value="2" required></label><label>Depth (cells)<input id="surfaceD" type="number" min="1" max="8" step="1" value="2" required></label></div>
+    <div class="fields two"><label>Grid X<input id="surfaceX" type="number" min="1" max="30" step="1" value="3" required></label><label>Grid Y<input id="surfaceY" type="number" min="1" max="30" step="1" value="3" required></label></div>
+    <button id="surfaceApply" type="submit" class="primary">Add surface here</button>
+    <div class="fields two"><button id="surfaceOnMap" type="button">Place on model</button><button id="surfaceByWater" type="button">Place by river</button></div>
+    <div class="fields two"><button id="surfaceNew" type="button">New surface</button><button id="surfaceRemove" type="button" class="danger" disabled>Remove selected</button></div>
+   </form>
+   <div id="surfaceList" class="building-list" aria-label="Designed ground surfaces"></div>
+   <p class="muted">Land paving creates paths and terraces. Boardwalks can cross water or form piers, but must connect to land. Foundations have automatic shore access.</p>
+  </details>
   <section class="panel inspector"><div class="section-heading"><h2>Building inspector</h2><span id="inspectorStatus" class="muted">No selection</span></div>
    <p id="emptySelection" class="muted">Select a building in the model or building list.</p>
    <form id="editForm" hidden>
@@ -56,6 +71,8 @@
     <div class="fields two"><label>Base width (cells)<input id="width" type="number" min="1" max="8" step="1" required></label><label>Base depth (cells)<input id="depth" type="number" min="1" max="8" step="1" required></label></div>
     <div class="fields two"><label>Base height (units)<input id="height" type="number" min=".5" max="6" step=".25" required></label><label>Entrance direction<select id="orientation"><option value="0">South</option><option value="90">East</option><option value="180">North</option><option value="270">West</option></select></label></div>
     <div class="fields two"><label>Grid X<input id="x" type="number" min="1" max="30" step="1" required></label><label>Grid Y<input id="y" type="number" min="1" max="30" step="1" required></label></div>
+    <div class="fields two"><label>Foundation<select id="foundation"></select></label><label id="riseLabel" hidden>Pile height<select id="rise"></select></label></div>
+    <p class="muted" id="foundationNote"></p>
     <div id="dimensions" class="muted"></div><button type="submit" class="primary">Apply changes</button>
     <div class="actions inspector-actions"><button id="move" type="button">Move</button><button id="rotate" type="button">Rotate 90°</button><button id="duplicate" type="button">Duplicate</button><button id="remove" type="button" class="danger">Remove</button></div>
    </form>
@@ -102,7 +119,7 @@
     <div class="fields two"><label>Offset X (cells)<input id="volumeDX" type="number" min="-12" max="12" step="1" required></label><label>Offset Y (cells)<input id="volumeDY" type="number" min="-12" max="12" step="1" required></label></div>
     <div class="fields two"><label>Width (cells)<input id="volumeW" type="number" min="1" max="8" step="1" required></label><label>Depth (cells)<input id="volumeD" type="number" min="1" max="8" step="1" required></label></div>
     <div class="fields two"><label>Elevation (units)<input id="volumeZ" type="number" min="0" max="11.5" step=".25" required></label><label>Height (units)<input id="volumeHeight" type="number" min=".5" max="6" step=".25" required></label></div>
-    <p class="muted">Offsets are relative to the base rectangle. Elevation is measured from ground level.</p>
+    <p class="muted">Offsets are relative to the base rectangle. Elevation is relative to the building foundation.</p>
     <button type="submit" class="primary">Apply volume</button><button id="removeVolume" type="button" class="danger">Remove volume</button>
    </form>
   </section>
@@ -116,5 +133,5 @@
  </aside>
 </div>
 
-<footer><p><strong>Design draft only.</strong> Paths, water, activity courts and inhabitant starts are protected. Each volume may have a different function. Functions describe design intent for now, not running services. The original living Habitat remains unchanged. Designs are saved locally in this browser and can be exported as JSON.</p><p>Dimensions use relative world units, not metres. Volumes are conceptual masses, not structural calculations. Style and features do not change validated footprints, volume heights or function. Planting is a visual draft layer; water structures, paths and new inhabitant activities follow in later milestones.</p></footer>
+<footer><p><strong>Design draft only.</strong> Existing paths, bridges, activity courts and inhabitant starts are protected. Over-water buildings require explicit foundations and shore access. Each volume may have a different function. Functions describe design intent for now, not running services. The original living Habitat remains unchanged. Designs are saved locally in this browser and can be exported as JSON.</p><p>Dimensions use relative world units, not metres. Volumes are conceptual masses, not structural calculations. Style and features do not change validated footprints, volume heights or function. Planting, foundations and public surfaces are conceptual draft features; water-body editing and living inhabitant activities follow in later milestones.</p></footer>
 </main></body></html>

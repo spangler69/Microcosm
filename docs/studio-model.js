@@ -1,7 +1,7 @@
-/* M0.13a — versioned architectural drafts. No guest firmware or live-map mutation. */
+/* M0.13b — versioned architectural drafts. No guest firmware or live-map mutation. */
 (function(root){'use strict';
 const W=root.MicroWorld||(typeof module!=='undefined'?require('./world.js'):null);
-const VERSION=6,KIND='microcosm-studio',LIMIT=96,MAX_VOLUMES=8,MAX_TEMPLATES=32,MAX_TOTAL=384,MAX_SPAN=12,MAX_TOP=12,copy=o=>JSON.parse(JSON.stringify(o)),cache=new Map();
+const VERSION=7,KIND='microcosm-studio',LIMIT=96,MAX_VOLUMES=8,MAX_TEMPLATES=32,MAX_TOTAL=384,MAX_SPAN=12,MAX_TOP=12,copy=o=>JSON.parse(JSON.stringify(o)),cache=new Map();
 const catalog=Object.freeze(Object.fromEntries([
  ['house','House','Residential',2,2,1.25],['apartment','Apartment','Residential',3,2,3],
  ['store','Store','Retail & hospitality',2,2,1],['cafe','Restaurant / café','Retail & hospitality',2,2,1],
@@ -106,6 +106,15 @@ function setFeatures(draft,id,volumeId,features){
  return volumeId==='base'?replace(draft,id,{features:next}):editVolume(draft,id,volumeId,{features:next});
 }
 // Function-map colors describe program, not architectural materials or style.
+// Foundations belong to the whole composition, not to its individual uses or styles.
+const foundations=Object.freeze({ground:'On land',piles:'Raised on pilings',floating:'Floating platform'});
+const defaultFoundation=()=>({type:'ground',rise:.75});
+function normalizeFoundation(f){
+ assert(f&&typeof f==='object'&&Object.hasOwn(foundations,f.type),'Choose a valid foundation type.');
+ assert(quarter(f.rise,.5,1.5),'Pile height must be 0.5–1.5 units in quarter-unit steps.');
+ return {type:f.type,rise:f.rise};
+}
+const foundationLevel=b=>b.foundation.type==='piles'?b.foundation.rise:b.foundation.type==='floating'?.28:null;
 const useColors=Object.freeze({
  'Residential':'#78a8c4','Retail & hospitality':'#d8a16b','Workplaces':'#a497c6',
  'Public services':'#c98581','Community & recreation':'#82ae87','Existing habitat':'#b7b8aa'
@@ -163,7 +172,9 @@ function composition(raw,schema=VERSION){
  const architecture=schema<4?defaultArchitecture():normalizeArchitecture(raw.architecture);
  if(schema<5)assert(raw.features===undefined||raw.features===null,'Older designs cannot contain features.');
  const features=schema<5?defaultFeatures():normalizeFeatures(raw.features);
- const body={type,w,d,height,orientation,architecture,features,volumes},p=parts(body),box=bounds(body);
+ if(schema<7)assert(raw.foundation===undefined||raw.foundation===null,'Older designs cannot contain foundations.');
+ const foundation=schema<7?defaultFoundation():normalizeFoundation(raw.foundation);
+ const body={type,w,d,height,orientation,architecture,features,foundation,volumes},p=parts(body),box=bounds(body);
  assert(box.w<=MAX_SPAN&&box.d<=MAX_SPAN,'The composition must fit within '+MAX_SPAN+' × '+MAX_SPAN+' grid cells.');
  const links=p.map(()=>[]);
  for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++){
@@ -208,7 +219,7 @@ function normalizeLandscape(raw,world,occupied,protectedCells){
   const cell=world.at(Math.floor(x),Math.floor(y)),key=x+','+y;
   assert(!positions.has(key),'A planting already occupies that anchor.');positions.add(key);
   assert(!world.water(Math.floor(x),Math.floor(y))&&Math.abs(x-world.river(y))>world.riverWidth+.05,'Plant roots must be on land, beside rather than in the river.');
-  assert(!occupied.has(cell),'That planting anchor is inside a building footprint.');
+  assert(!occupied.has(cell),'That planting anchor is inside a building footprint, ground surface or gangway.');
   assert(!protectedCells.paths.has(cell)&&!protectedCells.services.has(cell)&&!protectedCells.starts.has(cell),'That planting overlaps a protected path, court or start.');
   plants.push({id,type,x,y,size,spread,shade,density,orientation});
  }
@@ -226,8 +237,7 @@ const setNatural=(draft,natural)=>normalize({...draft,landscape:{...draft.landsc
 const clearPlants=draft=>normalize({...draft,landscape:{...draft.landscape,plants:[]}});
 function riverDistance(world,x,y){return Math.max(0,Math.abs(x-world.river(y))-world.riverWidth);}
 function shorePlant(draft,config,id=null){
- const world=base(draft.preset,draft.extent),p=reserved(world),occ=new Set();
- for(const b of draft.buildings)for(const v of worldParts(b))for(let y=v.y;y<v.y+v.d;y++)for(let x=v.x;x<v.x+v.w;x++)occ.add(world.at(x,y));
+ const world=base(draft.preset,draft.extent),p=reserved(world),l=siteLayout(world,draft.buildings,draft.surfaces,draft.landscape.plants),occ=new Set([...l.occupied,...l.surfaceCells,...l.accessCells]);
  const taken=new Set(draft.landscape.plants.filter(p=>p.id!==id).map(p=>p.x+','+p.y)),choices=[];
  for(let y=1.25;y<=world.height-1.25;y+=.5)for(let x=1.25;x<=world.width-1.25;x+=.5){
   const k=world.at(Math.floor(x),Math.floor(y)),distance=riverDistance(world,x,y);
@@ -237,52 +247,123 @@ function shorePlant(draft,config,id=null){
  choices.sort((a,b)=>a.distance-b.distance||a.center-b.center||a.y-b.y||a.x-b.x);
  assert(choices.length,'No available riverbank planting location.');return setPlant(draft,{...config,x:choices[0].x,y:choices[0].y},id);
 }
+// Rectangular site works are independent of buildings. New deck cells may
+// bridge water only when they connect to reachable land; water itself is never walkable.
+const MAX_SURFACES=48;
+const surfaceTypes=Object.freeze({paving:'Paving / terrace',deck:'Boardwalk / pier'});
+const surfaceMaterials=Object.freeze({stone:{label:'Limestone paving',color:'#d4c9af'},brick:{label:'Brick paving',color:'#b99179'},gravel:{label:'Fine gravel',color:'#c9c3ae'},timber:{label:'Timber decking',color:'#bdab89'},darkTimber:{label:'Weathered timber',color:'#8d8070'}});
+const surfaceChoices=Object.freeze({paving:['stone','brick','gravel'],deck:['timber','darkTimber']});
+const interior=(w,x,y)=>x>=1&&y>=1&&x<w.width-1&&y<w.height-1;
+function rectCells(w,r){const result=[];for(let y=r.y;y<r.y+r.d;y++)for(let x=r.x;x<r.x+r.w;x++)result.push(w.at(x,y));return result;}
+function buildingCells(w,b){return new Set(worldParts(b).flatMap(v=>rectCells(w,v)));}
+function reachable(w,terrain){const seen=new Set([w.starts[0]]),queue=[w.starts[0]];for(let i=0;i<queue.length;i++)for(let d=0;d<4;d++){const n=w.neighbor(queue[i],d);if(n>=0&&terrain[n]===2&&!seen.has(n)){seen.add(n);queue.push(n);}}return seen;}
+function siteLayout(world,buildings,surfaces,plants=[]){
+ const protect=reserved(world),occupied=new Set(),byBuilding=new Map(),waterCount=new Map();
+ const protectedAt=k=>protect.paths.has(k)||protect.services.has(k)||protect.starts.has(k);
+ // Validate the complete projected envelope (including upper floors).
+ for(const b of buildings){const cells=new Set();let wet=0;
+  for(const v of worldParts(b)){
+   assert(v.x>=1&&v.y>=1&&v.x+v.w<world.width&&v.y+v.d<world.height,'The footprint must stay inside the site boundary.');
+   for(const k of rectCells(world,v)){
+    const [x,y]=world.xy(k),water=world.water(x,y);
+    assert(b.foundation.type!=='ground'||!water,'Buildings on land cannot occupy the river. Choose pilings or a floating platform.');
+    assert(b.foundation.type!=='floating'||water,'Floating platforms must be entirely on river cells. Try a smaller footprint or pilings.');
+    assert(!protect.paths.has(k),'The footprint overlaps an existing path or bridge.');
+    assert(!protect.services.has(k),'The footprint overlaps an existing activity court.');
+    assert(!protect.starts.has(k),'The footprint overlaps an existing inhabitant start.');
+    assert(!occupied.has(k),'Buildings cannot overlap.');
+    if(!cells.has(k)&&water)wet++;cells.add(k);
+   }
+  }
+  cells.forEach(k=>occupied.add(k));byBuilding.set(b.id,cells);waterCount.set(b.id,wet);
+ }
+ const surfaceCells=new Set(),decks=new Set(),surfaceIds=new Set(),cleanSurfaces=[];
+ assert(Array.isArray(surfaces)&&surfaces.length<=MAX_SURFACES,'Invalid ground design or surface limit exceeded.');
+ for(const r of surfaces){
+  assert(r&&validId(r.id)&&!surfaceIds.has(r.id),'Surface identifiers must be unique.');surfaceIds.add(r.id);
+  assert(Object.hasOwn(surfaceTypes,r.type)&&surfaceChoices[r.type].includes(r.material),'Choose a valid surface and material.');
+  assert(whole(r.w,1,8)&&whole(r.d,1,8)&&Number.isInteger(r.x)&&Number.isInteger(r.y)&&interior(world,r.x,r.y)&&interior(world,r.x+r.w-1,r.y+r.d-1),'Surface dimensions must be 1–8 cells and stay inside the site.');
+  const v={id:r.id,type:r.type,material:r.material,x:r.x,y:r.y,w:r.w,d:r.d};cleanSurfaces.push(v);
+  for(const k of rectCells(world,v)){
+   assert(r.type==='deck'||!world.water(...world.xy(k)),'Paving belongs on land. Choose a boardwalk for water.');
+   assert(!occupied.has(k)&&!surfaceCells.has(k)&&!protectedAt(k),'Surface overlaps a building, another surface, or a protected path, court or start.');
+   surfaceCells.add(k);if(r.type==='deck')decks.add(k);
+  }
+ }
+ const terrain=Array.from({length:world.area},(_,k)=>{const [x,y]=world.xy(k);return !interior(world,x,y)||(world.water(x,y)&&!world.bridges.includes(y)&&!decks.has(k))||occupied.has(k)?1:2;});
+ const seen=reachable(world,terrain);
+ assert([...protect.starts,...protect.services].every(k=>seen.has(k)),'That layout disconnects an existing inhabitant start or activity court.');
+ // Each connected deck must have a direct route back to the established reachable ground,
+ // before adding any building gangways. Isolated floating decks are not public paths.
+ assert([...decks].every(k=>seen.has(k)),'Boardwalks must connect to reachable land or an existing boardwalk.');
+ const access=new Map(),accessCells=new Set();
+ const roots=new Set(plants.filter(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&interior(world,Math.floor(p.x),Math.floor(p.y))).map(p=>world.at(Math.floor(p.x),Math.floor(p.y))));
+ // Prefer a short straight gangway to an open land or connected deck landing.
+ // Every candidate uses full grid cells; the drawn walkway is narrower within them.
+ // Compute after all footprints, independent of building placement order.
+ for(const b of buildings.slice().sort((a,b)=>a.id.localeCompare(b.id))){
+  if(b.foundation.type==='ground')continue;
+  const cells=byBuilding.get(b.id),choices=[];
+  for(const k of cells){const [x,y]=world.xy(k);
+   for(const [dx,dy] of [[0,1],[1,0],[0,-1],[-1,0]]){
+    const route=[];
+    for(let n=1;n<=8;n++){
+     const xx=x+n*dx,yy=y+n*dy;if(!interior(world,xx,yy))break;
+     const q=world.at(xx,yy);
+     if(occupied.has(q)||accessCells.has(q)||roots.has(q)||protect.services.has(q)||protect.starts.has(q))break;
+     route.push(q);
+     const wet=world.water(xx,yy);
+     if(seen.has(q)&&(!wet||decks.has(q))){choices.push({from:k,cells:route.slice(),landing:q,dx,dy});break;}
+     if(!wet||protectedAt(q)||surfaceCells.has(q))break;
+    }
+   }
+  }
+  choices.sort((a,b)=>a.cells.length-b.cells.length||a.from-b.from||a.landing-b.landing);
+  assert(choices.length,'Raised and floating buildings need a clear route to reachable land or a connected boardwalk. Move or resize the design.');
+  const route=choices[0];access.set(b.id,route);
+  // A landing can share existing public paving; intermediate cells cannot.
+  for(const k of route.cells){accessCells.add(k);terrain[k]=2;}
+ }
+ return {occupied,byBuilding,waterCount,surfaceCells,cleanSurfaces,access,accessCells,terrain};
+}
+function nextSurfaceId(draft){const ids=new Set(draft.surfaces.map(r=>r.id));let n=1;while(ids.has('surface-'+n))n++;return 'surface-'+n;}
+function setSurface(draft,config,id=null){
+ if(id!==null)assert(draft.surfaces.some(r=>r.id===id),'Select a surface first.');
+ const r={...config,id:id??nextSurfaceId(draft)};
+ return {draft:normalize({...draft,surfaces:id===null?[...draft.surfaces,r]:draft.surfaces.map(q=>q.id===id?r:q)}),selected:r.id};
+}
+function removeSurface(draft,id){assert(draft.surfaces.some(r=>r.id===id),'Select a surface first.');return normalize({...draft,surfaces:draft.surfaces.filter(r=>r.id!==id)});}
 function initial(preset='expanded',extent=W.presets[preset]?.extent??16,empty=false,templates=[]){
  const world=base(preset,extent);
  const buildings=empty?[]:world.buildings.map(b=>{
   const type=b.type==='residence'?'house':b.type;
-  return {id:b.id,name:b.name,type,x:b.x,y:b.y,w:b.w,d:b.h,height:catalog[type].height*world.extent/(W.presets[preset].extent??16),orientation:0,architecture:defaultArchitecture(),features:defaultFeatures(),volumes:[]};
+  return {id:b.id,name:b.name,type,x:b.x,y:b.y,w:b.w,d:b.h,height:catalog[type].height*world.extent/(W.presets[preset].extent??16),orientation:0,architecture:defaultArchitecture(),features:defaultFeatures(),foundation:defaultFoundation(),volumes:[]};
  });
  for(const b of buildings)b.height=Math.max(.5,Math.round(b.height*4)/4);
- return normalize({kind:KIND,version:VERSION,preset,extent,buildings,templates,landscape:defaultLandscape()});
+ return normalize({kind:KIND,version:VERSION,preset,extent,buildings,templates,landscape:defaultLandscape(),surfaces:[]});
 }
 function normalize(draft){
- assert(draft&&typeof draft==='object'&&draft.kind===KIND&&[1,2,3,4,5,VERSION].includes(draft.version),'Not a supported Microcosm Studio design file.');
+ assert(draft&&typeof draft==='object'&&draft.kind===KIND&&[1,2,3,4,5,6,VERSION].includes(draft.version),'Not a supported Microcosm Studio design file.');
  const legacy=draft.version===1,world=base(draft.preset,draft.extent);
  assert(Array.isArray(draft.buildings)&&draft.buildings.length<=LIMIT,'A design may have at most '+LIMIT+' buildings.');
- const {paths,services,starts}=reserved(world),occupied=new Set(),ids=new Set(),clean=[];let total=0;
+ const protectedCells=reserved(world),ids=new Set(),clean=[];let total=0;
  for(const raw of draft.buildings){
   assert(raw&&typeof raw==='object','Invalid building.');const {id,x,y}=raw;
   assert(validId(id)&&!ids.has(id),'Building identifiers must be valid and unique.');ids.add(id);
   const b={id,name:cleanName(raw.name),x,y,...composition(raw,draft.version)};
   assert(Number.isInteger(x)&&Number.isInteger(y),'Building positions must be whole grid cells.');
   total+=parts(b).length;assert(total<=MAX_TOTAL,'A design may have at most '+MAX_TOTAL+' architectural volumes.');
-  const projected=new Set();
-  for(const v of worldParts(b)){
-   assert(v.x>=1&&v.y>=1&&v.x+v.w<world.width&&v.y+v.d<world.height,'The footprint must stay inside the site boundary.');
-   for(let y=v.y;y<v.y+v.d;y++)for(let x=v.x;x<v.x+v.w;x++){
-    const k=world.at(x,y);
-    assert(!world.water(x,y),'Buildings cannot occupy the river.');
-    assert(!paths.has(k),'The footprint overlaps an existing path or bridge.');
-    assert(!services.has(k),'The footprint overlaps an existing activity court.');
-    assert(!starts.has(k),'The footprint overlaps an existing inhabitant start.');
-    assert(!occupied.has(k),'Buildings cannot overlap.');
-    projected.add(k);
-   }
-  }
-  for(const k of projected)occupied.add(k);
   clean.push(b);
  }
- const terrain=Array.from({length:world.area},(_,k)=>{const [x,y]=world.xy(k);return x===0||y===0||x===world.width-1||y===world.height-1||(world.water(x,y)&&!world.bridges.includes(y))||occupied.has(k)?1:2;});
- const seen=new Set([world.starts[0]]),queue=[world.starts[0]];
- for(let i=0;i<queue.length;i++)for(let dir=0;dir<4;dir++){const b=world.neighbor(queue[i],dir);if(b>=0&&terrain[b]===2&&!seen.has(b)){seen.add(b);queue.push(b);}}
- assert([...starts,...services].every(k=>seen.has(k)),'That layout disconnects an existing inhabitant start or activity court.');
+ if(draft.version<7)assert(draft.surfaces===undefined||draft.surfaces===null||Array.isArray(draft.surfaces)&&!draft.surfaces.length,'Older designs cannot contain site surfaces.');
+ const rawLandscape=draft.version<6?defaultLandscape():draft.landscape;
+ const layout=siteLayout(world,clean,draft.version<7?[]:draft.surfaces,Array.isArray(rawLandscape?.plants)?rawLandscape.plants:[]);
  if(legacy)assert(draft.templates===undefined||Array.isArray(draft.templates)&&!draft.templates.length,'Version 1 cannot contain saved designs.');
  const source=legacy?[]:draft.templates;assert(Array.isArray(source)&&source.length<=MAX_TEMPLATES,'The design library may contain at most '+MAX_TEMPLATES+' templates.');
  const templateIds=new Set(),templates=source.map(t=>{assert(t&&validId(t.id)&&!templateIds.has(t.id),'Template identifiers must be valid and unique.');templateIds.add(t.id);return {id:t.id,name:cleanName(t.name,56),...composition(t,draft.version)};});
  if(draft.version<6)assert(draft.landscape===undefined||draft.landscape===null,'Older designs cannot contain a planting layer.');
- const landscape=normalizeLandscape(draft.version<6?defaultLandscape():draft.landscape,world,occupied,{paths,services,starts});
- return {kind:KIND,version:VERSION,preset:draft.preset,extent:draft.extent,buildings:clean,templates,landscape};
+ const landscape=normalizeLandscape(rawLandscape,world,new Set([...layout.occupied,...layout.surfaceCells,...layout.accessCells]),protectedCells);
+ return {kind:KIND,version:VERSION,preset:draft.preset,extent:draft.extent,buildings:clean,templates,landscape,surfaces:layout.cleanSurfaces};
 }
 function requireBuilding(draft,id){const b=draft.buildings.find(b=>b.id===id);assert(b,'Select a building first.');return b;}
 function replace(draft,id,patch){
@@ -292,15 +373,15 @@ function replace(draft,id,patch){
 }
 function nextId(draft){let i=1;const ids=new Set(draft.buildings.map(b=>b.id));while(ids.has('building-'+i))i++;return 'building-'+i;}
 function labelForChoice(draft,choice){if(Object.hasOwn(catalog,choice))return catalog[choice].label;const t=draft.templates.find(t=>'template:'+t.id===choice);return t?.name??'saved design';}
-function template(draft,choice,style='neutral'){
+function template(draft,choice,style='neutral',foundation=null){
  let b,label;
- if(typeof choice==='string'&&Object.hasOwn(catalog,choice)){const c=catalog[choice];label=c.label;b={type:choice,w:c.w,d:c.d,height:c.height,orientation:0,architecture:defaultArchitecture(style),features:defaultFeatures(),volumes:[]};}
+ if(typeof choice==='string'&&Object.hasOwn(catalog,choice)){const c=catalog[choice];label=c.label;b={type:choice,w:c.w,d:c.d,height:c.height,orientation:0,architecture:defaultArchitecture(style),features:defaultFeatures(),foundation:defaultFoundation(),volumes:[]};}
  else {const t=draft.templates.find(t=>'template:'+t.id===choice);assert(t,'Choose a building type or saved design.');label=t.name;b=composition(t);}
  let i=1;const names=new Set(draft.buildings.map(b=>b.name));while(names.has(label+' '+i))i++;
- return {id:nextId(draft),name:label+' '+i,...b};
+ return {id:nextId(draft),name:label+' '+i,...b,...(foundation?{foundation:normalizeFoundation(foundation)}:{})};
 }
-function candidate(draft,operation,{x,y,type,id,style}){
- if(operation==='add')return {...template(draft,type,style),x,y};
+function candidate(draft,operation,{x,y,type,id,style,foundation}){
+ if(operation==='add')return {...template(draft,type,style,foundation),x,y};
  const selected=requireBuilding(draft,id);
  if(operation==='move')return {...selected,x,y};
  if(operation==='duplicate')return {...copy(selected),id:nextId(draft),name:(selected.name.slice(0,59)+' copy'),x,y};
@@ -352,20 +433,22 @@ function saveTemplate(draft,id,name){
 }
 function removeTemplate(draft,id){assert(draft.templates.some(t=>t.id===id),'Choose a saved design.');return normalize({...draft,templates:draft.templates.filter(t=>t.id!==id)});}
 function view(draft,showUses=false){
- const clean=normalize(draft),world=base(clean.preset,clean.extent);
+ const clean=normalize(draft),world=base(clean.preset,clean.extent),layout=siteLayout(world,clean.buildings,clean.surfaces,clean.landscape.plants);
  // The single architectural sprite has a bounding envelope, plus exact part
  // projections in physical units for rendering and cell footprints for validation.
  const buildings=clean.buildings.map(b=>{
   const box=bounds(b),cp=worldParts(b),c=world.cellSize;
-  return {...b,studioFunction:b.type,type:'studio',x:b.x+box.dx,y:b.y+box.dy,w:box.w,h:box.d,studioHeight:box.height,
+  const level=foundationLevel(b),route=layout.access.get(b.id);
+  const studioFoundation=level===null?null:{type:b.foundation.type,level,cells:[...layout.byBuilding.get(b.id)].map(k=>{const [x,y]=world.xy(k);return {u:x*c,v:y*c,w:c,h:c,wet:world.water(x,y)};}),access:route?{from:world.xy(route.from).map(n=>(n+.5)*c),landing:world.xy(route.landing).map(n=>(n+.5)*c),dx:route.dx,dy:route.dy,cell:c,landingDeck:clean.surfaces.some(r=>r.type==='deck'&&rectCells(world,r).includes(route.landing))}:null};
+  return {...b,studioFoundation,studioFunction:b.type,type:'studio',x:b.x+box.dx,y:b.y+box.dy,w:box.w,h:box.d,studioHeight:box.height,
    studioAnchor:[(b.x+b.w/2)*c,(b.y+b.d/2)*c],
    studioParts:cp.map(v=>({id:v.id,u:v.x*c,v:v.y*c,w:v.w*c,h:v.d*c,z:v.z,studioHeight:v.height,orientation:b.orientation,studioUse:effectiveUse(b,v),studioUseColor:showUses?useColor(b,v):null,studioArchitecture:resolvedArchitecture(effectiveArchitecture(b,v)),studioFeatures:resolvedFeatures(b,v),studioRoofRise:roofRise(v.height,v.w*c,v.d*c,resolvedFeatures(b,v).roofForm)}))};
  });
- const occupied=new Set();for(const b of clean.buildings)for(const v of worldParts(b))for(let y=v.y;y<v.y+v.d;y++)for(let x=v.x;x<v.x+v.w;x++)occupied.add(world.at(x,y));
  const studioLandscape={natural:clean.landscape.natural,plants:clean.landscape.plants.map(p=>{
   const spec=plantCatalog[p.type];return {...p,u:p.x*world.cellSize,v:p.y*world.cellSize,h:spec.height*p.size,radius:spec.spread*p.spread,color:spec.shades[p.shade].color};
  })};
- return {...world,buildings,studioLandscape,site:()=>Array.from({length:world.area},(_,k)=>{const [x,y]=world.xy(k);return x===0||y===0||x===world.width-1||y===world.height-1||(world.water(x,y)&&!world.bridges.includes(y))||occupied.has(k)?1:2;})};
+ const studioSurfaces=clean.surfaces.map(r=>({...r,u:r.x*world.cellSize,v:r.y*world.cellSize,w:r.w*world.cellSize,h:r.d*world.cellSize,color:surfaceMaterials[r.material].color}));
+ return {...world,buildings,studioLandscape,studioSurfaces,studioAccess:layout.access,site:()=>layout.terrain.slice()};
 }
 function history(draft){
  let current=normalize(draft),past=[],future=[];
@@ -375,6 +458,6 @@ function history(draft){
   undo(){if(!past.length)return false;future.push(current);current=past.pop();return true;},
   redo(){if(!future.length)return false;past.push(current);current=future.pop();return true;}};
 }
-root.MicroStudio={VERSION,KIND,MAX_PLANTS,plantCatalog,defaultLandscape,plantCandidate,setPlant,removePlant,setNatural,clearPlants,riverDistance,shorePlant,LIMIT,MAX_VOLUMES,MAX_TEMPLATES,MAX_TOTAL,MAX_SPAN,MAX_TOP,catalog,materials,styles,roles,defaultArchitecture,normalizeArchitecture,effectiveArchitecture,resolvedArchitecture,shade,setArchitecture,featureOptions,featureRoles,defaultFeatures,normalizeFeatures,resolvedFeatures,roofRise,setFeatures,useColors,effectiveUse,uses,useColor,base,reserved,initial,normalize,template,labelForChoice,candidate,place,replace,rotate,remove,clear,parts,bounds,worldParts,addVolume,editVolume,removeVolume,saveTemplate,removeTemplate,view,history};
+root.MicroStudio={VERSION,KIND,foundations,defaultFoundation,foundationLevel,siteLayout,buildingCells,MAX_SURFACES,surfaceTypes,surfaceMaterials,surfaceChoices,setSurface,removeSurface,MAX_PLANTS,plantCatalog,defaultLandscape,plantCandidate,setPlant,removePlant,setNatural,clearPlants,riverDistance,shorePlant,LIMIT,MAX_VOLUMES,MAX_TEMPLATES,MAX_TOTAL,MAX_SPAN,MAX_TOP,catalog,materials,styles,roles,defaultArchitecture,normalizeArchitecture,effectiveArchitecture,resolvedArchitecture,shade,setArchitecture,featureOptions,featureRoles,defaultFeatures,normalizeFeatures,resolvedFeatures,roofRise,setFeatures,useColors,effectiveUse,uses,useColor,base,reserved,initial,normalize,template,labelForChoice,candidate,place,replace,rotate,remove,clear,parts,bounds,worldParts,addVolume,editVolume,removeVolume,saveTemplate,removeTemplate,view,history};
 if(typeof module!=='undefined')module.exports=root.MicroStudio;
 })(globalThis);

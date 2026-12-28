@@ -7,6 +7,10 @@ function renderer(canvas,world=root.Microhabitat.world){const scale=1/world.cell
  const H=scale!==1?{...world,river:v=>world.river(v*scale)/scale,riverWidth:world.riverWidth/scale,bridges:world.bridges.map(y=>(y+.5)/scale-.5),buildings:world.buildings.map(b=>({...b,x:b.x/scale,y:b.y/scale,w:b.w/scale,h:b.h/scale})),walkways:world.walkways.map(line=>line.map(([u,v])=>[(u+.5)/scale-.5,(v+.5)/scale-.5])),nearPath:(u,v,t)=>world.nearPath(u*scale,v*scale,t*scale)}:world;
  // Studio sub-volumes already carry physical coordinates. Keep concave gaps open in the vegetation/ground shadow pass.
  const footprints=H.buildings.flatMap(b=>b.studioParts?b.studioParts.map(v=>({x:v.u,y:v.v,w:v.w,h:v.h,type:b.type})): [b]);
+ // Custom ground works and gangway corridors suppress generated vegetation.
+ const siteSurfaces=world.studioSurfaces||[],siteCoverage=siteSurfaces.map(r=>({x:r.u,y:r.v,w:r.w,h:r.h}));
+ for(const b of H.buildings){const a=b.studioFoundation?.access;if(a){const [u,v]=a.from,[lx,ly]=a.landing,c=a.cell;siteCoverage.push({x:Math.min(u,lx)-c*.5,y:Math.min(v,ly)-c*.5,w:Math.abs(u-lx)+c,h:Math.abs(v-ly)+c});}}
+ const vegetationFootprints=[...footprints,...siteCoverage];
  const routeCells=a=>wide?(a.ram[0x47]?a.ram[0x90]+256*a.ram[0x91]:0):a.ram[0x47],routeStart=wide?0x4400:0xc00;
  const ctx=canvas.getContext('2d'),W=canvas.width,HT=canvas.height;let trailLayer=null,trailKey=null,trailModel=null;let angle=0,zoom=.91,panX=0,panY=10,light=-1,cache=null,objects=[],bridgeSurfaces=[],hits=[],lastScene=null,waterClip=null,boardClip=null,causticLayers=[],reflection=null;
  const base=document.createElement('canvas');base.width=W;base.height=HT;const bx=base.getContext('2d');
@@ -66,7 +70,7 @@ function renderer(canvas,world=root.Microhabitat.world){const scale=1/world.cell
  function path(points,w=.15,col=c('#c4bba3','#67767a')){const p=points.map(([u,v])=>P(u,v,height(u,v)+.03));line(p,col,w*S());line(p,c('#eee8d5','#a1aaa4'),Math.max(1,w*S()*.69));}
  const planted=(world.studioLandscape?.plants??[]).map((p,i)=>({...p,id:Number(p.id.split('-').at(-1))||i+1,spread:p.radius}));
  const natural=world.studioLandscape?.natural!==false;
- const treeList=[];if(natural)for(let i=0;i<145*density;i++){let u=.6+rnd(i,2)*(extent-1.2),v=.6+rnd(i,3)*(extent-1.2);let near=Math.abs(u-H.river(v));if(H.nearPath(u,v,.50)||near<1.75||footprints.some(b=>u>b.x-.35&&u<b.x+b.w+.35&&v>b.y-.35&&v<b.y+b.h+.35)||H.bridges.some(y=>Math.abs(v-y-.5)<.44)||H.visualStations.some(s=>{const [x,y]=uv(s.k);return Math.hypot(u-x,v-y)<.8;}))continue;if(treeList.some(t=>Math.hypot(t.u-u,t.v-v)<.72)||planted.some(t=>Math.hypot(t.u-u,t.v-v)<Math.max(.55,t.spread)))continue;treeList.push({u,v,id:i,h:.60+rnd(i,7)*1.05,spread:.34+rnd(i,10)*.53});}
+ const treeList=[];if(natural)for(let i=0;i<145*density;i++){let u=.6+rnd(i,2)*(extent-1.2),v=.6+rnd(i,3)*(extent-1.2);let near=Math.abs(u-H.river(v));if(H.nearPath(u,v,.50)||near<1.75||vegetationFootprints.some(b=>u>b.x-.35&&u<b.x+b.w+.35&&v>b.y-.35&&v<b.y+b.h+.35)||H.bridges.some(y=>Math.abs(v-y-.5)<.44)||H.visualStations.some(s=>{const [x,y]=uv(s.k);return Math.hypot(u-x,v-y)<.8;}))continue;if(treeList.some(t=>Math.hypot(t.u-u,t.v-v)<.72)||planted.some(t=>Math.hypot(t.u-u,t.v-v)<Math.max(.55,t.spread)))continue;treeList.push({u,v,id:i,h:.60+rnd(i,7)*1.05,spread:.34+rnd(i,10)*.53});}
  function shadow(u,v,rad,z=0){let p=P(u,v,z);const sh=x.createRadialGradient(p[0]+S()*.23,p[1]+S()*.1,0,p[0]+S()*.23,p[1]+S()*.1,rad*S());sh.addColorStop(0,'rgba(65,59,42,.21)');sh.addColorStop(1,'rgba(65,59,42,0)');x.save();x.translate(p[0]+S()*.23,p[1]+S()*.1);x.scale(1,.55);x.translate(-p[0]-S()*.23,-p[1]-S()*.1);oval([p[0]+S()*.23,p[1]+S()*.1],rad*S(),rad*S(),sh);x.restore();}
  function tree(t){const {u,v,id,h,spread}=t,z=height(u,v),lean=(rnd(id,19)-.5)*.42,leanY=(rnd(id,18)-.5)*.21;
   function branch(a,b,d,w,col){x.beginPath();x.moveTo(...a);x.quadraticCurveTo(...b,...d);x.lineWidth=w;x.lineCap='round';x.strokeStyle=col;x.stroke();}
@@ -129,7 +133,7 @@ function renderer(canvas,world=root.Microhabitat.world){const scale=1/world.cell
   }
  }
  const nominalWidth=b=>b.type==='research'?3:2;
- const buildingFrame=b=>{if(b.type==='studio'){const anchor=b.studioAnchor||[b.x+b.w/2,b.y+b.h/2];return {...b,u:b.x,v:b.y,w:b.w,h:b.h,z:height(...anchor),f:1};}const f=b.w/nominalWidth(b),pad=.12*f,u=b.x+pad,v=b.y+pad,w=b.w-2*pad,h=b.h-2*pad,z=height(b.x+b.w/2,b.y+b.h/2);return {...b,u,v,w,h,z,f};};
+ const buildingFrame=b=>{if(b.type==='studio'){const anchor=b.studioAnchor||[b.x+b.w/2,b.y+b.h/2];return {...b,u:b.x,v:b.y,w:b.w,h:b.h,z:b.studioFoundation?.level??height(...anchor),f:1};}const f=b.w/nominalWidth(b),pad=.12*f,u=b.x+pad,v=b.y+pad,w=b.w-2*pad,h=b.h-2*pad,z=height(b.x+b.w/2,b.y+b.h/2);return {...b,u,v,w,h,z,f};};
  const physicalProject=P;
  // Studio architectural details. Legacy live Habitat illustrations below are unchanged.
  function studioVolume(b){
@@ -317,12 +321,66 @@ function renderer(canvas,world=root.Microhabitat.world){const scale=1/world.cell
    if(breaks.length===3)line([R(0,B/2),R(A,B/2)],frame,1.4*zoom);
   }else line([physicalProject(u,v,top+.002),physicalProject(u+w,v,top+.002),physicalProject(u+w,v+h,top+.002),physicalProject(u,v+h,top+.002),physicalProject(u,v,top+.002)],trim,.9*zoom);
  }
+ // Water structures use their explicit level, not the terrain height below.
+ const boardLevel=.42;
+ function post(u,v,z,wet,width=.10){
+  const bottom=wet?.015:height(u,v),top=z-.035;
+  if(top<=bottom)return;
+  const w=Math.min(width,.16);
+  slab(u-w/2,v-w/2,w,w,top,top-bottom,c('#a79679','#6e7f7d'),c('#82715d','#465b62'),c('#9d8970','#607177'));
+ }
+ function woodenDeck(u,v,w,h,z,color,th=.10,planks=true){
+  slab(u,v,w,h,z,th,color,mix(color,'#354d4b',.48),mix(color,'#5c5347',.28));
+  if(planks)for(let j=.14;j<w;j+=.14)line([P(u+j,v,z+.003),P(u+j,v+h,z+.003)],mix(color,'#555f55',.27),Math.max(.4,.55*zoom));
+ }
+ function studioFoundation(b){
+  const f=b.studioFoundation;if(!f)return;
+  const wood=c('#c6b28d','#7c8d88'),pontoon=c('#526c6c','#405b65');
+  const cells=f.cells.slice().sort((a,b)=>depth(a.u+a.w/2,a.v+a.h/2)-depth(b.u+b.w/2,b.v+b.h/2));
+  if(f.type==='piles'){
+   for(const r of cells){for(const [a,d] of [[.16,.16],[.84,.84]])post(r.u+r.w*a,r.v+r.h*d,f.level,Math.abs(r.u+r.w*a-H.river(r.v+r.h*d))<H.riverWidth,.13);}
+  }
+  for(const r of cells){
+   if(f.type==='floating'){const q=Math.min(.09,r.w*.10);slab(r.u+q,r.v+q,r.w-2*q,r.h-2*q,f.level-.075,.20,pontoon,mix(pontoon,'#263d46',.30),pontoon);}
+   woodenDeck(r.u,r.v,r.w,r.h,f.level,wood,.075);
+  }
+ }
+ function studioGangway(b){
+  const f=b.studioFoundation,a=f?.access;if(!a)return;
+  const [u,v]=a.from,[lx,ly]=a.landing,dx=a.dx,dy=a.dy,cw=a.cell;
+  const start=[u+dx*cw*.5,v+dy*cw*.5],end=[lx,ly],len=Math.hypot(end[0]-start[0],end[1]-start[1]);
+  const z0=f.level,z1=a.landingDeck?boardLevel:height(lx,ly)+.035,hw=cw*.28,side=[-dy*hw,dx*hw],z=t=>z0+(z1-z0)*t;
+  const point=(t,s,offset=0)=>P(start[0]+(end[0]-start[0])*t+side[0]*s,start[1]+(end[1]-start[1])*t+side[1]*s,z(t)+offset);
+  const color=c('#d2bd96','#84958e'),edge=c('#8e7d62','#576d70');
+  for(let i=0;i<=Math.ceil(len/.65);i++){const t=i/Math.max(1,Math.ceil(len/.65)),pu=start[0]+(end[0]-start[0])*t,pv=start[1]+(end[1]-start[1])*t;for(const sign of [-1,1])post(pu+side[0]*sign*.8,pv+side[1]*sign*.8,z(t),Math.abs(pu-H.river(pv))<H.riverWidth,.08);}
+  poly([point(0,-1),point(1,-1),point(1,1),point(0,1)],color,edge,.75*zoom);
+  const n=Math.max(2,Math.ceil(len/.13));for(let i=1;i<n;i++)line([point(i/n,-1,.002),point(i/n,1,.002)],edge,.45*zoom);
+  // Fine rails identify the access separately from the building mass.
+  for(const sign of [-1,1]){line([point(0,sign,.19),point(1,sign,.19)],edge,1.05*zoom);for(let i=0;i<=Math.ceil(len/.55);i++){const t=i/Math.max(1,Math.ceil(len/.55));line([point(t,sign),point(t,sign,.19)],edge,.85*zoom);}}
+ }
+ function studioSurface(r){
+  const {u,v,w,h,color}=r;
+  if(r.type==='deck'){
+   for(let x=0;x<w;x+=world.cellSize)for(let y=0;y<h;y+=world.cellSize)for(const [a,b] of [[.14,.14],[.86,.86]]){
+    const pu=u+x+Math.min(world.cellSize,w-x)*a,pv=v+y+Math.min(world.cellSize,h-y)*b;post(pu,pv,boardLevel,Math.abs(pu-H.river(pv))<H.riverWidth,.10);}
+   woodenDeck(u,v,w,h,boardLevel,color,.09);
+  }else{
+   // Lay pavers at their individual terrain heights rather than hovering over terraces.
+   const step=world.cellSize;
+   for(let x=0;x<w-1e-7;x+=step)for(let y=0;y<h-1e-7;y+=step){
+    const ww=Math.min(step,w-x),hh=Math.min(step,h-y),px=u+x,py=v+y,z=height(px+ww/2,py+hh/2)+.025;
+    woodenDeck(px,py,ww,hh,z,color,.022,false);
+    if(r.material!=='gravel'){const spacing=r.material==='brick'?.17:.32;for(let q=spacing;q<ww;q+=spacing)line([P(px+q,py,z+.002),P(px+q,py+hh,z+.002)],mix(color,'#686c60',.25),.5*zoom);for(let q=spacing;q<hh;q+=spacing)line([P(px,py+q,z+.002),P(px+ww,py+q,z+.002)],mix(color,'#686c60',.25),.5*zoom);}
+   }
+  }
+ }
  function studioBuilding(b){
   if(!b.studioParts){studioVolume(b);return;}
   // A common datum joins volumes without artificial gaps. Lower volumes draw
   // first, and equal levels use the camera depth order. This is architectural
   // massing, not a structural or physically ray-traced model.
   const p=b.studioParts.slice().sort((a,c)=>a.z-c.z||depth(a.u+a.w/2,a.v+a.h/2)-depth(c.u+c.w/2,c.v+c.h/2));
+  studioFoundation(b);
   for(const v of p)studioVolume({...v,z:b.z+v.z,entrance:v.id==='base'});
  }
  function building(b){if(b.type==='studio'){studioBuilding(b);return;}let {u,v,w,h,z,f}=b;const origin=[u,v,z],tx=q=>origin[0]+(q-origin[0])*f,ty=q=>origin[1]+(q-origin[1])*f,tz=q=>origin[2]+(q-origin[2])*f;w/=f;h/=f;const P=(u,v,z)=>physicalProject(tx(u),ty(v),tz(z));const roof=c('#f0ede1','#a9b4bb'),front=c('#b9af98','#65747d'),side=c('#d2c7ae','#7b8890'),wood=c('#ae916d','#756c62'),glass=c('#718f8a','#526d78'),glass2=c('#acb6a6','#d1b47f');
@@ -357,9 +415,11 @@ function renderer(canvas,world=root.Microhabitat.world){const scale=1/world.cell
  for(const t of planted)shadow(t.u,t.v,Math.max(.18,t.spread*1.2),height(t.u,t.v));
  for(const b of footprints){let u=b.x+b.w/2,v=b.y+b.h/2,z=height(u,v);shadow(u,v,1.7,z);let q=[P(b.x,b.y,z),P(b.x+b.w,b.y,z),P(b.x+b.w,b.y+b.h,z),P(b.x,b.y+b.h,z)];let shift=S()*(b.type==='observatory'?1.10:.65),pts=q.map(p=>[p[0]+shift,p[1]+shift*.4]);poly(pts,'rgba(73,65,46,.16)');}
  // low groundcover, organic clusters along edges, no giant cartoon trees
- if(natural)for(let i=0;i<340*density;i++){let u=rnd(i,71)*(extent-1)+.5,v=rnd(i,72)*(extent-1)+.5;if(H.nearPath(u,v,.22)||Math.abs(u-H.river(v))<H.riverWidth+.13||footprints.some(b=>u>b.x-.1&&u<b.x+b.w+.1&&v>b.y-.1&&v<b.y+b.h+.1)||H.bridges.some(y=>Math.abs(v-y-.5)<.35))continue;if(rnd(i,73)>.55)continue;let p=P(u,v,height(u,v)+.01),r=(.035+rnd(i,74)*.045)*S();oval(p,r*1.2,r*.7,c('#b3b69a','#718b80'));oval([p[0]-r*.3,p[1]-r*.45],r*.42,r*.40,c('#d2cdb0','#a1a899'));}
+ if(natural)for(let i=0;i<340*density;i++){let u=rnd(i,71)*(extent-1)+.5,v=rnd(i,72)*(extent-1)+.5;if(H.nearPath(u,v,.22)||Math.abs(u-H.river(v))<H.riverWidth+.13||vegetationFootprints.some(b=>u>b.x-.1&&u<b.x+b.w+.1&&v>b.y-.1&&v<b.y+b.h+.1)||H.bridges.some(y=>Math.abs(v-y-.5)<.35))continue;if(rnd(i,73)>.55)continue;let p=P(u,v,height(u,v)+.01),r=(.035+rnd(i,74)*.045)*S();oval(p,r*1.2,r*.7,c('#b3b69a','#718b80'));oval([p[0]-r*.3,p[1]-r*.45],r*.42,r*.40,c('#d2cdb0','#a1a899'));}
  x=ctx;}
- function objectSprites(){objects=[];bridgeSurfaces=[];let drawFns=[];for(const t of treeList)drawFns.push({u:t.u,v:t.v,fn:()=>tree(t),range:2.2,tree:t});for(const t of planted)drawFns.push({u:t.u,v:t.v,fn:()=>designedPlant(t),range:Math.max(.85,t.h*1.35+t.spread*.5,t.spread*1.8)});for(const b of H.buildings){const frame=buildingFrame(b),{u,v,w,h,f}=frame;drawFns.push({u:u+w/2,v:v+h/2,fn:()=>building(frame),range:b.type==='studio'?Math.max(4.2,(w+h)*.75+b.studioHeight*1.25):4.2*Math.max(f,1)});}
+ function objectSprites(){objects=[];bridgeSurfaces=[];let drawFns=[];for(const t of treeList)drawFns.push({u:t.u,v:t.v,fn:()=>tree(t),range:2.2,tree:t});for(const t of planted)drawFns.push({u:t.u,v:t.v,fn:()=>designedPlant(t),range:Math.max(.85,t.h*1.35+t.spread*.5,t.spread*1.8)});for(const b of H.buildings){const frame=buildingFrame(b),{u,v,w,h,f}=frame;drawFns.push({u:u+w/2,v:v+h/2,fn:()=>building(frame),range:b.type==='studio'?Math.max(4.2,(w+h)*.75+(b.studioHeight+(b.studioFoundation?.level??0))*1.25):4.2*Math.max(f,1)});}
+ for(const r of siteSurfaces)drawFns.push({u:r.u+r.w/2,v:r.v+r.h/2,range:Math.max(3,r.w+r.h+1),surface:true,fn:()=>studioSurface(r)});
+ for(const b of H.buildings){const a=b.studioFoundation?.access;if(!a)continue;drawFns.push({u:(a.from[0]+a.landing[0])/2,v:(a.from[1]+a.landing[1])/2,range:Math.max(3,Math.hypot(a.from[0]-a.landing[0],a.from[1]-a.landing[1])+2),surface:true,fn:()=>studioGangway(b)});}
  for(const b of bridgeGeometry)drawFns.push({u:b.u+b.w/2,v:b.v+b.h/2,range:Math.max(4.7,b.w*.8+1),surface:true,fn:()=>bridgeSprite(b)});
  // Bridges are walkable ground surfaces, not occluding buildings. Cache separately.
  for(const o of drawFns){let p=P(o.u,o.v),r=o.range*S(),left=Math.floor(p[0]-r),top=Math.floor(p[1]-r*1.15),cw=Math.ceil(r*2),ch=Math.ceil(r*1.8);let cn=document.createElement('canvas');cn.width=cw;cn.height=ch;x=cn.getContext('2d');x.translate(-left,-top);o.fn();(o.surface?bridgeSurfaces:objects).push({depth:depth(o.u,o.v),cn,left,top,tree:o.tree,anchor:P(o.u,o.v,height(o.u,o.v))});}x=ctx;}
